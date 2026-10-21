@@ -147,7 +147,7 @@ export type CreatePoemResult = {
 	moderationStatus: 'rejected' | 'removed' | 'approved' | 'pending';
 	rejectionReason?: string | null;
 	createdAt: Date;
-	updatedAt: Date;
+	updatedAt: Date | string;
 	isCommentable: boolean;
 	audioUrl: string | null;
 	toUserIds: number[];
@@ -165,7 +165,7 @@ export type UpdatePoemResult = {
 	status: PoemStatus;
 	isCommentable: boolean;
 	createdAt: Date;
-	updatedAt: Date;
+	updatedAt: Date | string;
 	toUserIds: number[];
 	mentionedUserIds: number[];
 	audioUrl: string | null;

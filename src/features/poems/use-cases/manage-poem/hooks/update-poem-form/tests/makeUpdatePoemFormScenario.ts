@@ -13,11 +13,13 @@ import { useUpdatePoemForm } from '../useUpdatePoemForm';
 export function makeUpdatePoemFormScenario() {
 	setTestAuthClient();
 	const queryClient = createTestQueryClient();
+	const onSaved = vi.fn();
 	const scenario = {
 		queryClient,
 		mocks: {
 			invalidateQueries: vi.spyOn(queryClient, 'invalidateQueries'),
 			toaster: vi.spyOn(toaster, 'create').mockReturnValue('toast-id'),
+			onSaved,
 		} as Record<string, unknown>,
 		asModerator() {
 			setTestAuthClient({
@@ -51,7 +53,7 @@ export function makeUpdatePoemFormScenario() {
 			return scenario;
 		},
 		render() {
-			return renderHook(() => useUpdatePoemForm(), {
+			return renderHook(() => useUpdatePoemForm({ onSaved }), {
 				wrapper: createQueryClientWrapper(queryClient),
 			});
 		},

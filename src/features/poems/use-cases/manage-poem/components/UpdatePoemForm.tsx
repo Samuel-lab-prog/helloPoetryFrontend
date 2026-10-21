@@ -2,14 +2,18 @@ import { FormField, SelectField, Surface, TagsField } from '@BaseComponents';
 import { Button, Flex, Text } from '@chakra-ui/react';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
 import { useUnsavedChangesPrompt } from '@root/core/utils/useUnsavedChangesPrompt';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { PoemDraftRecoveryPanel } from '../../../internal/draft-recovery/PoemDraftRecoveryPanel';
+import type { PoemDraftRecoverySnapshot } from '../../../internal/draft-recovery/poemDraftRecoveryStorage';
+import { usePoemDraftRecovery } from '../../../internal/draft-recovery/usePoemDraftRecovery';
 import { PoemCombobox } from '../../../public/components/PoemCombobox';
 import { useMyPoems } from '../../../public/hooks/useGetMyPoems';
 import { POEM_TAG_MAX_LENGTH, POEM_TAGS_MAX_AMOUNT } from '../../create-poem/components/constants';
 import { usePoem } from '../../poem/hooks/usePoem';
 import { useUpdatePoemForm } from '../hooks/update-poem-form';
+import type { UpdatePoemType } from '../schemas/managePoemSchemas';
 
 function canEditPoemFromAdminPanel(
 	poem?: {
@@ -30,6 +34,9 @@ function canEditPoemFromAdminPanel(
 
 export function UpdatePoemForm() {
 	const { poems: myPoems } = useMyPoems();
+	const recoveryActions = useRef<{
+		markSaved: (values: unknown, updatedAt?: string | null) => void;
+	} | null>(null);
 
 	const {
 		control,
@@ -37,13 +44,16 @@ export function UpdatePoemForm() {
 		watch,
 		reset,
 		setValue,
+		getValues,
 		formState: { errors, isValid, isDirty },
 		onSubmit,
 		isPending,
 		generalError,
-	} = useUpdatePoemForm();
-	useUnsavedChangesPrompt(isDirty, isPending);
+	} = useUpdatePoemForm({
+		onSaved: (values, updatedAt) => recoveryActions.current?.markSaved(values, updatedAt),
+	});
 	const requesterRole = useAuthClientStore((state) => state.authClient?.role);
+	const userId = useAuthClientStore((state) => state.authClient?.id ?? null);
 
 	const poemId = watch('id');
 	const { poem, isLoading } = usePoem(poemId);
@@ -54,7 +64,18 @@ export function UpdatePoemForm() {
 		[myPoems, requesterRole],
 	);
 	const isEditablePoem = canEditPoemFromAdminPanel(poem, requesterRole);
-	const formDisabled = isLoading || !poemId || !isEditablePoem;
+	const recoveryForm = useMemo(() => ({ watch, getValues, reset }), [watch, getValues, reset]);
+	const serverUpdatedAt = poem?.updatedAt ? new Date(poem.updatedAt).toISOString() : null;
+	const recovery = usePoemDraftRecovery({
+		form: recoveryForm,
+		userId,
+		target: { kind: 'poem', poemId },
+		isDirty,
+		serverUpdatedAt,
+	});
+	recoveryActions.current = recovery;
+	useUnsavedChangesPrompt(isDirty, isPending);
+	const formDisabled = isLoading || isPending || !poemId || !isEditablePoem;
 
 	useEffect(() => {
 		if (!initialPoemId || Number.isNaN(initialPoemId)) return;
@@ -78,6 +99,23 @@ export function UpdatePoemForm() {
 
 	return (
 		<Flex as='form' w='full' direction='column' gap={4} onSubmit={handleSubmit(onSubmit)}>
+			<PoemDraftRecoveryPanel
+				candidates={recovery.candidates}
+				storageAvailable={recovery.storageAvailable}
+				status={recovery.status}
+				accountChanged={recovery.accountChanged}
+				recoveryEnabled={recovery.recoveryEnabled}
+				recoveredSnapshotId={recovery.recoveredSnapshotId}
+				canRecover={!!poem && isEditablePoem}
+				currentServerUpdatedAt={serverUpdatedAt}
+				onRecover={(snapshot: PoemDraftRecoverySnapshot) =>
+					recovery.restore(snapshot, {
+						id: poemId,
+						...snapshot.values,
+					} as UpdatePoemType)
+				}
+				onDiscard={recovery.discard}
+			/>
 			{generalError && (
 				<Text textStyle='smaller' color='red.400'>
 					{generalError}

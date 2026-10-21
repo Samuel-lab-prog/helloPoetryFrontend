@@ -25,7 +25,10 @@ function SaveablePage() {
 function renderRouter(isDirty: boolean, isSaving = false) {
 	const router = createMemoryRouter(
 		[
-			{ path: '/', element: <GuardedPage isDirty={isDirty} isSaving={isSaving} /> },
+			{
+				path: '/',
+				element: <GuardedPage isDirty={isDirty} isSaving={isSaving} />,
+			},
 			{ path: '/next', element: <p>Next page content</p> },
 		],
 		{ initialEntries: ['/'] },
@@ -59,13 +62,23 @@ describe('useUnsavedChangesPrompt', () => {
 		expect(screen.getByText('Editor')).toBeTruthy();
 	});
 
-	it('discards changes only after the user confirms navigation', async () => {
-		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+	it('lets the user leave while preserving the local recovery copy', async () => {
+		const confirm = vi.fn().mockReturnValue(true);
+		vi.stubGlobal('confirm', confirm);
 		const { router } = renderRouter(true);
 
 		fireEvent.click(screen.getByRole('link', { name: 'Next page' }));
 		await waitFor(() => expect(router.state.location.pathname).toBe('/next'));
 		expect(screen.getByText('Next page content')).toBeTruthy();
+		expect(confirm.mock.calls[0]?.[0]).toContain('Leave this page?');
+		expect(confirm.mock.calls[0]?.[0]).toContain('recovery copy will remain');
+	});
+
+	it('preserves the local recovery copy during an in-progress save', async () => {
+		vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+		const { router } = renderRouter(true, true);
+		fireEvent.click(screen.getByRole('link', { name: 'Next page' }));
+		await waitFor(() => expect(router.state.location.pathname).toBe('/next'));
 	});
 
 	it('keeps a pending save dirty and explains that it is still in progress', async () => {

@@ -51,6 +51,7 @@ describe('FEATURE HOOK - Poems - useCreatePoemForm', () => {
 			toUserIds: createPoemData.toUserIds,
 		});
 		expect(scenario.mocks.onCreated).toHaveBeenCalledWith(createdPoem, createPoemData);
+		expect(scenario.mocks.onPersisted).toHaveBeenCalledWith(createdPoem, createPoemData);
 		expect(scenario.mocks.poemCreated).toHaveBeenCalledWith(
 			'poemCreated',
 			expect.objectContaining({ poemId: createdPoem.id }),

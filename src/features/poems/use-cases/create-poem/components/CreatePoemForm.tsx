@@ -1,10 +1,25 @@
 import { poems } from '@Api/poems/endpoints';
 import { DynamicForm, type Field, type FieldRenderers, FormField } from '@BaseComponents';
 import { Box, Heading, Text, VStack } from '@chakra-ui/react';
+import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
 import { useUnsavedChangesPrompt } from '@root/core/utils/useUnsavedChangesPrompt';
-import { type ComponentType, lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
+import {
+	type ComponentType,
+	lazy,
+	Suspense,
+	useDeferredValue,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 import type { Control } from 'react-hook-form';
 
+import { PoemDraftRecoveryPanel } from '../../../internal/draft-recovery/PoemDraftRecoveryPanel';
+import {
+	createRecoveryId,
+	type PoemDraftRecoverySnapshot,
+} from '../../../internal/draft-recovery/poemDraftRecoveryStorage';
+import { usePoemDraftRecovery } from '../../../internal/draft-recovery/usePoemDraftRecovery';
 import type { CreatePoemType } from '../../manage-poem/schemas/managePoemSchemas';
 import { PoemHeader } from '../../poem/components/PoemHeader';
 import { useCreatePoemForm } from '../hooks/useCreatePoemForm';
@@ -39,8 +54,17 @@ const LazyMarkdownRenderer = lazy(async () => {
 	return { default: module.MarkdownRenderer };
 });
 
+function toIsoTimestamp(value: Date | string) {
+	return new Date(value instanceof Date ? value.toISOString() : value).toISOString();
+}
+
 export function CreatePoemForm() {
 	const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+	const [localDraftId] = useState(createRecoveryId);
+	const userId = useAuthClientStore((state) => state.authClient?.id ?? null);
+	const recoveryActions = useRef<{
+		markSaved: (values: unknown, updatedAt?: string | null) => void;
+	} | null>(null);
 
 	const {
 		handleSubmit,
@@ -52,9 +76,13 @@ export function CreatePoemForm() {
 		control,
 		watch,
 		setValue,
+		getValues,
+		reset,
 		setError,
 		clearErrors,
 	} = useCreatePoemForm({
+		onPersisted: (poem, data) =>
+			recoveryActions.current?.markSaved(data, toIsoTimestamp(poem.updatedAt)),
 		onCreated: async (createdPoem, data) => {
 			const fileToUpload = data.audio instanceof File ? data.audio : null;
 
@@ -79,6 +107,14 @@ export function CreatePoemForm() {
 			}
 		},
 	});
+	const recoveryForm = useMemo(() => ({ watch, getValues, reset }), [watch, getValues, reset]);
+	const recovery = usePoemDraftRecovery({
+		form: recoveryForm,
+		userId,
+		target: { kind: 'create', localId: localDraftId },
+		isDirty,
+	});
+	recoveryActions.current = recovery;
 	useUnsavedChangesPrompt(isDirty, isPending || isUploadingAudio);
 	const preview = watch(['title', 'excerpt', 'content', 'tags', 'status']);
 
@@ -288,7 +324,19 @@ export function CreatePoemForm() {
 	};
 
 	return (
-		<>
+		<VStack w='full' align='stretch' gap={4}>
+			<PoemDraftRecoveryPanel
+				candidates={recovery.candidates}
+				storageAvailable={recovery.storageAvailable}
+				status={isDirty || hasPersistedPoem ? recovery.status : 'idle'}
+				accountChanged={recovery.accountChanged}
+				recoveryEnabled={recovery.recoveryEnabled}
+				recoveredSnapshotId={recovery.recoveredSnapshotId}
+				onRecover={(snapshot: PoemDraftRecoverySnapshot) =>
+					recovery.restore(snapshot, { ...snapshot.values, audio: null } as CreatePoemType)
+				}
+				onDiscard={recovery.discard}
+			/>
 			<DynamicForm<CreatePoemType>
 				fields={fields}
 				control={control}
@@ -303,6 +351,6 @@ export function CreatePoemForm() {
 				cardProps={{ w: 'full', maxW: '3xl', gap: 2 }}
 				renderers={renderers}
 			/>
-		</>
+		</VStack>
 	);
 }

@@ -11,7 +11,11 @@ import { useForm, type UseFormSetError } from 'react-hook-form';
 import { updatePoemSchema, type UpdatePoemType } from '../../schemas/managePoemSchemas';
 import { handleUpdatePoemError } from './handleUpdatePoemError';
 
-export function useUpdatePoemForm() {
+type UpdatePoemFormOptions = {
+	onSaved?: (values: UpdatePoemType, updatedAt: string) => void;
+};
+
+export function useUpdatePoemForm(options: UpdatePoemFormOptions = {}) {
 	const queryClient = useQueryClient();
 	const [generalError, setGeneralError] = useState('');
 	const requesterRole = useAuthClientStore((state) => state.authClient?.role);
@@ -28,8 +32,13 @@ export function useUpdatePoemForm() {
 
 		try {
 			if (applyForbiddenWordsValidation(data, form.setError)) return;
-			await mutateAsync(data);
+			const result = await mutateAsync(data);
 			form.reset(data);
+			const updatedAt =
+				result.updatedAt instanceof Date
+					? result.updatedAt.toISOString()
+					: new Date(result.updatedAt).toISOString();
+			options.onSaved?.(data, updatedAt);
 			queryClient.invalidateQueries({ queryKey: poemKeys.minimal() });
 			queryClient.invalidateQueries({ queryKey: poemKeys.byId(String(data.id)) });
 			const isPublished = data.status === 'published';
@@ -61,6 +70,7 @@ export function useUpdatePoemForm() {
 		control: form.control,
 		watch: form.watch,
 		setValue: form.setValue,
+		getValues: form.getValues,
 		onSubmit,
 		isPending,
 		generalError,

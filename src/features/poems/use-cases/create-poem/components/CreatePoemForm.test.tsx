@@ -2,11 +2,16 @@
 import { poems } from '@Api/poems/endpoints';
 import { Provider } from '@BaseComponents';
 import { createTestQueryClient } from '@root/core/testing/renderHookWithQueryClient';
+import { clearTestAuthClient, setTestAuthClient } from '@root/test-support/authClientStore';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import {
+	POEM_DRAFT_RECOVERY_TTL_MS,
+	writePoemDraftRecoverySnapshot,
+} from '../../../internal/draft-recovery/poemDraftRecoveryStorage';
 import { createdPoem } from '../hooks/tests/fixtures';
 import { uploadPoemAudioFile } from '../utils/poemAudioUpload';
 import { CreatePoemForm } from './CreatePoemForm';
@@ -18,6 +23,8 @@ vi.mock('../utils/poemAudioUpload', () => ({
 describe('CreatePoemForm', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
+		clearTestAuthClient();
+		window.localStorage.clear();
 	});
 
 	function renderCreatePoemForm() {
@@ -110,5 +117,50 @@ describe('CreatePoemForm', () => {
 			(screen.getByRole('textbox', { name: 'Content (Markdown)' }) as HTMLTextAreaElement).value,
 		).toBe('The poem remains here.');
 		expect(screen.getByText('Error creating the poem. Please try again later.')).toBeTruthy();
+	});
+
+	it('offers explicit local recovery and clears its snapshot after the server confirms creation', async () => {
+		setTestAuthClient({ id: 903, role: 'author', status: 'active' });
+		const snapshotId = 'recoverable-create-snapshot';
+		const now = new Date();
+		writePoemDraftRecoverySnapshot({
+			formatVersion: 1,
+			snapshotId,
+			revision: 1,
+			userId: 903,
+			target: { kind: 'create', localId: 'previous-create' },
+			values: {
+				title: 'Recovered title',
+				excerpt: 'A recovered summary',
+				content: 'A recovered poem with sufficient text to save safely.',
+				tags: ['memory'],
+				status: 'draft',
+				visibility: 'private',
+				isCommentable: true,
+				toUserIds: [],
+			},
+			serverUpdatedAt: null,
+			savedAt: now.toISOString(),
+			expiresAt: new Date(now.getTime() + POEM_DRAFT_RECOVERY_TTL_MS).toISOString(),
+		});
+		const createPoem = vi.spyOn(poems.createPoem, 'mutate').mockResolvedValue(createdPoem);
+		renderCreatePoemForm();
+
+		expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe('');
+		act(() => fireEvent.click(screen.getByRole('button', { name: 'Recover copy' })));
+		await waitFor(() =>
+			expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe(
+				'Recovered title',
+			),
+		);
+		expect(screen.getByText(/still unsaved on the server/i)).toBeTruthy();
+
+		act(() => fireEvent.click(screen.getByRole('button', { name: 'Create Poem' })));
+		await waitFor(() => expect(createPoem).toHaveBeenCalledOnce());
+		await waitFor(() =>
+			expect(
+				window.localStorage.getItem(`hello-poetry:poem-draft-recovery:v1:903:${snapshotId}`),
+			).toBeNull(),
+		);
 	});
 });

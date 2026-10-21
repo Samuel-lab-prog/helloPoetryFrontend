@@ -14,10 +14,12 @@ import { createdPoem } from './fixtures';
 export function makeCreatePoemFormScenario() {
 	const queryClient = createTestQueryClient();
 	const onCreated = vi.fn();
+	const onPersisted = vi.fn();
 	const scenario = {
 		queryClient,
 		mocks: {
 			onCreated,
+			onPersisted,
 			toaster: vi.spyOn(toaster, 'create').mockReturnValue('toast-id'),
 			poemCreated: vi.spyOn(eventBus, 'publish').mockResolvedValue(),
 		} as Record<string, unknown>,
@@ -36,6 +38,7 @@ export function makeCreatePoemFormScenario() {
 				() =>
 					useCreatePoemForm({
 						onCreated,
+						onPersisted,
 					}),
 				{
 					wrapper: createQueryClientWrapper(queryClient),

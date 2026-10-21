@@ -19,6 +19,7 @@ type CreatePoemPayload = Omit<CreatePoemType, 'audio'>;
 
 type UseCreatePoemFormOptions = {
 	onCreated?: (poem: CreatePoemResult, data: CreatePoemType) => Promise<void> | void;
+	onPersisted?: (poem: CreatePoemResult, data: CreatePoemType) => void;
 };
 
 export function useCreatePoemForm(options: UseCreatePoemFormOptions = {}) {
@@ -52,6 +53,7 @@ export function useCreatePoemForm(options: UseCreatePoemFormOptions = {}) {
 				const { audio, ...rest } = data;
 				createdPoem = await mutateAsync(rest as CreatePoemPayload);
 				setPersistedPoem(createdPoem);
+				options.onPersisted?.(createdPoem, data);
 				void eventBus.publish('poemCreated', {
 					poemId: createdPoem.id,
 					createdAt: new Date().toISOString(),
@@ -92,6 +94,7 @@ export function useCreatePoemForm(options: UseCreatePoemFormOptions = {}) {
 	return {
 		handleSubmit: form.handleSubmit,
 		reset: form.reset,
+		getValues: form.getValues,
 		formState: form.formState,
 		control: form.control,
 		watch: form.watch,

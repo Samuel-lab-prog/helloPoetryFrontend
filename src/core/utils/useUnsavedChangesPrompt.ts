@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useBlocker } from 'react-router-dom';
 
-const DEFAULT_MESSAGE = 'You have unsaved changes. Leave this page and discard them?';
+const DEFAULT_MESSAGE =
+	'You have unsaved changes. Leave this page? Any local recovery copy will remain available in this browser.';
 const SAVING_MESSAGE =
-	'Your save is still in progress. Leave this page and discard any unsaved changes?';
+	'Your save is still in progress. Leave this page? Any local recovery copy will remain available in this browser.';
 
 export function useUnsavedChangesPrompt(isDirty: boolean, isSaving = false) {
 	const blocker = useBlocker(isDirty);

@@ -51,6 +51,10 @@ describe('FEATURE HOOK - Poems - useUpdatePoemForm', () => {
 				title: updatePoemData.title,
 			}),
 		);
+		expect(scenario.mocks.onSaved).toHaveBeenCalledWith(
+			expect.objectContaining({ id: updatePoemData.id, title: updatePoemData.title }),
+			'2026-06-20T12:00:00.000Z',
+		);
 		expect(scenario.mocks.invalidateQueries).toHaveBeenCalled();
 		expect(scenario.mocks.toaster).toHaveBeenCalledWith(
 			expect.objectContaining({
