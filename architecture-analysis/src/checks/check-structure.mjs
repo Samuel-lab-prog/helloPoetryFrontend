@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const allowedRootDirectories = new Set(['app', 'contracts', 'core', 'features', 'test-support']);
 const allowedRootFiles = new Set(['main.tsx', 'vite-env.d.ts']);
-const allowedFeatureDirectories = new Set(['adapters', 'internal', 'public', 'use-cases']);
+const allowedFeatureDirectories = new Set(['internal', 'public', 'use-cases']);
 const allowedAppDirectories = new Set(['bootstrap', 'layouts', 'providers', 'routes']);
 const allowedAppFiles = new Set(['App.tsx']);
 const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -49,9 +49,7 @@ export function checkStructure(root) {
 
 		for (const directory of entries(path.join(featuresRoot, feature.name))) {
 			if (!directory.isDirectory() || !allowedFeatureDirectories.has(directory.name)) {
-				violations.push(
-					`${featurePath}/${directory.name}: use adapters/, internal/, public/ or use-cases/`,
-				);
+				violations.push(`${featurePath}/${directory.name}: use internal/, public/ or use-cases/`);
 				continue;
 			}
 

@@ -1,6 +1,9 @@
 > **Historical reference — not the current source of truth.** See
 > [the current frontend docs](../../docs/README.md).
 
+> **Historical policy:** The ports/adapters examples in this archived guide were superseded by
+> ADR-021. The current frontend uses focused feature `public/` modules.
+
 # Frontend architecture and governance
 
 This guide documents the Hello Poetry frontend as it exists today and the rules enforced by the

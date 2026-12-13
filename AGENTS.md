@@ -16,8 +16,8 @@ task-relevant canonical guide:
 - Do not put secrets in `VITE_*` variables; they are embedded in browser code.
 - Use the current public-contract boundary. Do not apply old ADR folder layouts that the current
   checker supersedes.
-- Keep feature implementation within its owning feature; feature adapters are registered only at app
-  bootstrap.
+- Keep feature implementation within its owning feature; consumers use focused modules from that
+  feature's `public/` tree. App bootstrap registers global event listeners only.
 - Do not run fixers, generators, build, metrics or E2E as read-only checks. They can modify files,
   create artifacts or start disposable services.
 - Before integrated E2E, read `e2e/integrated/README.md`; it requires explicit confirmation and runs

@@ -8,7 +8,7 @@ type Violation = {
 	invalidFolders: string[];
 };
 
-const ALLOWED_FOLDERS = ['api', 'public', 'use-cases', 'internal', 'listeners', 'adapters'];
+const ALLOWED_FOLDERS = ['public', 'use-cases', 'internal'];
 
 const DOMAIN_REGEX = /^src\/features\/([^/]+)\/(.+)/;
 
@@ -22,7 +22,7 @@ function truncate(text: string, width: number): string {
 	return `${text.slice(0, width - 3)}...`;
 }
 
-export function checkPortsAndAdaptersStructure(cloc: ClocResult): Violation[] {
+export function checkFeatureFolderStructure(cloc: ClocResult): Violation[] {
 	const domains = new Map<
 		string,
 		{
@@ -77,7 +77,7 @@ export function checkPortsAndAdaptersStructure(cloc: ClocResult): Violation[] {
 }
 
 export function printNoMissingDirectories(cloc: ClocResult): void {
-	const violations = checkPortsAndAdaptersStructure(cloc);
+	const violations = checkFeatureFolderStructure(cloc);
 
 	if (violations.length === 0) {
 		console.log(green('✔ Rules: All features follow folder structure'));

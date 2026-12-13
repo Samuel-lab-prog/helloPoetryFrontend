@@ -1,23 +1,21 @@
-import { getFriendsActionsPort } from '@core/ports/friends';
-import { getUsersCachePort } from '@core/ports/users';
 import { useAuthClientStore } from '@features/auth/public';
+import { blockUser, unblockUser } from '@features/friends/public/friendRequests';
+import { getUserProfileQueryKey } from '@features/users/public/userQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 export function useUserBlocking() {
 	const queryClient = useQueryClient();
 	const clientId = useAuthClientStore((state) => state.authClient?.id ?? null);
-	const friendsActions = getFriendsActionsPort();
-	const usersCache = getUsersCachePort();
 	const mutation = useMutation({
 		mutationFn: async ({ userId, blocked }: { userId: number; blocked: boolean }) => {
-			if (blocked) await friendsActions.unblockUser(userId);
-			else await friendsActions.blockUser(userId);
+			if (blocked) await unblockUser(userId);
+			else await blockUser(userId);
 		},
 		onSuccess: async (_data, { userId }) => {
 			await Promise.all([
-				queryClient.invalidateQueries({ queryKey: usersCache.getProfileKey(userId) }),
+				queryClient.invalidateQueries({ queryKey: getUserProfileQueryKey(userId) }),
 				...(clientId
-					? [queryClient.invalidateQueries({ queryKey: usersCache.getProfileKey(clientId) })]
+					? [queryClient.invalidateQueries({ queryKey: getUserProfileQueryKey(clientId) })]
 					: []),
 			]);
 		},

@@ -1,6 +1,6 @@
 import { auth } from '@Api/auth/endpoints';
 import { eventBus } from '@root/core/events/eventBus';
-import { registerAuthSessionPort } from '@root/core/ports/authSession';
+import { useAuthClientStore } from '@root/core/stores/useAuthClientStore';
 
 import { createHTTPRequest } from './createHttpRequest';
 
@@ -16,17 +16,16 @@ function jsonResponse(status: number, body: unknown) {
 }
 
 describe('createHTTPRequest session integration', () => {
-	const session = {
-		getCurrentIdentity: vi.fn(() => ({ id: 987, status: 'active' })),
-		getCurrentCacheScope: vi.fn(() => 'user:987:active'),
-		setUnreadNotificationsCount: vi.fn(),
-		clearAuthClient: vi.fn(),
-	};
+	let clearAuthClient: ReturnType<typeof vi.spyOn>;
 
 	beforeEach(() => {
 		import.meta.env.VITE_API_URL = 'https://api.test';
 		globalThis.document = { cookie: 'csrf_token=session-csrf' } as Document;
-		registerAuthSessionPort(session);
+		useAuthClientStore.setState({
+			authClient: { id: 987, role: 'author', status: 'active' },
+			unreadNotificationsCount: 0,
+		});
+		clearAuthClient = vi.spyOn(useAuthClientStore.getState(), 'clearAuthClient');
 		vi.clearAllMocks();
 	});
 
@@ -39,6 +38,7 @@ describe('createHTTPRequest session integration', () => {
 			Reflect.deleteProperty(navigator, 'locks');
 		}
 		vi.restoreAllMocks();
+		useAuthClientStore.getState().clearAuthClient();
 	});
 
 	it('clears an active session and publishes logout after refresh fails for an expired 401', async () => {
@@ -54,7 +54,7 @@ describe('createHTTPRequest session integration', () => {
 			code: 'UNAUTHORIZED',
 		});
 
-		expect(session.clearAuthClient).toHaveBeenCalledOnce();
+		expect(clearAuthClient).toHaveBeenCalledOnce();
 		expect(publish).toHaveBeenCalledWith(
 			'userLoggedOut',
 			expect.objectContaining({ userId: 987, reason: 'sessionExpired' }),
@@ -73,7 +73,7 @@ describe('createHTTPRequest session integration', () => {
 			code: 'BANNED',
 		});
 
-		expect(session.clearAuthClient).not.toHaveBeenCalled();
+		expect(clearAuthClient).not.toHaveBeenCalled();
 		expect(publish).not.toHaveBeenCalled();
 	});
 
@@ -95,7 +95,7 @@ describe('createHTTPRequest session integration', () => {
 				headers: { 'x-csrf-token': 'session-csrf' },
 			}),
 		);
-		expect(session.clearAuthClient).not.toHaveBeenCalled();
+		expect(clearAuthClient).not.toHaveBeenCalled();
 	});
 
 	it('coordinates refresh through the browser lock shared by tabs', async () => {

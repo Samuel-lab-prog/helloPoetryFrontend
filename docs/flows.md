@@ -22,7 +22,7 @@ implementations; routes/contracts remain defined by backend routers and frontend
    rotation prevents replay, but simultaneous refreshes across tabs can cause the losing tab to
    clear its local auth state after its refresh is rejected.
 5. Failed refresh clears the auth client for the current user and publishes `userLoggedOut`; the
-   auth adapter connects the core session port to the auth store and cache scope. Logout calls
+   shared session state and cache scope are read directly from the core session store. Logout calls
    `POST /auth/logout`, which revokes that device's persistent backend session, expires cookies and
    clears client-side auth state. The backend checks session activity for each authenticated
    request, so a copied access token is rejected after logout. Sessions on other devices remain

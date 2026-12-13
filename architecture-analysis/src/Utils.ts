@@ -6,8 +6,6 @@
  */
 export function isAbstractFile(path: string, content?: string): boolean {
 	return (
-		path.includes('/ports/') ||
-		path.includes('\\ports\\') ||
 		path.includes('/types/') ||
 		path.includes('\\types\\') ||
 		(content?.includes('interface ') ?? false) ||

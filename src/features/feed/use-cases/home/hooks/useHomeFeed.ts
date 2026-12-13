@@ -1,7 +1,7 @@
 import { feed } from '@Api/feed/endpoints';
 import { feedKeys } from '@Api/feed/keys';
-import { getPoemsQueryPort } from '@core/ports/poems';
 import { useAuthCacheScope } from '@features/auth/public';
+import { getRecentPoems } from '@features/poems/public/poemQueries';
 import type { PaginatedPoemsType, PoemPreviewType } from '@features/poems/public/types';
 import type { FeedPoem } from '@root/core/api/feed/types';
 import { useQuery } from '@tanstack/react-query';
@@ -52,8 +52,7 @@ async function fetchPersonalizedFeed(): Promise<PoemPreviewType[]> {
 }
 
 async function fetchRecentPoems(limit: number): Promise<PoemPreviewType[]> {
-	const poemsQueryPort = getPoemsQueryPort();
-	const payload = (await poemsQueryPort.getRecentPoems({ limit })) as PaginatedPoemsType;
+	const payload = (await getRecentPoems({ limit })) as PaginatedPoemsType;
 	return payload.poems ?? [];
 }
 

@@ -41,10 +41,10 @@ hard-coding production values.
 ## Project orientation
 
 - `src/main.tsx` hands off to `src/app/bootstrap/mountApplication.tsx`.
-- `src/app/` owns providers, layout, routing, adapter registration and route prefetch.
+- `src/app/` owns providers, layout, routing, event-listener registration and route prefetch.
 - `src/features/` contains product areas: auth, feed, friends, interactions, moderation,
   notifications, poems and users.
-- `src/core/` contains shared API, UI, ports, themes, state and utilities.
+- `src/core/` contains shared API, UI, session state, themes and utilities.
 - `src/test-support/` contains fixtures for tests; production code must not import it.
 - `e2e/` contains frontend Playwright flows. Integrated E2E instructions are in
   `e2e/integrated/README.md`.

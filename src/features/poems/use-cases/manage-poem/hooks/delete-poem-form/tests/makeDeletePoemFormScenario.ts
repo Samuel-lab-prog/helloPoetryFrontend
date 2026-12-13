@@ -2,11 +2,11 @@ import { poems } from '@Api/poems/endpoints';
 import { poemKeys } from '@Api/poems/keys';
 import type { FullPoem } from '@Api/poems/types';
 import { toaster } from '@BaseComponents';
-import { registerPoemsCachePort } from '@root/core/ports/poems';
 import {
 	createQueryClientWrapper,
 	createTestQueryClient,
 } from '@root/core/testing/renderHookWithQueryClient';
+import * as poemQueries from '@root/features/poems/public/poemQueries';
 import { renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -14,7 +14,7 @@ import { useDeletePoemForm } from '../useDeletePoemForm';
 import { fullPoem, getPoemKey, poemId, seedDeleteCaches } from './fixtures';
 
 export function makeDeletePoemFormScenario() {
-	registerPoemsCachePort({ getPoemKey });
+	vi.spyOn(poemQueries, 'getPoemQueryKey').mockImplementation(getPoemKey);
 	const queryClient = createTestQueryClient();
 	const scenario = {
 		queryClient,

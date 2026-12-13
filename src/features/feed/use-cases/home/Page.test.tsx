@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
+import { poemKeys } from '@Api/poems/keys';
 import type {
 	PaginatedPoemsType,
 	PoemPreviewType,
 	SearchPoemsParams,
 } from '@features/poems/public/types';
-import { registerPoemsQueryPort } from '@root/core/ports/poems';
 import { renderWithProviders } from '@root/core/testing/renderWithProviders';
+import * as poemQueries from '@root/features/poems/public/poemQueries';
 import { clearTestAuthClient } from '@root/test-support/authClientStore';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
@@ -51,10 +52,11 @@ function setup({
 } = {}) {
 	const getRecentPoems = vi.fn(() => Promise.resolve(recentResult));
 	const getSearchQueryOptions = vi.fn((params: SearchPoemsParams) => ({
-		queryKey: ['poems', 'search-test', params],
+		queryKey: poemKeys.search(params),
 		queryFn: () => (searchQueryFn ? searchQueryFn(params) : Promise.resolve(searchResult)),
 	}));
-	registerPoemsQueryPort({ getRecentPoems, getSearchQueryOptions });
+	vi.spyOn(poemQueries, 'getRecentPoems').mockImplementation(getRecentPoems);
+	vi.spyOn(poemQueries, 'getPoemSearchQueryOptions').mockImplementation(getSearchQueryOptions);
 	const view = renderWithProviders(
 		<>
 			<HomePage />
@@ -78,13 +80,7 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 	it('preserves the existing feed when no discovery filters are active', async () => {
 		const recentPoem = { ...poem, id: 20, title: 'Recent poem', tags: [] };
 		const getRecentPoems = vi.fn(() => Promise.resolve(makePage([recentPoem])));
-		registerPoemsQueryPort({
-			getRecentPoems,
-			getSearchQueryOptions: () => ({
-				queryKey: ['search'],
-				queryFn: () => Promise.resolve(makePage([])),
-			}),
-		});
+		vi.spyOn(poemQueries, 'getRecentPoems').mockImplementation(getRecentPoems);
 
 		renderWithProviders(<HomePage />);
 

@@ -1,6 +1,6 @@
 import { Surface } from '@BaseComponents';
 import { Avatar, Box, Button, Flex, Heading, HStack, Link, Text } from '@chakra-ui/react';
-import type { MyFriendRequestsType } from '@core/ports/friends';
+import type { MyFriendRequestsType } from '@features/friends/public/friendRequests';
 import { Check, UserPlus, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 

@@ -50,7 +50,7 @@ export const poemCollection: PoemCollection = {
 };
 
 export function getPoemKey(id: number | string) {
-	return ['poem', String(id)] as const;
+	return ['poem', String(id), 'viewer', 'user:123:active'] as const;
 }
 
 export function seedPoem(queryClient: QueryClient, poem: FullPoem = fullPoem) {

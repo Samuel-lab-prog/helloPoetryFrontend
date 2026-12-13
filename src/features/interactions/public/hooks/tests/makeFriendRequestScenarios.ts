@@ -1,10 +1,10 @@
-import { type FriendsActionsPort, registerFriendsActionsPort } from '@root/core/ports/friends';
-import { registerUsersCachePort } from '@root/core/ports/users';
 import {
 	createQueryClientWrapper,
 	createTestQueryClient,
 } from '@root/core/testing/renderHookWithQueryClient';
+import * as friendsApi from '@root/features/friends/public/friendRequests';
 import type { AuthorProfileType } from '@root/features/poems/public/types';
+import * as usersApi from '@root/features/users/public/userQueries';
 import {
 	clearTestAuthClient,
 	setTestAuthClient,
@@ -26,39 +26,30 @@ import {
 } from './fixtures';
 
 function createFriendsActionsPort() {
-	const port = {
-		sendFriendRequest: vi.fn(() =>
-			Promise.resolve({
-				id: 1,
-				requesterId: 123,
-				addresseeId: authorId,
-				createdAt: '2026-06-20T12:00:00.000Z',
-			}),
-		),
-		blockUser: vi.fn(() => Promise.resolve()),
-		unblockUser: vi.fn(() => Promise.resolve()),
-		cancelFriendRequest: vi.fn(() => Promise.resolve()),
-		acceptFriendRequest: vi.fn(() => Promise.resolve()),
-		rejectFriendRequest: vi.fn(() => Promise.resolve()),
-		getRequestsKey: vi.fn(getRequestsKey),
-	} satisfies FriendsActionsPort;
-
-	registerFriendsActionsPort(port);
-	return port;
-}
-
-function registerFriendPorts() {
-	registerUsersCachePort({
-		getProfileKey,
-	});
-
-	return createFriendsActionsPort();
+	const friendsActionsPort = {
+		sendFriendRequest: vi.spyOn(friendsApi, 'sendFriendRequest').mockResolvedValue({
+			id: 1,
+			requesterId: 123,
+			addresseeId: authorId,
+			createdAt: '2026-06-20T12:00:00.000Z',
+		}),
+		blockUser: vi.spyOn(friendsApi, 'blockUser').mockResolvedValue(undefined),
+		unblockUser: vi.spyOn(friendsApi, 'unblockUser').mockResolvedValue(undefined),
+		cancelFriendRequest: vi.spyOn(friendsApi, 'cancelFriendRequest').mockResolvedValue(undefined),
+		acceptFriendRequest: vi.spyOn(friendsApi, 'acceptFriendRequest').mockResolvedValue(undefined),
+		rejectFriendRequest: vi.spyOn(friendsApi, 'rejectFriendRequest').mockResolvedValue(undefined),
+		getRequestsKey: vi
+			.spyOn(friendsApi, 'getFriendRequestsQueryKey')
+			.mockReturnValue(getRequestsKey()),
+	};
+	vi.spyOn(usersApi, 'getUserProfileQueryKey').mockImplementation(getProfileKey);
+	return friendsActionsPort;
 }
 
 function createBaseFriendScenario() {
 	setTestAuthClient();
 	const queryClient = createTestQueryClient();
-	const friendsActionsPort = registerFriendPorts();
+	const friendsActionsPort = createFriendsActionsPort();
 	const scenario = {
 		queryClient,
 		friendsActionsPort,
@@ -82,19 +73,19 @@ function createBaseFriendScenario() {
 			return this;
 		},
 		withSendFailure(error: unknown = new Error('send failed')) {
-			friendsActionsPort.sendFriendRequest = vi.fn(() => Promise.reject(error));
+			friendsActionsPort.sendFriendRequest.mockRejectedValue(error);
 			return this;
 		},
 		withCancelFailure(error: unknown = new Error('cancel failed')) {
-			friendsActionsPort.cancelFriendRequest = vi.fn(() => Promise.reject(error));
+			friendsActionsPort.cancelFriendRequest.mockRejectedValue(error);
 			return this;
 		},
 		withAcceptFailure(error: unknown = new Error('accept failed')) {
-			friendsActionsPort.acceptFriendRequest = vi.fn(() => Promise.reject(error));
+			friendsActionsPort.acceptFriendRequest.mockRejectedValue(error);
 			return this;
 		},
 		withRejectFailure(error: unknown = new Error('reject failed')) {
-			friendsActionsPort.rejectFriendRequest = vi.fn(() => Promise.reject(error));
+			friendsActionsPort.rejectFriendRequest.mockRejectedValue(error);
 			return this;
 		},
 		getCachedProfile(id = authorId) {

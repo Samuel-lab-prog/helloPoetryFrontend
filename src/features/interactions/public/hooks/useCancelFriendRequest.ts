@@ -1,25 +1,23 @@
 import { restoreSnapshot, snapshotQueryData } from '@Api/optimistic';
-import { getFriendsActionsPort } from '@core/ports/friends';
-import { getUsersCachePort } from '@core/ports/users';
 import {
 	getAccessDeniedMessage,
 	getBannedPrivilegeMessage,
 	isBannedAccessError,
 } from '@features/auth/public';
+import { cancelFriendRequest } from '@features/friends/public/friendRequests';
 import type { AuthorProfileType } from '@features/poems/public/types';
+import { getUserProfileQueryKey } from '@features/users/public/userQueries';
 import { eventBus } from '@root/core/events/eventBus';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AppErrorType } from '@Utils';
 
 export function useCancelFriendRequest() {
 	const queryClient = useQueryClient();
-	const friendsActionsPort = getFriendsActionsPort();
-	const usersCachePort = getUsersCachePort();
 
 	const mutation = useMutation({
-		mutationFn: (authorId: number) => friendsActionsPort.cancelFriendRequest(authorId),
+		mutationFn: (authorId: number) => cancelFriendRequest(authorId),
 		onMutate: async (authorId) => {
-			const queryKey = usersCachePort.getProfileKey(authorId);
+			const queryKey = getUserProfileQueryKey(authorId);
 			const previousProfile = await snapshotQueryData<AuthorProfileType>(queryClient, queryKey);
 
 			if (previousProfile.data)

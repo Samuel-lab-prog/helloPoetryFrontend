@@ -1,14 +1,15 @@
 import '../../core/themes/fonts.css';
 
+import { registerEventListeners } from '@Events';
+import { queryClient } from '@QueryClient';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from '../App';
 import { AppProviders } from '../providers/AppProviders';
-import { registerApplicationDependencies } from './registerApplicationDependencies';
 
 export function mountApplication(element: HTMLElement) {
-	registerApplicationDependencies();
+	registerEventListeners(queryClient);
 	createRoot(element).render(
 		<StrictMode>
 			<AppProviders>

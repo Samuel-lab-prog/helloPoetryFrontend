@@ -1,12 +1,12 @@
 import { interactions } from '@Api/interactions/endpoints';
 import { type OptimisticSnapshot, restoreSnapshot, snapshotQueryData } from '@Api/optimistic';
-import { getPoemsCachePort } from '@core/ports/poems';
 import {
 	getAccessDeniedMessage,
 	getBannedPrivilegeMessage,
 	isBannedAccessError,
 	useAuthCacheScope,
 } from '@features/auth/public';
+import { getPoemQueryKey } from '@features/poems/public/poemQueries';
 import { eventBus } from '@root/core/events/eventBus';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AppErrorType } from '@Utils';
@@ -163,11 +163,10 @@ function getToggleLikeErrorMessage(error: AppErrorType | null) {
 
 export function usePoemComments(poemId: number, options: UsePoemCommentsOptions = {}) {
 	const queryClient = useQueryClient();
-	const poemsCachePort = getPoemsCachePort();
 	const authScope = useAuthCacheScope();
 	const isEnabled = options.enabled ?? true;
 	const canUseCommentData = isEnabled && !!poemId;
-	const poemKey = poemsCachePort.getPoemKey(poemId);
+	const poemKey = getPoemQueryKey(poemId);
 	const [updatingLikeCommentIds, setUpdatingLikeCommentIds] = useState<ReadonlySet<number>>(
 		() => new Set(),
 	);

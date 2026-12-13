@@ -140,7 +140,7 @@ export const authorProfile: AuthorProfileType = {
 };
 
 export function getPoemKey(id: number | string) {
-	return ['poem', String(id)] as const;
+	return ['poem', String(id), 'viewer', 'user:123:active'] as const;
 }
 
 export function getProfileKey(id: number | string) {

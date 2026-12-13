@@ -5,7 +5,7 @@ import { poemKeys } from '@Api/poems/keys';
 import { users } from '@Api/users/endpoints';
 import { userKeys } from '@Api/users/keys';
 import { eventBus } from '@root/core/events/eventBus';
-import { type AuthSessionPort, registerAuthSessionPort } from '@root/core/ports/authSession';
+import { useAuthClientStore } from '@root/core/stores/useAuthClientStore';
 import { useUserBootstrapStore } from '@root/core/stores/useUserBootstrapStore';
 import { QueryClient } from '@tanstack/react-query';
 
@@ -19,26 +19,24 @@ vi.mock('@Api/notifications/infiniteQuery', () => ({
 	prefetchNotificationsInfiniteQuery: vi.fn().mockResolvedValue(undefined),
 }));
 
-function makeAuthSessionPort(): AuthSessionPort {
-	return {
-		getCurrentIdentity: vi.fn(() => ({ id: 41, status: 'active' })),
-		getCurrentCacheScope: vi.fn(() => 'user:41:active'),
-		setUnreadNotificationsCount: vi.fn(),
-		clearAuthClient: vi.fn(),
-	};
+function setAuthClient(id = 41) {
+	useAuthClientStore.setState({
+		authClient: { id, role: 'author', status: 'active' },
+		unreadNotificationsCount: 0,
+	});
 }
 
 describe('auth session event integration', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		useUserBootstrapStore.getState().clearBootstrap();
+		useAuthClientStore.getState().clearAuthClient();
 	});
 
 	it('uses the current user cache scope when refreshing comments', async () => {
-		const authSession = makeAuthSessionPort();
+		setAuthClient();
 		const queryClient = new QueryClient();
 		const refetch = vi.spyOn(queryClient, 'refetchQueries').mockResolvedValue(undefined);
-		registerAuthSessionPort(authSession);
 
 		await onCommentCreated(queryClient, {
 			poemId: 9,
@@ -46,14 +44,13 @@ describe('auth session event integration', () => {
 			createdAt: '2026-10-18T00:00:00.000Z',
 		});
 
-		expect(authSession.getCurrentCacheScope).toHaveBeenCalledOnce();
 		expect(refetch).toHaveBeenCalledWith({
 			queryKey: interactionsKeys.commentsByPoem('9', {
 				parentId: '2',
 				authScope: 'user:41:active',
 			}),
 		});
-		vi.mocked(authSession.getCurrentCacheScope).mockReturnValue('user:82:active');
+		setAuthClient(82);
 		await onCommentCreated(queryClient, {
 			poemId: 9,
 			createdAt: '2026-10-18T00:00:01.000Z',
@@ -66,7 +63,7 @@ describe('auth session event integration', () => {
 	});
 
 	it('sets the unread notification count from the profile after login', async () => {
-		const authSession = makeAuthSessionPort();
+		setAuthClient();
 		const queryClient = new QueryClient();
 		const profile = {
 			id: 41,
@@ -74,7 +71,6 @@ describe('auth session event integration', () => {
 			nickname: 'ana',
 			unreadNotificationsCount: 7,
 		} as Awaited<ReturnType<typeof users.getProfile.fetch>>;
-		registerAuthSessionPort(authSession);
 		queryClient.setQueryData(userKeys.profile('old-user'), { id: 'old-user' });
 		vi.spyOn(users.getProfile, 'fetch').mockResolvedValue(profile);
 		vi.spyOn(poems.getMyPoems, 'prefetch').mockResolvedValue(undefined);
@@ -90,16 +86,16 @@ describe('auth session event integration', () => {
 			loggedInAt: '2026-10-18T00:00:00.000Z',
 		});
 
-		expect(authSession.setUnreadNotificationsCount).toHaveBeenCalledWith(7);
+		expect(useAuthClientStore.getState().unreadNotificationsCount).toBe(7);
 		expect(queryClient.getQueryData(userKeys.profile('old-user'))).toBeUndefined();
 		expect(queryClient.getQueryData(userKeys.profile('41'))).toEqual(profile);
 		queryClient.clear();
 	});
 
 	it('clears unread counts, bootstrap data, and session-bound queries after logout', async () => {
-		const authSession = makeAuthSessionPort();
+		setAuthClient();
 		const queryClient = new QueryClient();
-		registerAuthSessionPort(authSession);
+		useAuthClientStore.getState().setUnreadNotificationsCount(7);
 		useUserBootstrapStore.getState().setBootstrap({
 			userPoems: [],
 			friends: [],
@@ -125,16 +121,16 @@ describe('auth session event integration', () => {
 			loggedOutAt: '2026-10-18T00:00:00.000Z',
 		});
 
-		expect(authSession.setUnreadNotificationsCount).toHaveBeenCalledWith(0);
+		expect(useAuthClientStore.getState().unreadNotificationsCount).toBe(0);
 		expect(useUserBootstrapStore.getState().bootstrap).toBeNull();
 		expect(queryClient.getQueryData(userKeys.profile('41'))).toBeUndefined();
 		queryClient.clear();
 	});
 
 	it('registers each logout listener only once when initialized repeatedly', async () => {
-		const authSession = makeAuthSessionPort();
+		setAuthClient();
 		const queryClient = new QueryClient();
-		registerAuthSessionPort(authSession);
+		const setUnreadCount = vi.spyOn(useAuthClientStore.getState(), 'setUnreadNotificationsCount');
 		registerEventListeners(queryClient);
 		registerEventListeners(queryClient);
 
@@ -144,7 +140,7 @@ describe('auth session event integration', () => {
 				reason: 'manual',
 				loggedOutAt: '2026-10-18T00:00:00.000Z',
 			});
-			expect(authSession.setUnreadNotificationsCount).toHaveBeenCalledOnce();
+			expect(setUnreadCount).toHaveBeenCalledOnce();
 		} finally {
 			const cleanup = (globalThis as Record<string, unknown>)['__hellopoetry_event_listeners__'];
 			if (typeof cleanup === 'function') cleanup();

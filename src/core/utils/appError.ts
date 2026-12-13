@@ -1,5 +1,5 @@
 /**
- * Canonical shape for application errors surfaced by HTTP helpers and adapters.
+ * Canonical shape for application errors surfaced by HTTP helpers and API modules.
  */
 export type AppErrorType = {
 	statusCode: number;

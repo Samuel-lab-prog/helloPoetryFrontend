@@ -1,5 +1,5 @@
 import { eventBus } from '@root/core/events/eventBus';
-import { getAuthSessionPort } from '@root/core/ports/authSession';
+import { useAuthClientStore } from '@root/core/stores/useAuthClientStore';
 
 import type { AppErrorType } from '../appError';
 
@@ -128,11 +128,9 @@ function isBannedSessionError(error: AppErrorType): boolean {
 function clearExpiredSession(error: AppErrorType): void {
 	if (isBannedSessionError(error)) return;
 
-	const authSession = getAuthSessionPort();
-	const userId = authSession.getCurrentIdentity()?.id ?? null;
+	const userId = useAuthClientStore.getState().authClient?.id ?? null;
 	if (!userId) return;
-
-	authSession.clearAuthClient();
+	useAuthClientStore.getState().clearAuthClient();
 	void eventBus.publish('userLoggedOut', {
 		userId,
 		reason: 'sessionExpired',

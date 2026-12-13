@@ -26,19 +26,18 @@ function withStructure(files, run) {
 	}
 }
 
-test('accepts app composition folders and feature-owned adapters/public folders', () => {
+test('accepts app composition folders and feature public folders', () => {
 	withStructure(
 		[
 			'src/main.tsx',
 			'src/vite-env.d.ts',
 			'src/app/App.tsx',
-			'src/app/bootstrap/registerApplicationDependencies.ts',
+			'src/app/bootstrap/mountApplication.tsx',
 			'src/app/layouts/AppLayout.tsx',
 			'src/app/providers/AppProviders.tsx',
 			'src/app/routes/router.tsx',
 			'src/core/index.ts',
 			'src/test-support/authClientStore.ts',
-			'src/features/poems/adapters/poemCache.ts',
 			'src/features/poems/public/types.ts',
 			'src/features/poems/use-cases/create-poem/Page.tsx',
 		],
@@ -53,6 +52,7 @@ test('rejects unknown root entries, feature folders and non-kebab use-cases', ()
 			'src/App.tsx',
 			'src/features/poems/use-cases/create-poem/Page.tsx',
 			'src/features/poems/use-cases/bad_name/Page.tsx',
+			'src/features/poems/adapters/legacy.ts',
 			'src/features/poems/components/PoemCard.tsx',
 			'src/features/BadName/use-cases/example/Page.tsx',
 			'src/unowned.ts',
@@ -64,7 +64,8 @@ test('rejects unknown root entries, feature folders and non-kebab use-cases', ()
 				'src/unowned.ts: unexpected source root file',
 				'src/app/unowned: unexpected app directory',
 				'src/features/BadName: features must be directories named in kebab-case',
-				'src/features/poems/components: use adapters/, internal/, public/ or use-cases/',
+				'src/features/poems/adapters: use internal/, public/ or use-cases/',
+				'src/features/poems/components: use internal/, public/ or use-cases/',
 				'src/features/poems/use-cases/bad_name: use-case directories must use kebab-case',
 			];
 			assert.deepEqual(checkStructure(root), violations);

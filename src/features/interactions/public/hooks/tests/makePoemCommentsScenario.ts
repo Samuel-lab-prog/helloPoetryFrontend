@@ -1,11 +1,11 @@
 import { interactions } from '@Api/interactions/endpoints';
 import { interactionsKeys } from '@Api/interactions/keys';
 import { eventBus } from '@root/core/events/eventBus';
-import { registerPoemsCachePort } from '@root/core/ports/poems';
 import {
 	createQueryClientWrapper,
 	createTestQueryClient,
 } from '@root/core/testing/renderHookWithQueryClient';
+import * as poemsPublic from '@root/features/poems/public/poemQueries';
 import {
 	clearTestAuthClient,
 	setTestAuthClient,
@@ -17,6 +17,7 @@ import { vi } from 'vitest';
 import { type PoemCommentType, usePoemComments } from '../usePoemComments';
 import {
 	commentPage,
+	getPoemKey,
 	type InfiniteComments,
 	poemId,
 	replyComment,
@@ -39,9 +40,7 @@ function mockCommentsFailure(error: unknown) {
 }
 
 export function makePoemCommentsScenario() {
-	registerPoemsCachePort({
-		getPoemKey: (id) => ['poem', id],
-	});
+	vi.spyOn(poemsPublic, 'getPoemQueryKey').mockImplementation(getPoemKey);
 
 	const queryClient = createTestQueryClient();
 	const scenario = {

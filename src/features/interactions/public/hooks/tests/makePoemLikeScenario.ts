@@ -1,10 +1,10 @@
 import { interactions } from '@Api/interactions/endpoints';
 import type { FullPoem } from '@Api/poems/types';
-import { registerPoemsCachePort } from '@root/core/ports/poems';
 import {
 	createQueryClientWrapper,
 	createTestQueryClient,
 } from '@root/core/testing/renderHookWithQueryClient';
+import * as poemsPublic from '@root/features/poems/public/poemQueries';
 import {
 	clearTestAuthClient,
 	setTestAuthClient,
@@ -17,9 +17,7 @@ import { usePoemLike } from '../usePoemLike';
 import { fullPoem, getPoemKey, likedPoemId, seedPoem } from './fixtures';
 
 export function makePoemLikeScenario() {
-	registerPoemsCachePort({
-		getPoemKey,
-	});
+	vi.spyOn(poemsPublic, 'getPoemQueryKey').mockImplementation(getPoemKey);
 	setTestAuthClient();
 
 	const queryClient = createTestQueryClient();

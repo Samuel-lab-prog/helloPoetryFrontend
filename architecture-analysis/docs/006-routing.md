@@ -1,6 +1,9 @@
 > **Historical reference — not the current source of truth.** See
 > [the current frontend docs](../../docs/README.md).
 
+> **Historical policy:** Adapter registration described below was superseded by ADR-021. Current
+> startup registers global event listeners only.
+
 # Application composition and routing
 
 The application composition layer lives in `src/app/`. It connects the shared core with feature

@@ -1,11 +1,11 @@
 import { feed } from '@Api/feed/endpoints';
 import type { FeedPoem } from '@Api/feed/types';
 import type { PaginatedPoemsType, PoemPreviewType } from '@features/poems/public/types';
-import { registerPoemsQueryPort } from '@root/core/ports/poems';
 import {
 	createQueryClientWrapper,
 	createTestQueryClient,
 } from '@root/core/testing/renderHookWithQueryClient';
+import * as poemQueries from '@root/features/poems/public/poemQueries';
 import { clearTestAuthClient, setTestAuthClient } from '@root/test-support/authClientStore';
 import { renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -23,12 +23,7 @@ function mockRecentPoems(poems: PoemPreviewType[] = [recentPoem]) {
 			}),
 	);
 
-	registerPoemsQueryPort({
-		getRecentPoems,
-		getSearchQueryOptions: () => {
-			throw new Error('Search poems should not be used by useHomeFeed.');
-		},
-	});
+	vi.spyOn(poemQueries, 'getRecentPoems').mockImplementation(getRecentPoems);
 
 	return getRecentPoems;
 }

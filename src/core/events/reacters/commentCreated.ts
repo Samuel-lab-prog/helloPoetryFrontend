@@ -1,14 +1,14 @@
 import { interactionsKeys } from '@Api/interactions/keys';
 import { poemKeys } from '@Api/poems/keys';
 import type { AppEvents } from '@root/core/events/eventBus';
-import { getAuthSessionPort } from '@root/core/ports/authSession';
+import { getCurrentAuthCacheScope } from '@root/core/utils/authCacheScope';
 import type { QueryClient } from '@tanstack/react-query';
 
 export async function onCommentCreated(
 	queryClient: QueryClient,
 	payload: AppEvents['commentCreated'],
 ): Promise<void> {
-	const authScope = getAuthSessionPort().getCurrentCacheScope();
+	const authScope = getCurrentAuthCacheScope();
 	const baseCommentsKey = interactionsKeys.commentsByPoem(String(payload.poemId), { authScope });
 	const parentCommentsKey =
 		payload.parentId !== undefined

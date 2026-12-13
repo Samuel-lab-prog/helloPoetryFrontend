@@ -77,20 +77,13 @@ test('core and features cannot depend on app composition', () => {
 	);
 });
 
-test('app composes feature public APIs, route pages and bootstrap adapters only', () => {
+test('app composes feature public APIs and route pages only', () => {
 	assert.deepEqual(
 		matchingRules('src/app/routes/router.tsx', 'src/features/auth/public/index.ts'),
 		[],
 	);
 	assert.deepEqual(
 		matchingRules('src/app/routes/router.tsx', 'src/features/auth/use-cases/login/Page.tsx'),
-		[],
-	);
-	assert.deepEqual(
-		matchingRules(
-			'src/app/bootstrap/registerApplicationDependencies.ts',
-			'src/features/auth/adapters/authSessionPort.ts',
-		),
 		[],
 	);
 	assert.ok(
@@ -100,10 +93,9 @@ test('app composes feature public APIs, route pages and bootstrap adapters only'
 		).includes('app-uses-feature-entrypoints'),
 	);
 	assert.ok(
-		matchingRules(
-			'src/app/routes/router.tsx',
-			'src/features/auth/adapters/authSessionPort.ts',
-		).includes('only-bootstrap-imports-feature-adapters'),
+		matchingRules('src/app/routes/router.tsx', 'src/features/auth/internal/session.ts').includes(
+			'app-uses-feature-entrypoints',
+		),
 	);
 });
 

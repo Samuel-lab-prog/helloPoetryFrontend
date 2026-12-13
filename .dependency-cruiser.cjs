@@ -45,22 +45,12 @@ module.exports = {
 		{
 			name: 'app-uses-feature-entrypoints',
 			severity: 'error',
-			comment: 'Composition may import feature public APIs, route page entries and adapters.',
+			comment: 'Composition may import feature public APIs and route page entries.',
 			from: { path: '^src/app/' },
 			to: {
 				path: '^src/features/',
-				pathNot: [
-					'^src/features/[^/]+/public/',
-					'^src/features/[^/]+/use-cases/[^/]+/Page\\.tsx$',
-					'^src/features/[^/]+/adapters/',
-				],
+				pathNot: ['^src/features/[^/]+/public/', '^src/features/[^/]+/use-cases/[^/]+/Page\\.tsx$'],
 			},
-		},
-		{
-			name: 'only-bootstrap-imports-feature-adapters',
-			severity: 'error',
-			from: { path: '^src/app/', pathNot: '^src/app/bootstrap/' },
-			to: { path: '^src/features/[^/]+/adapters/' },
 		},
 		{
 			name: 'test-support-is-private-to-tests',

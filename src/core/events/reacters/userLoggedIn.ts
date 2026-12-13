@@ -8,7 +8,7 @@ import { users } from '@Api/users/endpoints';
 import { userKeys } from '@Api/users/keys';
 import type { UserPrivateProfile } from '@Api/users/types';
 import type { AppEvents } from '@root/core/events/eventBus';
-import { getAuthSessionPort } from '@root/core/ports/authSession';
+import { useAuthClientStore } from '@root/core/stores/useAuthClientStore';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { clearSessionBoundQueries } from './sessionQueries';
@@ -19,17 +19,15 @@ export async function onUserLoggedIn(
 	queryClient: QueryClient,
 	payload: AppEvents['userLoggedIn'],
 ): Promise<void> {
-	const authSession = getAuthSessionPort();
-
 	await clearSessionBoundQueries(queryClient);
 
 	const profileKey = userKeys.profile(String(payload.userId));
 	try {
 		const myProfile = (await users.getProfile.fetch(String(payload.userId))) as UserPrivateProfile;
-		authSession.setUnreadNotificationsCount(myProfile.unreadNotificationsCount);
+		useAuthClientStore.getState().setUnreadNotificationsCount(myProfile.unreadNotificationsCount);
 		queryClient.setQueryData(profileKey, myProfile);
 	} catch {
-		authSession.setUnreadNotificationsCount(0);
+		useAuthClientStore.getState().setUnreadNotificationsCount(0);
 	}
 
 	await Promise.allSettled([

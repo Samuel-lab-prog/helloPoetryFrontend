@@ -14,4 +14,5 @@ export * from './hooks/useGetPoemsMinimal';
 export * from './hooks/useGetRecentPoems';
 export * from './hooks/useManagePoemCollections';
 export * from './hooks/useManageSavedPoems';
+export * from './poemQueries';
 export * from './types';

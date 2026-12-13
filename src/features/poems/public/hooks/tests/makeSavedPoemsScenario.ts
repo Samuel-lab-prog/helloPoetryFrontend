@@ -1,11 +1,11 @@
 import { poems } from '@Api/poems/endpoints';
 import { poemKeys } from '@Api/poems/keys';
 import type { FullPoem, SavedPoem } from '@Api/poems/types';
-import { registerPoemsCachePort } from '@root/core/ports/poems';
 import {
 	createQueryClientWrapper,
 	createTestQueryClient,
 } from '@root/core/testing/renderHookWithQueryClient';
+import * as poemQueries from '@root/features/poems/public/poemQueries';
 import { clearTestAuthClient, setTestAuthClient } from '@root/test-support/authClientStore';
 import { renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -14,9 +14,7 @@ import { useSavedPoems } from '../useManageSavedPoems';
 import { fullPoem, getPoemKey, getSavedPoems, poemId, seedPoem, seedSavedPoems } from './fixtures';
 
 export function makeSavedPoemsScenario() {
-	registerPoemsCachePort({
-		getPoemKey,
-	});
+	vi.spyOn(poemQueries, 'getPoemQueryKey').mockImplementation(getPoemKey);
 	setTestAuthClient();
 
 	const queryClient = createTestQueryClient();

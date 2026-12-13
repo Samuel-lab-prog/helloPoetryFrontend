@@ -1,13 +1,17 @@
 import { restoreSnapshot, snapshotQueryData } from '@Api/optimistic';
-import { getFriendsActionsPort } from '@core/ports/friends';
-import { getUsersCachePort } from '@core/ports/users';
 import {
 	getAccessDeniedMessage,
 	getBannedPrivilegeMessage,
 	isBannedAccessError,
 	useAuthClientStore,
 } from '@features/auth/public';
+import {
+	acceptFriendRequest,
+	getFriendRequestsQueryKey,
+	rejectFriendRequest,
+} from '@features/friends/public/friendRequests';
 import type { AuthorProfileType } from '@features/poems/public/types';
+import { getUserProfileQueryKey } from '@features/users/public/userQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AppErrorType } from '@Utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,11 +21,7 @@ const EXIT_ANIMATION_MS = 220;
 export function useFriendRequestActions() {
 	const queryClient = useQueryClient();
 	const clientId = useAuthClientStore((state) => state.authClient?.id ?? null);
-	const friendsActionsPort = getFriendsActionsPort();
-	const usersCachePort = getUsersCachePort();
-	const profileKey = clientId
-		? usersCachePort.getProfileKey(clientId)
-		: (['users', 'profile'] as const);
+	const profileKey = clientId ? getUserProfileQueryKey(clientId) : (['users', 'profile'] as const);
 	const [removingRequesterIds, setRemovingRequesterIds] = useState<Set<number>>(new Set());
 	const [hiddenRequesterIds, setHiddenRequesterIds] = useState<Set<number>>(new Set());
 	const removalTimersRef = useRef(new Map<number, number>());
@@ -61,12 +61,12 @@ export function useFriendRequestActions() {
 					next.delete(requesterId);
 					return next;
 				});
-				queryClient.invalidateQueries({ queryKey: friendsActionsPort.getRequestsKey() });
+				queryClient.invalidateQueries({ queryKey: getFriendRequestsQueryKey() });
 				removalTimersRef.current.delete(requesterId);
 			}, EXIT_ANIMATION_MS);
 			removalTimersRef.current.set(requesterId, timer);
 		},
-		[clearRemovalTimer, friendsActionsPort, queryClient],
+		[clearRemovalTimer, queryClient],
 	);
 
 	useEffect(
@@ -78,9 +78,9 @@ export function useFriendRequestActions() {
 	);
 
 	const acceptMutation = useMutation({
-		mutationFn: (requesterId: number) => friendsActionsPort.acceptFriendRequest(requesterId),
+		mutationFn: (requesterId: number) => acceptFriendRequest(requesterId),
 		onMutate: async (requesterId) => {
-			const queryKey = usersCachePort.getProfileKey(requesterId);
+			const queryKey = getUserProfileQueryKey(requesterId);
 			const previousProfile = await snapshotQueryData<AuthorProfileType>(queryClient, queryKey);
 			setRemovingRequesterIds((prev) => new Set(prev).add(requesterId));
 
@@ -110,9 +110,9 @@ export function useFriendRequestActions() {
 	});
 
 	const rejectMutation = useMutation({
-		mutationFn: (requesterId: number) => friendsActionsPort.rejectFriendRequest(requesterId),
+		mutationFn: (requesterId: number) => rejectFriendRequest(requesterId),
 		onMutate: async (requesterId) => {
-			const queryKey = usersCachePort.getProfileKey(requesterId);
+			const queryKey = getUserProfileQueryKey(requesterId);
 			const previousProfile = await snapshotQueryData<AuthorProfileType>(queryClient, queryKey);
 			setRemovingRequesterIds((prev) => new Set(prev).add(requesterId));
 

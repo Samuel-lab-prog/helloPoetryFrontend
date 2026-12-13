@@ -1,6 +1,9 @@
 > **Historical reference — not the current source of truth.** See
 > [the current frontend docs](../../docs/README.md).
 
+> **Superseded by ADR-021.** The frontend no longer uses this pattern. Keep this file only as a
+> historical record; follow `docs/architecture.md` for current feature communication rules.
+
 # Ports and Adapters Pattern (Frontend)
 
 This document describes the ports/adapters pattern used to avoid cross-domain imports in the

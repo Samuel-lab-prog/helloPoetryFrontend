@@ -1,19 +1,18 @@
 import { interactions } from '@Api/interactions/endpoints';
 import { restoreSnapshot, snapshotQueryData } from '@Api/optimistic';
-import { getPoemsCachePort } from '@core/ports/poems';
 import {
 	getAccessDeniedMessage,
 	getBannedPrivilegeMessage,
 	isBannedAccessError,
 } from '@features/auth/public';
+import { getPoemQueryKey } from '@features/poems/public/poemQueries';
 import type { FullPoem } from '@features/poems/public/types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AppErrorType } from '@Utils';
 
 export function usePoemLike(poemId: number) {
 	const queryClient = useQueryClient();
-	const poemsCachePort = getPoemsCachePort();
-	const poemKey = poemsCachePort.getPoemKey(poemId);
+	const poemKey = getPoemQueryKey(poemId);
 
 	function optimisticUpdate(nextLiked: boolean) {
 		queryClient.setQueryData<FullPoem | undefined>(poemKey, (current) => {

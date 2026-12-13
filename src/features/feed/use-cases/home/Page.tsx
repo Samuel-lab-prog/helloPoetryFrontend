@@ -1,7 +1,7 @@
 import { poemKeys } from '@Api/poems/keys';
 import { Box, Button, Flex, VStack } from '@chakra-ui/react';
-import { getPoemsQueryPort } from '@core/ports/poems';
 import { useIsAuthenticated } from '@features/auth/public/hooks/useIsAuthenticated';
+import { getPoemSearchQueryOptions } from '@features/poems/public/poemQueries';
 import type { PaginatedPoemsType } from '@features/poems/public/types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -158,7 +158,6 @@ export function HomePage() {
 		isAuthenticated,
 		limit: isAuthenticated ? POEMS_FEED_LIMIT : POEMS_FEED_LIMIT_UNAUTHENTICATED,
 	});
-	const poemsQueryPort = getPoemsQueryPort();
 	const isSearching = Boolean(queryTitle.trim() || selectedTags.length || order !== DEFAULT_ORDER);
 	const searchFilters = useMemo(() => {
 		const [orderBy, orderDirection] = order.split(':') as ['createdAt' | 'title', 'asc' | 'desc'];
@@ -180,12 +179,7 @@ export function HomePage() {
 		queryKey: poemKeys.search(searchFilters),
 		initialPageParam: undefined,
 		queryFn: ({ pageParam }) =>
-			poemsQueryPort
-				.getSearchQueryOptions({
-					...searchFilters,
-					cursor: pageParam,
-				})
-				.queryFn(),
+			getPoemSearchQueryOptions({ ...searchFilters, cursor: pageParam }).queryFn(),
 		getNextPageParam: (lastPage) =>
 			lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
 		enabled: isSearching,

@@ -2,7 +2,6 @@ import { restoreSnapshot, snapshotQueryData } from '@Api/optimistic';
 import { poems } from '@Api/poems/endpoints';
 import { poemKeys } from '@Api/poems/keys';
 import type { FullPoem, SavedPoem } from '@Api/poems/types';
-import { getPoemsCachePort } from '@core/ports/poems';
 import {
 	getAccessDeniedMessage,
 	getBannedPrivilegeMessage,
@@ -13,9 +12,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppErrorType } from '@Utils';
 import { useState } from 'react';
 
+import { getPoemQueryKey } from '../poemQueries';
+
 export function useSavedPoems(enabled = true) {
 	const queryClient = useQueryClient();
-	const poemsCachePort = getPoemsCachePort();
 	const clientId = useAuthClientStore((state) => state.authClient?.id ?? null);
 	const clientStatus = useAuthClientStore((state) => state.authClient?.status);
 	const savedKey = poemKeys.saved();
@@ -33,7 +33,7 @@ export function useSavedPoems(enabled = true) {
 			setUpdatingSavedPoemId(poemId);
 			const previous = await snapshotQueryData<SavedPoem[]>(queryClient, savedKey);
 			if ((previous.data ?? []).some((poem) => poem.id === poemId)) return previous;
-			const poemKey = poemsCachePort.getPoemKey(poemId);
+			const poemKey = getPoemQueryKey(poemId);
 			const poem = queryClient.getQueryData<FullPoem>(poemKey);
 			const optimistic: SavedPoem = {
 				id: poemId,
@@ -60,7 +60,7 @@ export function useSavedPoems(enabled = true) {
 			return Promise.all([
 				queryClient.invalidateQueries({ queryKey: savedKey, refetchType: 'all' }),
 				queryClient.invalidateQueries({
-					queryKey: poemsCachePort.getPoemKey(poemId),
+					queryKey: getPoemQueryKey(poemId),
 					refetchType: 'all',
 				}),
 			]);
@@ -88,7 +88,7 @@ export function useSavedPoems(enabled = true) {
 			return Promise.all([
 				queryClient.invalidateQueries({ queryKey: savedKey, refetchType: 'all' }),
 				queryClient.invalidateQueries({
-					queryKey: poemsCachePort.getPoemKey(poemId),
+					queryKey: getPoemQueryKey(poemId),
 					refetchType: 'all',
 				}),
 			]);
