@@ -9,6 +9,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+	listPoemDraftRecoverySnapshots,
 	POEM_DRAFT_RECOVERY_TTL_MS,
 	writePoemDraftRecoverySnapshot,
 } from '../../../internal/draft-recovery/poemDraftRecoveryStorage';
@@ -23,6 +24,7 @@ vi.mock('../utils/poemAudioUpload', () => ({
 describe('CreatePoemForm', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
 		clearTestAuthClient();
 		window.localStorage.clear();
 	});
@@ -41,10 +43,11 @@ describe('CreatePoemForm', () => {
 						</QueryClientProvider>
 					),
 				},
+				{ path: '/next', element: <p>Next page content</p> },
 			],
 			{ initialEntries: ['/'] },
 		);
-		return render(<RouterProvider router={router} />);
+		return { ...render(<RouterProvider router={router} />), router };
 	}
 
 	it('does not create or offer a local recovery copy for a newly opened empty form', async () => {
@@ -55,6 +58,29 @@ describe('CreatePoemForm', () => {
 		expect(window.localStorage.length).toBe(0);
 		expect(screen.queryByRole('region', { name: 'Local draft recovery options' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Recover copy' })).toBeNull();
+	});
+
+	it('leaves the editor without a browser warning and saves changed content during navigation', async () => {
+		setTestAuthClient({ id: 906, role: 'author', status: 'active' });
+		const confirm = vi.fn();
+		vi.stubGlobal('confirm', confirm);
+		const { router } = renderCreatePoemForm();
+		fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), {
+			target: { value: 'Saved before leaving' },
+		});
+		await screen.findByText('Changes not saved yet.');
+
+		await act(() => router.navigate('/next'));
+
+		expect(await screen.findByText('Next page content')).toBeTruthy();
+		expect(confirm).not.toHaveBeenCalled();
+		expect(listPoemDraftRecoverySnapshots(906)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					values: expect.objectContaining({ title: 'Saved before leaving' }),
+				}),
+			]),
+		);
 	});
 
 	it('preserves the form when audio upload fails after poem creation', async () => {

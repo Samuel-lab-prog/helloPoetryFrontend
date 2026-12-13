@@ -2,7 +2,6 @@ import { poems } from '@Api/poems/endpoints';
 import { DynamicForm, type Field, type FieldRenderers, FormField } from '@BaseComponents';
 import { Box, Heading, Text, VStack } from '@chakra-ui/react';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
-import { useUnsavedChangesPrompt } from '@root/core/utils/useUnsavedChangesPrompt';
 import {
 	type ComponentType,
 	lazy,
@@ -201,7 +200,6 @@ export function CreatePoemForm() {
 		isDirty,
 	});
 	recoveryActions.current = recovery;
-	useUnsavedChangesPrompt(isDirty, isPending || isUploadingAudio);
 	const persistedFieldsDisabled = isPending || hasPersistedPoem;
 
 	const fields: Field<CreatePoemType>[] = useMemo(

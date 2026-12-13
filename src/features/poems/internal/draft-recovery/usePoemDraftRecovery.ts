@@ -247,9 +247,12 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 
 	useEffect(
 		() => () => {
-			if (timerRef.current) clearTimeout(timerRef.current);
+			if (!timerRef.current) return;
+			clearTimeout(timerRef.current);
+			timerRef.current = null;
+			writeSnapshot();
 		},
-		[],
+		[writeSnapshot],
 	);
 
 	const restore = useCallback(

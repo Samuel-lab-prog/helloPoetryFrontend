@@ -4,8 +4,10 @@ import { useAuthClientStore } from '@features/auth/public';
 import { canUseModerationTools } from '@features/moderation/public';
 import { useMyProfile } from '@features/users/public/hooks/useMyProfile';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
 
 import { createRoutePrefetcher } from '../routes/prefetch';
+import { usePageTitle } from './pageTitle';
 
 function generateNavLinks(
 	isAuthenticated: boolean,
@@ -34,6 +36,8 @@ function generateNavLinks(
 }
 
 export function AppLayout() {
+	const { pathname } = useLocation();
+	usePageTitle(pathname);
 	const authClient = useAuthClientStore((state) => state.authClient);
 	const unreadCount = useAuthClientStore((state) => state.unreadNotificationsCount);
 	const { profile } = useMyProfile();

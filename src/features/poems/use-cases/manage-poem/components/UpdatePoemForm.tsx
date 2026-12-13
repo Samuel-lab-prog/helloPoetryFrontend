@@ -1,7 +1,6 @@
 import { FormField, SelectField, Surface, TagsField } from '@BaseComponents';
 import { Button, Flex, Text } from '@chakra-ui/react';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
-import { useUnsavedChangesPrompt } from '@root/core/utils/useUnsavedChangesPrompt';
 import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -74,7 +73,6 @@ export function UpdatePoemForm() {
 		serverUpdatedAt,
 	});
 	recoveryActions.current = recovery;
-	useUnsavedChangesPrompt(isDirty, isPending);
 	const formDisabled = isLoading || isPending || !poemId || !isEditablePoem;
 
 	useEffect(() => {

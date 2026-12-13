@@ -83,6 +83,21 @@ describe('usePoemDraftRecovery', () => {
 		expect(listPoemDraftRecoverySnapshots(13)[0]?.values.content).toBe('Keep this text');
 	});
 
+	it('flushes pending meaningful edits when the editor unmounts before the debounce expires', () => {
+		const { result, unmount } = renderHook(() => useRecoveryHarness(31));
+		act(() =>
+			result.current.form.setValue('content', 'Saved before leaving the editor', {
+				shouldDirty: true,
+			}),
+		);
+
+		unmount();
+
+		expect(listPoemDraftRecoverySnapshots(31)[0]?.values.content).toBe(
+			'Saved before leaving the editor',
+		);
+	});
+
 	it('offers a stored snapshot after a fresh mount without replacing the new form automatically', () => {
 		const firstMount = renderHook(() =>
 			useRecoveryHarness(23, { kind: 'create', localId: 'first-mount' }),

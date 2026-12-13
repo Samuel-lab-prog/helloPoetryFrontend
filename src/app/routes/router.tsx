@@ -1,8 +1,8 @@
-import { AuthRouteErrorPage } from '@features/auth/public';
 import { createBrowserRouter } from 'react-router-dom';
 
 import { AppLayout } from '../layouts/AppLayout';
 import { lazyPage, renderLazyPage } from './lazyPage';
+import { RouteErrorPage } from './RouteErrorPage';
 
 const HomePage = lazyPage(
 	() => import('../../features/feed/use-cases/home/Page'),
@@ -73,7 +73,7 @@ export const routes = [
 	{
 		path: '/',
 		element: <AppLayout />,
-		errorElement: <AuthRouteErrorPage />,
+		errorElement: <RouteErrorPage />,
 		children: [
 			{ index: true, element: renderLazyPage(HomePage) },
 			{ path: 'poets', element: renderLazyPage(PoetsPage) },
