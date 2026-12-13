@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # Application composition and routing
 
 The application composition layer lives in `src/app/`. It connects the shared core with feature

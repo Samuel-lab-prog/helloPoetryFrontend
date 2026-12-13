@@ -71,7 +71,7 @@ export function PoemModerationPage() {
 		>
 			<Flex direction='column' gap={4} w='full'>
 				<Flex align='center' justify='space-between' gap={3} w='full'>
-					<Heading as='h1' textStyle='h3'>
+					<Heading as='h1' textStyle='editorialHeading'>
 						Moderation
 					</Heading>
 					<Menu.Root positioning={{ placement: 'bottom-end' }}>

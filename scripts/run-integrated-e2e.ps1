@@ -43,6 +43,8 @@ $projectIdentityVerified = $false
 $environmentNames = @(
 	'NODE_ENV', 'DATABASE_URL', 'PORT', 'JWT_SECRET_KEY', 'JWT_ISSUER', 'JWT_AUDIENCE',
 	'FRONTEND_URL', 'CORS_ORIGIN', 'CSRF_ENABLED', 'CSRF_ORIGIN_ALLOWLIST', 'CROSS_SITE_COOKIES',
+	'S3_ENDPOINT', 'S3_BUCKET_NAME', 'S3_PUBLIC_BASE_URL', 'MAX_AVATAR_UPLOAD_BYTES',
+	'MAX_POEM_AUDIO_UPLOAD_BYTES',
 	'HELLO_POETRY_E2E_PROJECT', 'HELLO_POETRY_E2E_TEMP_ROOT'
 )
 if (Test-Path $backendEnvFile) {
@@ -69,7 +71,8 @@ foreach ($name in $environmentNames) {
 Write-Host 'Integrated E2E will use an isolated PostgreSQL Compose project:'
 Write-Host '  host: 127.0.0.1:55432'
 Write-Host '  database/schema: hello_poetry_e2e_test/public'
-Write-Host '  storage: tmpfs at /var/lib/postgresql/data; cleanup also removes project volumes'
+	Write-Host '  media: disposable S3Mock on 127.0.0.1:9090 with tmpfs state; cleanup removes project resources'
+	Write-Host '  database storage: tmpfs at /var/lib/postgresql/data'
 Write-Host "  Compose project: $projectName"
 Write-Host "  temporary artifacts: $e2eTempRoot (retained for diagnosis; must not already exist)"
 Write-Host '  actions: start PostgreSQL, apply test migrations, prepare three disposable accounts, run Playwright, clean this project'
@@ -116,7 +119,7 @@ try {
 	Pop-Location
 }
 
-foreach ($port in @(4174, 5101, 55432)) {
+foreach ($port in @(4174, 9090, 5101, 55432)) {
 	$listener = Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue
 	if ($listener) { throw "Port $port is already listening. Stop that process before integrated E2E." }
 }
@@ -148,11 +151,18 @@ try {
 		$composeAttempted.Value = $true
 		$exitCode = Invoke-E2EProcess -Command 'docker' -Arguments ($composeArgs + @('up', '--detach', '--wait'))
 		if ($exitCode -ne 0) { return $exitCode }
+		$storageListener = Get-NetTCPConnection -State Listen -LocalPort 9090 -ErrorAction SilentlyContinue
+		if (-not $storageListener) {
+			Write-Host 'Disposable S3Mock endpoint did not open its isolated host port.'
+			return 1
+		}
 		try {
 			$storage = Assert-IntegratedE2EPostgresStorage -ComposeFile $composeFile -ProjectName $projectName -IdentityVerified $projectIdentityVerified
 			Write-Host "Verified PostgreSQL data mount: $($storage.MountType) at $($storage.DataPath) ($($storage.Options))."
+			$mediaStorage = Assert-IntegratedE2ES3MockStorage -ComposeFile $composeFile -ProjectName $projectName -IdentityVerified $projectIdentityVerified
+			Write-Host "Verified disposable S3 storage: $($mediaStorage.MountType) at $($mediaStorage.DataPath)."
 		} catch {
-			Write-Host "PostgreSQL storage isolation check failed: $($_.Exception.Message)"
+			Write-Host "Disposable storage isolation check failed: $($_.Exception.Message)"
 			return 1
 		}
 
@@ -173,6 +183,14 @@ try {
 		$env:CSRF_ENABLED = 'true'
 		$env:CSRF_ORIGIN_ALLOWLIST = 'http://127.0.0.1:4174'
 		$env:CROSS_SITE_COOKIES = 'false'
+		$env:S3_ENDPOINT = 'http://127.0.0.1:9090'
+		$env:S3_BUCKET_NAME = 'hello-poetry-e2e-media'
+		$env:S3_PUBLIC_BASE_URL = 'http://127.0.0.1:9090/hello-poetry-e2e-media'
+		$env:AWS_REGION = 'us-east-1'
+		$env:AWS_ACCESS_KEY_ID = 'hello-poetry-e2e-only'
+		$env:AWS_SECRET_ACCESS_KEY = 'hello-poetry-e2e-only'
+		$env:MAX_AVATAR_UPLOAD_BYTES = '5000000'
+		$env:MAX_POEM_AUDIO_UPLOAD_BYTES = '20000000'
 		$env:HELLO_POETRY_E2E_PROJECT = $projectName
 		$env:HELLO_POETRY_E2E_TEMP_ROOT = $e2eTempRoot
 
@@ -180,6 +198,18 @@ try {
 		try {
 			$exitCode = Invoke-E2EProcess -Command 'bun' -Arguments @('run', 'db:migrate:test')
 			if ($exitCode -ne 0) { return $exitCode }
+			$exitCode = Invoke-E2EProcess -Command 'bun' -Arguments @('scripts/e2e/prepare-storage.ts')
+			if ($exitCode -ne 0) { return $exitCode }
+			$env:CSRF_ENABLED = 'false'
+			$env:FRONTEND_URL = ''
+			$env:CORS_ORIGIN = ''
+			$env:CSRF_ORIGIN_ALLOWLIST = ''
+			$exitCode = Invoke-E2EProcess -Command 'bun' -Arguments @('test', '--parallel=1', '--max-concurrency=1', '-t', 'INTEGRATION')
+			if ($exitCode -ne 0) { return $exitCode }
+			$env:CSRF_ENABLED = 'true'
+			$env:FRONTEND_URL = 'http://127.0.0.1:4174'
+			$env:CORS_ORIGIN = 'http://127.0.0.1:4174'
+			$env:CSRF_ORIGIN_ALLOWLIST = 'http://127.0.0.1:4174'
 			$exitCode = Invoke-E2EProcess -Command 'bun' -Arguments @('scripts/e2e/prepare-accounts.ts')
 			if ($exitCode -ne 0) { return $exitCode }
 		} finally {

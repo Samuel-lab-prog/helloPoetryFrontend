@@ -5,6 +5,12 @@ import type { FriendRequestResult, FriendsActionsPort } from '@core/ports/friend
 export const friendsActionsPort: FriendsActionsPort = {
 	sendFriendRequest: (authorId) =>
 		friends.sendFriendRequest.mutate(String(authorId)) as Promise<FriendRequestResult>,
+	blockUser: async (userId) => {
+		await friends.blockUser.mutate(String(userId));
+	},
+	unblockUser: async (userId) => {
+		await friends.unblockUser.mutate(String(userId));
+	},
 	cancelFriendRequest: async (authorId) => {
 		await friends.cancelFriendRequest.mutate(String(authorId));
 	},

@@ -81,6 +81,16 @@ export function normalizePoemRecoveryFields(value: unknown): PoemDraftRecoveryFi
 	};
 }
 
+export function hasMeaningfulPoemRecoveryContent(fields: PoemDraftRecoveryFields): boolean {
+	return (
+		fields.title.trim().length > 0 ||
+		fields.excerpt.trim().length > 0 ||
+		fields.content.trim().length > 0 ||
+		fields.tags.some((tag) => tag.trim().length > 0) ||
+		fields.toUserIds.length > 0
+	);
+}
+
 function sanitizeSnapshot(value: unknown): PoemDraftRecoverySnapshot | null {
 	if (!value || typeof value !== 'object') return null;
 	const snapshot = value as Partial<PoemDraftRecoverySnapshot>;
@@ -101,6 +111,7 @@ function sanitizeSnapshot(value: unknown): PoemDraftRecoverySnapshot | null {
 		(snapshot.userId ?? 0) > 0 &&
 		validTarget &&
 		fields !== null &&
+		hasMeaningfulPoemRecoveryContent(fields) &&
 		(snapshot.serverUpdatedAt === null ||
 			(typeof snapshot.serverUpdatedAt === 'string' &&
 				Number.isFinite(Date.parse(snapshot.serverUpdatedAt)))) &&

@@ -23,6 +23,10 @@ export function RegisterPage() {
 				gap={5}
 				w='full'
 				maxW='md'
+				pt={{ base: 8, md: 12 }}
+				px={6}
+				borderTop='1px solid'
+				borderColor='border'
 			>
 				<PageHeader />
 				<RegisterForm />
@@ -35,7 +39,7 @@ export function RegisterPage() {
 function PageHeader() {
 	return (
 		<Flex direction='column' align='center' mb={3} gap={1.5} textAlign='center'>
-			<Heading as='h1' textStyle='h3' color='accent'>
+			<Heading as='h1' textStyle='literaryTitle' color='text'>
 				Create account
 			</Heading>
 			<Text textStyle='small' color='pink.100'>

@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # Tests
 
 This document defines the **testing strategy** adopted in the frontend and how tests relate to

@@ -90,7 +90,7 @@ export function HomeFeed({
 							key={poem.id}
 							{...getStaggeredEntryAnimationStyle(index, { baseDelayMs: 60, delayStepMs: 70 })}
 							borderTop='1px solid'
-							borderColor='purple.700'
+							borderColor='border'
 							_first={{ borderTop: 'none' }}
 							pt={2}
 						>

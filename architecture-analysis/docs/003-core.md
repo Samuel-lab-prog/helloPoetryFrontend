@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # Core Layer
 
 This document explains the role of the **core** layer and how to work within it.

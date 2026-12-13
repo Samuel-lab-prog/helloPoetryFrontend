@@ -15,6 +15,27 @@ const accounts = {
 	},
 };
 
+function makeWaveFixture() {
+	const sampleRate = 8_000;
+	const sampleCount = sampleRate * 3;
+	const buffer = Buffer.alloc(44 + sampleCount);
+	buffer.write('RIFF', 0);
+	buffer.writeUInt32LE(36 + sampleCount, 4);
+	buffer.write('WAVE', 8);
+	buffer.write('fmt ', 12);
+	buffer.writeUInt32LE(16, 16);
+	buffer.writeUInt16LE(1, 20);
+	buffer.writeUInt16LE(1, 22);
+	buffer.writeUInt32LE(sampleRate, 24);
+	buffer.writeUInt32LE(sampleRate, 28);
+	buffer.writeUInt16LE(1, 32);
+	buffer.writeUInt16LE(8, 34);
+	buffer.write('data', 36);
+	buffer.writeUInt32LE(sampleCount, 40);
+	buffer.fill(128, 44);
+	return { name: 'reading.wav', mimeType: 'audio/wav', buffer };
+}
+
 async function signIn(page: Page, account: { email: string; password: string }) {
 	await page.goto('/login');
 	await page.getByLabel('Email').fill(account.email);
@@ -36,6 +57,27 @@ async function signOut(page: Page) {
 	await expect(page).toHaveURL(/\/login$/);
 }
 
+async function postApiStatus(page: Page, path: string, body: unknown) {
+	return page.evaluate(
+		async ({ apiPath, requestBody }) => {
+			const csrfToken = decodeURIComponent(
+				document.cookie
+					.split('; ')
+					.find((cookie) => cookie.startsWith('csrf_token='))
+					?.slice('csrf_token='.length) ?? '',
+			);
+			const response = await fetch(`http://127.0.0.1:5101/api/v1${apiPath}`, {
+				method: 'POST',
+				credentials: 'include',
+				headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+				body: JSON.stringify(requestBody),
+			});
+			return response.status;
+		},
+		{ apiPath: path, requestBody: body },
+	);
+}
+
 test('prepared author publishes a poem that a second account can read and interact with', async ({
 	page,
 }) => {
@@ -48,6 +90,17 @@ test('prepared author publishes a poem that a second account can read and intera
 	await page.getByLabel('Summary').fill('A short summary for the integrated E2E poem.');
 	await page.getByLabel('Content (Markdown)').fill(poemContent);
 	await page.getByLabel('Status').selectOption('published');
+	await page.locator('input[type="file"]').setInputFiles(makeWaveFixture());
+	let failFirstAudioUpload = true;
+	await page.route('http://127.0.0.1:9090/**', async (route) => {
+		const request = route.request();
+		if (failFirstAudioUpload && request.method() === 'POST') {
+			failFirstAudioUpload = false;
+			await route.fulfill({ status: 503, body: 'disposable upload failure' });
+			return;
+		}
+		await route.continue();
+	});
 
 	const createResponsePromise = page.waitForResponse(
 		(response) =>
@@ -64,6 +117,27 @@ test('prepared author publishes a poem that a second account can read and intera
 	};
 	expect(createdPoem.id).toBeGreaterThan(0);
 	expect(createdPoem.moderationStatus).toBe('pending');
+	expect(
+		await postApiStatus(page, `/poems/${createdPoem.id}/audio/upload-url`, {
+			contentType: 'text/plain',
+			contentLength: 100,
+		}),
+	).toBe(422);
+	expect(
+		await postApiStatus(page, `/poems/${createdPoem.id}/audio/upload-url`, {
+			contentType: 'audio/wav',
+			contentLength: 20_000_001,
+		}),
+	).toBe(422);
+	await expect(page.getByText('Error uploading audio.')).toBeVisible();
+	const audioUpdateResponsePromise = page.waitForResponse(
+		(response) =>
+			response.request().method() === 'PATCH' &&
+			new URL(response.url()).pathname === `/api/v1/poems/${createdPoem.id}/audio`,
+	);
+	await page.getByRole('button', { name: 'Retry audio upload' }).click();
+	expect((await audioUpdateResponsePromise).status()).toBe(200);
+	await page.unrouteAll();
 
 	await signOut(page);
 	await signIn(page, accounts.moderator);
@@ -79,6 +153,12 @@ test('prepared author publishes a poem that a second account can read and intera
 
 	await signOut(page);
 	await signIn(page, accounts.reader);
+	expect(
+		await postApiStatus(page, `/poems/${createdPoem.id}/audio/upload-url`, {
+			contentType: 'audio/wav',
+			contentLength: 100,
+		}),
+	).toBe(403);
 	const poemReadResponsePromise = page.waitForResponse(
 		(response) =>
 			response.request().method() === 'GET' &&
@@ -88,6 +168,34 @@ test('prepared author publishes a poem that a second account can read and intera
 	expect((await poemReadResponsePromise).status()).toBe(200);
 	await expect(page.getByRole('heading', { name: poemTitle })).toBeVisible();
 	await expect(page.getByText(poemContent)).toBeVisible();
+	await expect
+		.poll(() =>
+			page
+				.locator('audio')
+				.evaluate(
+					(element) =>
+						Number.isFinite((element as HTMLAudioElement).duration) &&
+						(element as HTMLAudioElement).duration > 0,
+				),
+		)
+		.toBe(true);
+	await page.getByRole('button', { name: 'Play audio' }).click();
+	await expect(page.getByRole('button', { name: 'Pause audio' })).toBeVisible();
+	const saveResponsePromise = page.waitForResponse(
+		(response) =>
+			response.request().method() === 'POST' &&
+			new URL(response.url()).pathname === `/api/v1/poems/${createdPoem.id}/save`,
+	);
+	await page.getByRole('button', { name: 'Save poem' }).click();
+	expect((await saveResponsePromise).status()).toBe(200);
+	await expect(page.getByRole('button', { name: 'Remove from saved' })).toBeVisible();
+	await page.goto('/my-profile/saved-poems');
+	await expect(page.getByRole('heading', { name: 'All saved poems' })).toBeVisible();
+	await expect(page.getByText(poemTitle, { exact: true })).toBeVisible();
+	await page.goto(`/poems/${createdPoem.slug}/${createdPoem.id}`);
+	await page.getByRole('link', { name: 'Open immersive reading' }).click();
+	await expect(page.getByText(poemContent)).toBeVisible();
+	await page.goto(`/poems/${createdPoem.slug}/${createdPoem.id}`);
 
 	const likeResponsePromise = page.waitForResponse(
 		(response) =>

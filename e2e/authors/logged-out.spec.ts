@@ -123,6 +123,7 @@ test.describe('logged out author page', () => {
 		await page.goto('/my-profile');
 		await page.getByRole('button', { name: /sign out/i }).click();
 		await expect(page).toHaveURL(/\/login$/);
+		expect(authorMock.logoutRequests).toHaveLength(1);
 		await page.waitForFunction(() => {
 			const raw = window.localStorage.getItem('auth-client');
 			if (!raw) return true;

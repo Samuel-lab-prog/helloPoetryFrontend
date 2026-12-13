@@ -12,6 +12,7 @@ const nextAccount = {
 
 test('logout expires browser cookies and prevents refresh without a refresh cookie', async ({
 	page,
+	request,
 }) => {
 	await page.goto('/login');
 	await page.getByLabel('Email').fill(account.email);
@@ -38,6 +39,8 @@ test('logout expires browser cookies and prevents refresh without a refresh cook
 	expect(accessCookie).toBeDefined();
 	expect(refreshCookie).toBeDefined();
 	expect(csrfCookie).toBeDefined();
+	if (!accessCookie || !refreshCookie || !csrfCookie)
+		throw new Error('Expected authenticated session cookies after login');
 
 	await page.goto('/my-profile');
 	const logoutResponsePromise = page.waitForResponse(
@@ -78,6 +81,19 @@ test('logout expires browser cookies and prevents refresh without a refresh cook
 		return refreshResponse.status;
 	}, API_URL);
 	expect(refreshStatus).toBe(422);
+
+	const copiedAccessResponse = await request.get(`${API_URL}/poems/me`, {
+		headers: { Cookie: `token=${accessCookie.value}` },
+	});
+	expect(copiedAccessResponse.status()).toBe(401);
+	const copiedRefreshResponse = await request.post(`${API_URL}/auth/refresh`, {
+		headers: {
+			Cookie: `refreshToken=${refreshCookie.value}; csrf_token=${csrfCookie.value}`,
+			Origin: 'http://127.0.0.1:4174',
+			'x-csrf-token': csrfCookie.value,
+		},
+	});
+	expect(copiedRefreshResponse.status()).toBe(401);
 
 	const cookiesAfterRefreshAttempt = await page.context().cookies();
 	expect(cookiesAfterRefreshAttempt.map((cookie) => cookie.name)).not.toContain('token');

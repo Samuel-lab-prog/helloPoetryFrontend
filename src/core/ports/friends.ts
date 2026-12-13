@@ -31,6 +31,8 @@ export type FriendRequestResult = {
 
 export type FriendsActionsPort = {
 	sendFriendRequest: (authorId: number) => Promise<FriendRequestResult>;
+	blockUser: (userId: number) => Promise<void>;
+	unblockUser: (userId: number) => Promise<void>;
 	cancelFriendRequest: (authorId: number) => Promise<void>;
 	acceptFriendRequest: (requesterId: number) => Promise<void>;
 	rejectFriendRequest: (requesterId: number) => Promise<void>;

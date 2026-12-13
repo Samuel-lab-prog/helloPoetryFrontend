@@ -7,3 +7,4 @@ export * from './hooks/useFriendRequestActions';
 export * from './hooks/usePoemComments';
 export * from './hooks/usePoemLike';
 export * from './hooks/useSendFriendRequest';
+export * from './hooks/useUserBlocking';

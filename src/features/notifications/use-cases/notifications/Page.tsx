@@ -92,7 +92,7 @@ export function NotificationsPage() {
 					mb={3}
 					flexWrap='wrap'
 				>
-					<Heading as='h1' textStyle='h3'>
+					<Heading as='h1' textStyle='editorialHeading'>
 						Notifications
 					</Heading>
 					<Menu.Root positioning={{ placement: 'bottom-end' }}>

@@ -162,6 +162,48 @@ function Assert-IntegratedE2EPostgresStorage {
 	}
 }
 
+function Assert-IntegratedE2ES3MockStorage {
+	[CmdletBinding()]
+	param(
+		[Parameter(Mandatory = $true)][string]$ComposeFile,
+		[Parameter(Mandatory = $true)][string]$ProjectName,
+		[Parameter(Mandatory = $true)][bool]$IdentityVerified,
+		[scriptblock]$DockerInvoker
+	)
+	Assert-IntegratedE2EProjectIdentity -ProjectName $ProjectName -IdentityVerified $IdentityVerified
+	$composeArgs = @('compose', '-f', $ComposeFile, '-p', $ProjectName)
+	$containerResult = Invoke-E2EDockerCommand -Arguments ($composeArgs + @('ps', '--all', '--quiet', 's3mock')) -DockerInvoker $DockerInvoker
+	$containerIds = @($containerResult.Output | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+	if ($containerResult.ExitCode -ne 0 -or $containerIds.Count -ne 1) {
+		throw "Expected one S3Mock container owned by '$ProjectName'."
+	}
+	$inspectResult = Invoke-E2EDockerCommand -Arguments @('inspect', '--format', '{{json .}}', $containerIds[0]) -DockerInvoker $DockerInvoker
+	if ($inspectResult.ExitCode -ne 0) { throw 'Could not inspect the isolated S3Mock container.' }
+	$container = ($inspectResult.Output -join "`n") | ConvertFrom-Json
+	$labels = $container.Config.Labels
+	if (
+		$labels.'com.docker.compose.project' -cne $ProjectName -or
+		$labels.'com.docker.compose.service' -cne 's3mock' -or
+		-not (Test-IntegratedE2EComposeFileLabel -Labels $labels -ComposeFile $ComposeFile)
+	) { throw 'S3Mock container ownership was not proven for the current E2E project.' }
+	$dataPath = '/s3mockroot'
+	if (-not $container.HostConfig.Tmpfs -or -not $container.HostConfig.Tmpfs.PSObject.Properties[$dataPath]) {
+		throw "S3Mock does not configure tmpfs at $dataPath."
+	}
+	$mountsAtDataPath = @($container.Mounts | Where-Object { $_.Destination -eq $dataPath })
+	if ($mountsAtDataPath.Count -gt 1 -or ($mountsAtDataPath.Count -eq 1 -and $mountsAtDataPath[0].Type -ne 'tmpfs')) {
+		throw 'S3Mock state is not proven to use only a tmpfs mount.'
+	}
+	$runtimeMountResult = Invoke-E2EDockerCommand -Arguments @(
+		'exec', $containerIds[0], 'sh', '-c', "grep -E '^[^ ]+ $dataPath tmpfs ' /proc/mounts"
+	) -DockerInvoker $DockerInvoker
+	$runtimeMountLines = @($runtimeMountResult.Output | Where-Object { $_ -match "^\S+\s+$([regex]::Escape($dataPath))\s+tmpfs\s+\S+" })
+	if ($runtimeMountResult.ExitCode -ne 0 -or $runtimeMountLines.Count -ne 1) {
+		throw "S3Mock state is not proven to be tmpfs at $dataPath."
+	}
+	return [pscustomobject]@{ ContainerId = $containerIds[0]; DataPath = $dataPath; MountType = 'tmpfs' }
+}
+
 function Invoke-IntegratedE2ECleanup {
 	[CmdletBinding()]
 	param(

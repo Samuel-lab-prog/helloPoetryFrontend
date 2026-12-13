@@ -143,17 +143,25 @@ function clearExpiredSession(error: AppErrorType): void {
 function refreshSession(baseUrl: string): Promise<boolean> {
 	if (refreshSessionInFlight) return refreshSessionInFlight;
 
-	const csrfToken = getCookieValue('csrf_token');
-	refreshSessionInFlight = fetch(`${baseUrl}/auth/refresh`, {
-		method: 'POST',
-		credentials: 'include',
-		headers: csrfToken ? { 'x-csrf-token': csrfToken } : undefined,
-	})
-		.then((response) => response.ok)
-		.catch(() => false)
-		.finally(() => {
-			refreshSessionInFlight = null;
-		});
+	const refresh = async () => {
+		const csrfToken = getCookieValue('csrf_token');
+		try {
+			const response = await fetch(`${baseUrl}/auth/refresh`, {
+				method: 'POST',
+				credentials: 'include',
+				headers: csrfToken ? { 'x-csrf-token': csrfToken } : undefined,
+			});
+			return response.ok;
+		} catch {
+			return false;
+		}
+	};
+	const lockManager = typeof navigator === 'undefined' ? undefined : navigator.locks;
+	refreshSessionInFlight = (
+		lockManager ? lockManager.request('hello-poetry-auth-refresh', refresh) : refresh()
+	).finally(() => {
+		refreshSessionInFlight = null;
+	});
 
 	return refreshSessionInFlight;
 }

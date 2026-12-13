@@ -34,6 +34,7 @@ export type AuthPagesMock = {
 };
 
 export type SignOutSessionMock = {
+	logoutRequests: PublicAuthPageRequest[];
 	loginRequests: PublicAuthPageRequest[];
 	privateRequests: PublicAuthPageRequest[];
 	unexpectedApiRequests: PublicAuthPageRequest[];
@@ -54,7 +55,11 @@ export type BannedSessionMock = {
 	refreshRequests: PublicAuthPageRequest[];
 };
 
-const allowedPublicPaths = new Set(['/api/v1/users/check-email', '/api/v1/users/check-nickname']);
+const allowedPublicPaths = new Set([
+	'/api/v1/auth/csrf',
+	'/api/v1/users/check-email',
+	'/api/v1/users/check-nickname',
+]);
 const privateHrefs = ['/poems/new', '/my-profile', '/notifications', '/admin', '/admin/moderation'];
 const expiredSessionResponse = {
 	code: 'UNAUTHORIZED',
@@ -211,6 +216,14 @@ export async function mockLoggedOutAuthPages(
 
 		if (isAllowedPublicRequest) {
 			allowedPublicRequests.push(recordRequest(request));
+			if (url.pathname === '/api/v1/auth/csrf') {
+				await route.fulfill({
+					status: 200,
+					headers: { 'set-cookie': 'csrf_token=e2e-csrf-token; Path=/; SameSite=Lax' },
+					json: { csrfToken: 'e2e-csrf-token' },
+				});
+				return;
+			}
 			await route.fulfill({ status: 200, json: false });
 			return;
 		}
@@ -288,6 +301,7 @@ export async function mockBannedSession(page: Page): Promise<BannedSessionMock> 
 }
 
 export async function mockSignOutSession(page: Page): Promise<SignOutSessionMock> {
+	const logoutRequests: PublicAuthPageRequest[] = [];
 	const loginRequests: PublicAuthPageRequest[] = [];
 	const privateRequests: PublicAuthPageRequest[] = [];
 	const unexpectedApiRequests: PublicAuthPageRequest[] = [];
@@ -302,6 +316,12 @@ export async function mockSignOutSession(page: Page): Promise<SignOutSessionMock
 			return;
 		}
 
+		if (request.method() === 'POST' && path === '/api/v1/auth/logout') {
+			logoutRequests.push(recordRequest(request));
+			await route.fulfill({ status: 200, json: { message: 'Logged out' } });
+			return;
+		}
+
 		if (await fulfillSignedInPrivateRead(route, request, path, privateRequests)) return;
 
 		unexpectedApiRequests.push(recordRequest(request));
@@ -312,6 +332,7 @@ export async function mockSignOutSession(page: Page): Promise<SignOutSessionMock
 	});
 
 	return {
+		logoutRequests,
 		loginRequests,
 		privateRequests,
 		unexpectedApiRequests,

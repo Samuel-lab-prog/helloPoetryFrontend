@@ -24,20 +24,20 @@ export function NavbarSidebar({
 			display={{ base: 'none', lg: 'flex' }}
 			direction='column'
 			justify='space-between'
-			w='320px'
+			w='220px'
 			h='100vh'
 			alignSelf='flex-start'
-			p={5}
-			borderRight='1px solid'
-			borderColor='border'
+			p={4}
 			scrollbarGutter='stable'
-			bg='rgba(18, 0, 17, 0.86)'
-			backdropFilter='blur(6px)'
+			bg='background'
 		>
 			<Flex direction='column' gap={8}>
 				<VStack gap={2} align='stretch' w='full'>
 					{links
-						.filter((link) => link.to !== '/notifications')
+						.filter(
+							(link) =>
+								link.to !== '/notifications' && link.to !== '/login' && link.to !== '/register',
+						)
 						.map((link) => (
 							<Link asChild variant='nav' size='sm' key={link.label}>
 								<NavLink
@@ -51,7 +51,7 @@ export function NavbarSidebar({
 									<HStack gap={2} justify='space-between' w='full'>
 										<HStack gap={2}>
 											<Icon as={getLinkIcon(link.to)} boxSize={4} />
-											<Text fontSize={{ lg: 'rem' }} lineHeight='short'>
+											<Text fontSize='sm' lineHeight='short'>
 												{link.label}
 											</Text>
 										</HStack>

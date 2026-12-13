@@ -9,7 +9,9 @@ export const linkRecipe = defineRecipe({
 		transition:
 			'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease',
 		_focusVisible: {
-			boxShadow: '0 0 0 2px {colors.purple.950}, 0 0 0 4px {colors.pink.400}',
+			outline: '2px solid {colors.pink.200}',
+			outlineOffset: '3px',
+			boxShadow: 'none',
 		},
 	},
 	variants: {
@@ -42,15 +44,14 @@ export const linkRecipe = defineRecipe({
 				justifyContent: 'flex-start',
 				borderRadius: 'md',
 				_hover: {
-					bg: 'rgba(255, 255, 255, 0.06)',
+					bg: 'elevated',
 					color: 'pink.50',
-					transform: 'translateX(2px)',
 				},
 				_currentPage: {
 					fontWeight: '700',
 					color: 'pink.50',
-					bg: 'rgba(255, 143, 189, 0.14)',
-					borderColor: 'pink.500',
+					bg: 'elevated',
+					boxShadow: 'inset 2px 0 0 {colors.pink.200}',
 				},
 			},
 			navIcon: {
@@ -62,14 +63,13 @@ export const linkRecipe = defineRecipe({
 				py: '2',
 				borderRadius: 'md',
 				_hover: {
-					bg: 'rgba(255, 255, 255, 0.06)',
+					bg: 'elevated',
 					color: 'pink.50',
-					transform: 'translateY(-1px)',
 				},
 				_currentPage: {
 					fontWeight: '700',
 					color: 'pink.50',
-					bg: 'rgba(255, 143, 189, 0.14)',
+					bg: 'rgba(231, 160, 185, 0.12)',
 				},
 			},
 			muted: {

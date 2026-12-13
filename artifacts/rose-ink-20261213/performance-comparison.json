@@ -1,0 +1,57 @@
+{
+  "method": "Production Vite builds, Chromium, 1440x1000 desktop, 390x844 mobile, API responses mocked locally; no database used.",
+  "metrics": {
+    "baseline": {
+      "lcpMs": 984,
+      "cls": 0,
+      "tbtMs": 0,
+      "initialScriptTransferBytes": 31809,
+      "fontRequests": 0,
+      "searchInteractionToApiResponseMs": 215
+    },
+    "after": {
+      "lcpMs": 948,
+      "cls": 0,
+      "tbtMs": 0,
+      "initialScriptTransferBytes": 32080,
+      "fontRequests": 0,
+      "searchInteractionToApiResponseMs": 202
+    }
+  },
+  "productionChunks": {
+    "unchangedChunksRawKib": {
+      "vendor": 430.1,
+      "react": 320.58,
+      "ui": 244.86,
+      "forms": 115.5
+    },
+    "indexRawKib": {
+      "baseline": 56.86,
+      "after": 56.68
+    },
+    "indexGzipKib": {
+      "baseline": 16.91,
+      "after": 17.07
+    }
+  },
+  "notes": [
+    "One browser run per measurement; compare directionally, not as statistically stable lab data.",
+    "No external fonts requested; font stacks fall back to system sans and Georgia-family serif.",
+    "TBT is zero because the run recorded no long tasks >= 50 ms.",
+    "Production-backend latency and device variability are not included."
+  ],
+  "renderProfile": {
+    "environment": "Vite development with temporary React Profiler wrapper; API responses mocked locally",
+    "action": "One search fill followed through the debounced API response",
+    "commits": 6,
+    "totalCommitDurationMs": 172.6,
+    "maxCommitDurationMs": 90.7,
+    "note": "Development-mode render durations include development overhead and are not production TBT."
+  },
+  "contrastRatios": {
+    "textOnBackground": "15.85:1",
+    "mutedOnBackground": "8.42:1",
+    "accentOnBackground": "8.98:1",
+    "darkButtonTextOnAccent": "8.98:1"
+  }
+}

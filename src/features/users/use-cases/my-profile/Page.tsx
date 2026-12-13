@@ -3,7 +3,7 @@ import { AsyncState, ErrorStateCard } from '@BaseComponents';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { getBannedPrivilegeMessage, isBannedAccessError } from '@features/auth/public';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
-import { useFriendRequestActions } from '@features/interactions/public';
+import { useFriendRequestActions, useUserBlocking } from '@features/interactions/public';
 import { useMyPoems } from '@features/poems/public/hooks/useGetMyPoems';
 import { usePoemCollections } from '@features/poems/public/hooks/useManagePoemCollections';
 import { useSavedPoems } from '@features/poems/public/hooks/useManageSavedPoems';
@@ -12,6 +12,7 @@ import { eventBus } from '@root/core/events/eventBus';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { BlockedUsersSection } from '../../public/components/my-profile/BlockedUsersSection';
 import { CollectionsSection } from '../../public/components/my-profile/CollectionsSection';
 import { FriendRequestsSection } from '../../public/components/my-profile/FriendRequestsSection';
 import { MyPoemsSection } from '../../public/components/my-profile/MyPoemsSection';
@@ -48,6 +49,7 @@ export function MyProfilePage() {
 		isHiddenRequester,
 		errorMessage,
 	} = useFriendRequestActions();
+	const { unblockUser, isBlockingUser, errorMessage: blockErrorMessage } = useUserBlocking();
 	const {
 		poems: myPoems,
 		isLoading: isLoadingMyPoems,
@@ -168,6 +170,14 @@ export function MyProfilePage() {
 				>
 					{profile && (
 						<Flex direction='column' gap={6}>
+							{profile.status === 'active' && (
+								<BlockedUsersSection
+									blockedUserIds={profile.blockedUsersIds}
+									isUnblocking={isBlockingUser}
+									onUnblock={(userId) => void unblockUser(userId)}
+									errorMessage={blockErrorMessage}
+								/>
+							)}
 							<Box
 								animationName='slide-from-bottom, fade-in'
 								animationDuration='320ms'

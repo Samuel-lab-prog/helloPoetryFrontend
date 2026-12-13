@@ -1,13 +1,52 @@
 import { defineTextStyles } from '@chakra-ui/react';
 
 const baseText = {
-	fontFamily: 'system-ui, sans-serif',
+	fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
 	textDecoration: 'none',
 	textTransform: 'none',
 	overflowWrap: 'break-word' as const,
 };
 
 export const textStyles = defineTextStyles({
+	literaryTitle: {
+		description: 'Serif display style for poem titles',
+		value: {
+			fontFamily: "'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
+			fontWeight: '500',
+			fontSize: ['28px', '32px', '40px', '48px'],
+			lineHeight: ['1.15', '1.12', '1.1', '1.08'],
+			letterSpacing: '-0.025em',
+			textDecoration: 'none',
+			textTransform: 'none',
+			overflowWrap: 'break-word',
+		},
+	},
+	poem: {
+		description: 'Comfortable serif reading style for poem text',
+		value: {
+			fontFamily: "'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
+			fontWeight: '400',
+			fontSize: ['19px', '20px', '21px'],
+			lineHeight: ['1.8', '1.85', '1.9'],
+			letterSpacing: '0.005em',
+			textDecoration: 'none',
+			textTransform: 'none',
+			overflowWrap: 'break-word',
+		},
+	},
+	editorialHeading: {
+		description: 'Editorial heading for author and community pages',
+		value: {
+			fontFamily: "'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
+			fontWeight: '500',
+			fontSize: ['28px', '32px', '40px'],
+			lineHeight: ['1.18', '1.14', '1.1'],
+			letterSpacing: '-0.02em',
+			textDecoration: 'none',
+			textTransform: 'none',
+			overflowWrap: 'break-word',
+		},
+	},
 	body: {
 		description: 'The body text style - used in paragraphs and general text',
 		value: {

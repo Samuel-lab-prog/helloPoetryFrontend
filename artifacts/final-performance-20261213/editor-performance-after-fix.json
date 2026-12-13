@@ -1,0 +1,125 @@
+{
+  "method": "Production build after moving form preview watch subscription into its own component; API mocked; 5 repetitions per device; title and two-line poem entered by Playwright pressSequentially with 1ms key spacing; desktop 1x CPU/40ms network and mobile 4x CPU/150ms network; a fresh isolated browser context per run",
+  "results": [
+    {
+      "build": "chunkFix",
+      "device": "desktop",
+      "run": 1,
+      "emptyDraftCount": 0,
+      "titleMs": 236,
+      "bodyMs": 831,
+      "typingMs": 1067,
+      "draftBytes": 519,
+      "recoveryMs": 911,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "desktop",
+      "run": 2,
+      "emptyDraftCount": 0,
+      "titleMs": 276,
+      "bodyMs": 880,
+      "typingMs": 1156,
+      "draftBytes": 519,
+      "recoveryMs": 896,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "desktop",
+      "run": 3,
+      "emptyDraftCount": 0,
+      "titleMs": 284,
+      "bodyMs": 1115,
+      "typingMs": 1399,
+      "draftBytes": 519,
+      "recoveryMs": 930,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "desktop",
+      "run": 4,
+      "emptyDraftCount": 0,
+      "titleMs": 245,
+      "bodyMs": 836,
+      "typingMs": 1081,
+      "draftBytes": 519,
+      "recoveryMs": 874,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "desktop",
+      "run": 5,
+      "emptyDraftCount": 0,
+      "titleMs": 238,
+      "bodyMs": 839,
+      "typingMs": 1077,
+      "draftBytes": 519,
+      "recoveryMs": 939,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "mobile",
+      "run": 1,
+      "emptyDraftCount": 0,
+      "titleMs": 1582,
+      "bodyMs": 4881,
+      "typingMs": 6463,
+      "draftBytes": 519,
+      "recoveryMs": 4623,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "mobile",
+      "run": 2,
+      "emptyDraftCount": 0,
+      "titleMs": 1638,
+      "bodyMs": 5013,
+      "typingMs": 6651,
+      "draftBytes": 519,
+      "recoveryMs": 4583,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "mobile",
+      "run": 3,
+      "emptyDraftCount": 0,
+      "titleMs": 1656,
+      "bodyMs": 4517,
+      "typingMs": 6173,
+      "draftBytes": 519,
+      "recoveryMs": 4879,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "mobile",
+      "run": 4,
+      "emptyDraftCount": 0,
+      "titleMs": 1621,
+      "bodyMs": 4788,
+      "typingMs": 6409,
+      "draftBytes": 519,
+      "recoveryMs": 4625,
+      "restoredTitleLength": 19
+    },
+    {
+      "build": "chunkFix",
+      "device": "mobile",
+      "run": 5,
+      "emptyDraftCount": 0,
+      "titleMs": 1568,
+      "bodyMs": 4628,
+      "typingMs": 6196,
+      "draftBytes": 519,
+      "recoveryMs": 4578,
+      "restoredTitleLength": 19
+    }
+  ]
+}

@@ -46,6 +46,16 @@ afterEach(() => {
 });
 
 describe('poem draft recovery storage', () => {
+	it('rejects default-only snapshots and removes legacy empty copies', () => {
+		const empty = makeSnapshot(31, { values: normalizePoemRecoveryFields({})! });
+		const key = `hello-poetry:poem-draft-recovery:v1:31:${empty.snapshotId}`;
+		window.localStorage.setItem(key, JSON.stringify(empty));
+
+		expect(writePoemDraftRecoverySnapshot(empty)).toBe(false);
+		expect(listPoemDraftRecoverySnapshots(31)).toEqual([]);
+		expect(window.localStorage.getItem(key)).toBeNull();
+	});
+
 	it('isolates snapshots by user and poem and supports different editor instances', () => {
 		const first = makeSnapshot(1, {
 			target: { kind: 'poem', poemId: 42 },

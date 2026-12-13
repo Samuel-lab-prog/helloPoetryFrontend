@@ -9,6 +9,8 @@ function manualChunks(id: string) {
 
 	if (
 		id.includes('@chakra-ui') ||
+		id.includes('@ark-ui/react') ||
+		id.includes('@zag-js') ||
 		id.includes('@emotion') ||
 		id.includes('framer-motion') ||
 		id.includes('next-themes')
@@ -22,7 +24,9 @@ function manualChunks(id: string) {
 
 	if (id.includes('react-markdown') || id.includes('remark-gfm')) return 'markdown';
 
-	if (id.includes('react') || id.includes('scheduler')) return 'react';
+	if (/(^|[\\/])node_modules[\\/](react|react-dom|scheduler)([\\/]|$)/.test(id)) {
+		return 'react';
+	}
 
 	return 'vendor';
 }

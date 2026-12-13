@@ -4,6 +4,7 @@ export type MyProfileViewModel = {
 	name: string;
 	bio: string;
 	avatarUrl: string | null;
+	blockedUsersIds: number[];
 	email: string;
 	stats: {
 		poems: { id: number; title: string }[];

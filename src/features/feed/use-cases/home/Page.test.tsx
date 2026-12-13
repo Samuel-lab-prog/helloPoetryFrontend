@@ -65,6 +65,11 @@ function setup({
 	return { ...view, getRecentPoems, getSearchQueryOptions };
 }
 
+function openSearchFilters() {
+	const filterButton = screen.getByRole('button', { name: 'Search filters' });
+	if (filterButton.getAttribute('aria-expanded') !== 'true') fireEvent.click(filterButton);
+}
+
 describe('FEATURE PAGE - Feed - poem discovery', () => {
 	beforeEach(() => {
 		clearTestAuthClient();
@@ -87,10 +92,26 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 		expect(getRecentPoems).toHaveBeenCalled();
 	});
 
+	it('keeps filters collapsed until requested and exposes them through an accessible control', () => {
+		setup();
+		const filterButton = screen.getByRole('button', { name: 'Search filters' });
+
+		expect(filterButton.getAttribute('aria-expanded')).toBe('false');
+		expect(screen.queryByRole('textbox', { name: 'Tags (up to 5)' })).toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Sort results' })).toBeNull();
+
+		fireEvent.click(filterButton);
+
+		expect(filterButton.getAttribute('aria-expanded')).toBe('true');
+		expect(screen.getByLabelText('Tags (up to 5)')).toBeTruthy();
+		expect(screen.getByLabelText('Sort results')).toBeTruthy();
+	});
+
 	it('restores title, tags, and sort from the URL and sends the combined filters', async () => {
 		const { getSearchQueryOptions } = setup({
 			route: '/?q=river&tag=nature&tag=water&order=title:asc',
 		});
+		openSearchFilters();
 
 		expect(await screen.findByText('River poem')).toBeTruthy();
 		expect(screen.getByLabelText('Search poems')).toHaveProperty('value', 'river');
@@ -110,6 +131,7 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 
 	it('searches by title after the input debounce and changes to supported sorting', async () => {
 		const { getSearchQueryOptions } = setup();
+		openSearchFilters();
 		fireEvent.change(screen.getByLabelText('Search poems'), { target: { value: 'river' } });
 
 		await waitFor(() =>
@@ -128,6 +150,7 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 
 	it('adds up to five tags, removes one filter, and clears the remaining filters', () => {
 		setup({ route: '/?source=profile' });
+		openSearchFilters();
 		const tagInput = screen.getByLabelText('Tags (up to 5)');
 		for (const tag of ['one', 'two', 'three', 'four', 'five']) {
 			fireEvent.change(tagInput, { target: { value: tag } });
@@ -163,6 +186,27 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 			await act(() => vi.advanceTimersByTimeAsync(200));
 
 			expect(screen.getByTestId('location-search').textContent).not.toMatch(/[?&](q|tag|order)=/);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('keeps tags added after clearing a title when the pending debounce settles', async () => {
+		vi.useFakeTimers();
+		try {
+			setup({ route: '/?q=previous' });
+			fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+			openSearchFilters();
+			const tagInput = screen.getByLabelText('Tags (up to 5)');
+			fireEvent.change(tagInput, { target: { value: 'nature' } });
+			fireEvent.click(screen.getByRole('button', { name: 'Add tag' }));
+			fireEvent.change(tagInput, { target: { value: 'music' } });
+			fireEvent.click(screen.getByRole('button', { name: 'Add tag' }));
+			await act(() => vi.advanceTimersByTimeAsync(200));
+
+			const params = new URLSearchParams(screen.getByTestId('location-search').textContent ?? '');
+			expect(params.getAll('tag')).toEqual(['nature', 'music']);
+			expect(params.has('q')).toBe(false);
 		} finally {
 			vi.useRealTimers();
 		}

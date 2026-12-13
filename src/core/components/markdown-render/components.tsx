@@ -7,38 +7,74 @@ import { type Components } from 'react-markdown';
  */
 export const components: Components = {
 	h1: ({ children }) => (
-		<Heading as='h1' textStyle='h1' mt={8} mb={4}>
+		<Heading
+			as='h1'
+			textStyle='h1'
+			fontFamily="'Lora', 'Iowan Old Style', Georgia, serif"
+			mt={8}
+			mb={4}
+		>
 			{children}
 		</Heading>
 	),
 	h2: ({ children }) => (
-		<Heading as='h2' textStyle='h2' mt={7} mb={3}>
+		<Heading
+			as='h2'
+			textStyle='h2'
+			fontFamily="'Lora', 'Iowan Old Style', Georgia, serif"
+			mt={7}
+			mb={3}
+		>
 			{children}
 		</Heading>
 	),
 	h3: ({ children }) => (
-		<Heading as='h3' textStyle='h3' mt={6} mb={3}>
+		<Heading
+			as='h3'
+			textStyle='h3'
+			fontFamily="'Lora', 'Iowan Old Style', Georgia, serif"
+			mt={6}
+			mb={3}
+		>
 			{children}
 		</Heading>
 	),
 	h4: ({ children }) => (
-		<Heading as='h4' textStyle='h4' mt={5} mb={2}>
+		<Heading
+			as='h4'
+			textStyle='h4'
+			fontFamily="'Lora', 'Iowan Old Style', Georgia, serif"
+			mt={5}
+			mb={2}
+		>
 			{children}
 		</Heading>
 	),
 	h5: ({ children }) => (
-		<Heading as='h5' textStyle='h5' mt={4} mb={2}>
+		<Heading
+			as='h5'
+			textStyle='h5'
+			fontFamily="'Lora', 'Iowan Old Style', Georgia, serif"
+			mt={4}
+			mb={2}
+		>
 			{children}
 		</Heading>
 	),
 	h6: ({ children }) => (
-		<Heading as='h6' textStyle='h6' mt={4} mb={2}>
+		<Heading
+			as='h6'
+			textStyle='h6'
+			fontFamily="'Lora', 'Iowan Old Style', Georgia, serif"
+			mt={4}
+			mb={2}
+		>
 			{children}
 		</Heading>
 	),
 
 	p: ({ children }) => (
-		<Text as='p' textStyle='body' my={3}>
+		<Text as='p' textStyle='poem' my={3}>
 			{children}
 		</Text>
 	),
@@ -61,12 +97,12 @@ export const components: Components = {
 	),
 
 	ul: ({ children }) => (
-		<Box as='ul' textStyle='body' pl={6} my={3}>
+		<Box as='ul' textStyle='poem' pl={6} my={3}>
 			{children}
 		</Box>
 	),
 	ol: ({ children }) => (
-		<Box as='ol' textStyle='body' pl={6} my={3}>
+		<Box as='ol' textStyle='poem' pl={6} my={3}>
 			{children}
 		</Box>
 	),
@@ -130,7 +166,7 @@ export const components: Components = {
 			borderColor='pink.400'
 			bg='rgba(255, 255, 255, 0.03)'
 			borderRadius='sm'
-			textStyle='body'
+			textStyle='poem'
 			fontStyle='italic'
 		>
 			{children}

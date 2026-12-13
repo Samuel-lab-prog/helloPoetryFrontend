@@ -53,7 +53,7 @@ test.describe('logged out home feed', () => {
 			.map((requestUrl) => new URL(requestUrl))
 			.find((url) => url.searchParams.get('searchTitle') === 'searched');
 
-		expect(searchRequest?.searchParams.get('limit')).toBe('8');
+		expect(searchRequest?.searchParams.get('limit')).toBe('20');
 		expect(searchRequest?.searchParams.get('orderBy')).toBe('createdAt');
 		expect(searchRequest?.searchParams.get('orderDirection')).toBe('desc');
 		expect(homeMock.feedRequests).toEqual([]);

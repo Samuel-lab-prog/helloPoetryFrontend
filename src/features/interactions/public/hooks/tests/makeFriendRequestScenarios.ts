@@ -35,6 +35,8 @@ function createFriendsActionsPort() {
 				createdAt: '2026-06-20T12:00:00.000Z',
 			}),
 		),
+		blockUser: vi.fn(() => Promise.resolve()),
+		unblockUser: vi.fn(() => Promise.resolve()),
 		cancelFriendRequest: vi.fn(() => Promise.resolve()),
 		acceptFriendRequest: vi.fn(() => Promise.resolve()),
 		rejectFriendRequest: vi.fn(() => Promise.resolve()),

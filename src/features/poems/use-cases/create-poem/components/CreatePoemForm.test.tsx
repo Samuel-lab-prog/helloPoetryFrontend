@@ -47,6 +47,16 @@ describe('CreatePoemForm', () => {
 		return render(<RouterProvider router={router} />);
 	}
 
+	it('does not create or offer a local recovery copy for a newly opened empty form', async () => {
+		setTestAuthClient({ id: 905, role: 'author', status: 'active' });
+		renderCreatePoemForm();
+
+		await new Promise((resolve) => setTimeout(resolve, 350));
+		expect(window.localStorage.length).toBe(0);
+		expect(screen.queryByRole('region', { name: 'Local draft recovery options' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Recover copy' })).toBeNull();
+	});
+
 	it('preserves the form when audio upload fails after poem creation', async () => {
 		const createPoem = vi.spyOn(poems.createPoem, 'mutate').mockResolvedValue(createdPoem);
 		vi.spyOn(poems.updatePoemAudio, 'mutate').mockResolvedValue({ audioUrl: null });
@@ -87,6 +97,26 @@ describe('CreatePoemForm', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Retry audio upload' }));
 		await waitFor(() => expect(uploadPoemAudioFile).toHaveBeenCalledTimes(2));
 		expect(createPoem).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps the literary preview in sync with title and poem content', async () => {
+		renderCreatePoemForm();
+
+		fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), {
+			target: { value: 'A line kept close' },
+		});
+		fireEvent.change(screen.getByRole('textbox', { name: 'Content (Markdown)' }), {
+			target: { value: 'The first line stays in the preview.' },
+		});
+
+		const preview = screen.getByRole('region', { name: 'Poem preview' });
+		await waitFor(() => expect(preview.textContent).toContain('A line kept close'));
+		await waitFor(() =>
+			expect(preview.textContent).toContain('The first line stays in the preview.'),
+		);
+		expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe(
+			'A line kept close',
+		);
 	});
 
 	it('preserves the form when poem creation itself fails', async () => {
@@ -162,5 +192,40 @@ describe('CreatePoemForm', () => {
 				window.localStorage.getItem(`hello-poetry:poem-draft-recovery:v1:903:${snapshotId}`),
 			).toBeNull(),
 		);
+	});
+
+	it('keeps privacy details behind a compact, accessible disclosure control', () => {
+		renderCreatePoemForm();
+
+		const learnMore = screen.getByRole('button', { name: 'Learn more' });
+		expect(screen.getByText('Temporary local copy')).toBeTruthy();
+		expect(screen.queryByText(/not encrypted/i)).toBeNull();
+		expect(learnMore.getAttribute('aria-expanded')).toBe('false');
+
+		fireEvent.click(learnMore);
+		expect(screen.getByRole('note').textContent).toMatch(/not encrypted/i);
+		expect(screen.getByRole('note').textContent).toMatch(/14 days/i);
+		expect(screen.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded')).toBe(
+			'true',
+		);
+	});
+
+	it('shows one concise warning when browser storage is unavailable on page load', () => {
+		setTestAuthClient({ id: 904, role: 'author', status: 'active' });
+		const storageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+		Object.defineProperty(window, 'localStorage', {
+			configurable: true,
+			get: () => {
+				throw new DOMException('Storage disabled', 'SecurityError');
+			},
+		});
+
+		try {
+			renderCreatePoemForm();
+			expect(screen.getByRole('alert').textContent).toMatch(/Could not keep a local copy/i);
+			expect(screen.getAllByRole('alert')).toHaveLength(1);
+		} finally {
+			if (storageDescriptor) Object.defineProperty(window, 'localStorage', storageDescriptor);
+		}
 	});
 });

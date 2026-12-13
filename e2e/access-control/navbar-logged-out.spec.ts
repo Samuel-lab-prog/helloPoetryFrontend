@@ -35,11 +35,24 @@ async function expectVisibleNavLink(page: Page, href: string, name: string) {
 		.toBe(true);
 }
 
+async function expectOneVisibleNavLink(page: Page, href: string) {
+	await expect
+		.poll(async () => {
+			const links = page.locator(`a[href="${href}"]`);
+			const visibility = await Promise.all(
+				Array.from({ length: await links.count() }, (_, index) => links.nth(index).isVisible()),
+			);
+			return visibility.filter(Boolean).length;
+		})
+		.toBe(1);
+}
+
 async function expectLoggedOutNavbar(page: Page) {
 	await mockLoggedOutHome(page);
 	await page.goto('/');
 
 	await Promise.all(publicLinks.map((link) => expectVisibleNavLink(page, link.href, link.name)));
+	await Promise.all(['/register', '/login'].map((href) => expectOneVisibleNavLink(page, href)));
 
 	await Promise.all(
 		privateHrefs.map((href) => expect(page.locator(`a[href="${href}"]`)).toHaveCount(0)),

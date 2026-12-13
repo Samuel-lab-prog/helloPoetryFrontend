@@ -332,15 +332,7 @@ export function PoemPage() {
 				>
 					{poem && poemHeaderPoem && (
 						<>
-							<Box
-								p={{ base: 4, md: 5 }}
-								border='1px solid'
-								borderColor='purple.700'
-								borderRadius='2xl'
-								bg='linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)'
-								backdropFilter='blur(4px)'
-								mb={6}
-							>
+							<Box px={{ base: 4, md: 8 }} pt={{ base: 4, md: 7 }} pb={2} mb={2}>
 								<Flex align='start' justify='space-between' gap={3}>
 									<Box minW={0} flex='1'>
 										<PoemHeader
@@ -360,17 +352,12 @@ export function PoemPage() {
 
 							<Box
 								as='article'
-								display='flex'
-								justifyContent='center'
-								mt={6}
-								p={{ base: 4, md: 5 }}
-								border='1px solid'
-								borderColor='purple.700'
-								borderRadius='xl'
-								bg='rgba(255, 255, 255, 0.03)'
+								mt={3}
+								px={{ base: 4, md: 8 }}
+								py={{ base: 4, md: 6 }}
 								whiteSpace='pre-wrap'
 								wordBreak='break-word'
-								textStyle='small'
+								textStyle='poem'
 								overflowX='hidden'
 								css={{
 									'& pre, & table': {
@@ -385,46 +372,45 @@ export function PoemPage() {
 											<PoemAudioPlayer src={poem.audioUrl} />
 										</Box>
 									)}
-									{immersiveUrl && (
-										<Box w='full' textAlign='center' mb={5}>
-											<Button
-												asChild
-												size={{ base: 'sm', md: 'sm' }}
-												variant='outlinePurple'
-												px={{ base: 3.5, md: 4 }}
-												py={{ base: 2, md: 2.5 }}
-												bg='rgba(255, 255, 255, 0.04)'
-												borderColor='pink.400'
-												color='pink.50'
-												boxShadow='0 10px 18px rgba(10, 0, 9, 0.22)'
-												_hover={{
-													bg: 'rgba(255, 255, 255, 0.08)',
-													borderColor: 'pink.300',
-												}}
-												_focusVisible={{
-													outline: '2px solid',
-													outlineColor: 'pink.300',
-													outlineOffset: '2px',
-												}}
-											>
-												<NavLink to={immersiveUrl}>Immersive mode</NavLink>
-											</Button>
-										</Box>
-									)}
 									<Box textAlign='left'>
-										<MarkdownRenderer content={poem.content} />
+										<MarkdownRenderer
+											content={poem.content}
+											componentsOverride={{
+												p: ({ children }) => (
+													<Box as='p' textStyle='poem' my={5}>
+														{children}
+													</Box>
+												),
+											}}
+										/>
 									</Box>
-									{!isInteractionBlocked && (
-										<Flex justify='flex-end' mt={6}>
-											<PoemActions
-												authClientId={authClientId}
-												likedPoem={likedPoem}
-												isSaved={isSaved}
-												isUpdatingLike={isUpdatingLike}
-												isSavingPoem={updatingSavedPoemId === poemId}
-												onToggleLike={handleTogglePoemLike}
-												onToggleSave={handleToggleSavePoem}
-											/>
+									{(!isInteractionBlocked || immersiveUrl) && (
+										<Flex
+											as='section'
+											role='group'
+											aria-label='Poem actions and reading options'
+											justify='center'
+											align='center'
+											wrap='wrap'
+											gap={2}
+											mt={7}
+										>
+											{!isInteractionBlocked && (
+												<PoemActions
+													authClientId={authClientId}
+													likedPoem={likedPoem}
+													isSaved={isSaved}
+													isUpdatingLike={isUpdatingLike}
+													isSavingPoem={updatingSavedPoemId === poemId}
+													onToggleLike={handleTogglePoemLike}
+													onToggleSave={handleToggleSavePoem}
+												/>
+											)}
+											{immersiveUrl && (
+												<Button asChild variant='ghostPink' size='sm'>
+													<NavLink to={immersiveUrl}>Open immersive reading</NavLink>
+												</Button>
+											)}
 										</Flex>
 									)}
 								</Box>
@@ -464,25 +450,17 @@ export function PoemPage() {
 					)}
 				</AsyncState>
 
-				<Box
-					mt={8}
-					w='full'
-					justifyContent={['end', undefined, undefined, 'center']}
-					display='flex'
-				>
+				<Box mt={8} w='full' justifyContent='center' display='flex'>
 					<Link
-						px={3.5}
-						py={1.5}
-						color='pink.100'
-						border='1px solid'
-						borderColor='purple.500'
+						px={3}
+						py={2}
+						color='muted'
 						borderRadius='md'
-						transition='all 0.2s ease'
+						transition='color 160ms ease, background-color 160ms ease'
 						onClick={handleBack}
 						_hover={{
-							color: 'pink.50',
-							borderColor: 'pink.400',
-							bg: 'rgba(255, 255, 255, 0.06)',
+							color: 'pink.200',
+							bg: 'elevated',
 						}}
 					>
 						<>

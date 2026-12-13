@@ -48,6 +48,11 @@ async function clearSearchFilters(page: Page) {
 		.toBe(false);
 }
 
+async function ensureSearchFiltersOpen(page: Page) {
+	const toggle = page.getByRole('button', { name: 'Search filters' });
+	if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
 async function requestApi<T>(page: Page, method: 'POST' | 'PATCH', path: string, body: unknown) {
 	return page.evaluate(
 		async ({ apiUrl, requestMethod, requestPath, requestBody }) => {
@@ -209,6 +214,7 @@ test('public discovery filters, pagination, URL state, feed, and visibility work
 
 	await page.getByRole('textbox', { name: 'Search poems' }).fill(`Discovery Tag ${runId}`);
 	await expectQueryParam(page, 'q', `Discovery Tag ${runId}`);
+	await ensureSearchFiltersOpen(page);
 	await page.getByPlaceholder('Enter tag').fill('disc-nature');
 	await page.getByRole('button', { name: 'Add tag' }).click();
 	await expectQueryParams(page, 'tag', ['disc-nature']);
@@ -220,11 +226,15 @@ test('public discovery filters, pagination, URL state, feed, and visibility work
 	await expect(page.getByRole('button', { name: 'Remove tag disc-nature' })).toBeVisible();
 	await clearSearchFilters(page);
 
+	await ensureSearchFiltersOpen(page);
 	await page.getByPlaceholder('Enter tag').fill('disc-nature');
 	await page.getByRole('button', { name: 'Add tag' }).click();
 	await expectQueryParams(page, 'tag', ['disc-nature']);
 	await expect(page.getByRole('button', { name: 'Remove tag disc-nature' })).toBeVisible();
-	await page.getByPlaceholder('Enter tag').fill('disc-music');
+	const tagInput = page.getByPlaceholder('Enter tag');
+	await tagInput.fill('disc-music');
+	await expect(tagInput).toHaveValue('disc-music');
+	await expect(page.getByRole('button', { name: 'Add tag' })).toBeEnabled();
 	await page.getByRole('button', { name: 'Add tag' }).click();
 	await expectQueryParams(page, 'tag', ['disc-nature', 'disc-music']);
 	await expect(page.getByRole('button', { name: 'Remove tag disc-music' })).toBeVisible();
@@ -235,6 +245,7 @@ test('public discovery filters, pagination, URL state, feed, and visibility work
 
 	await page.getByRole('textbox', { name: 'Search poems' }).fill(batchPrefix);
 	await expectQueryParam(page, 'q', batchPrefix);
+	await ensureSearchFiltersOpen(page);
 	const ascendingResponsePromise = page.waitForResponse(
 		(response) =>
 			response.request().method() === 'GET' &&

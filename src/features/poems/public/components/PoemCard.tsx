@@ -61,11 +61,17 @@ export function PoemCard({
 						<LinkOverlay asChild>
 							<NavLink to={`/poems/${poem.slug}/${poem.id}`}>
 								<Flex direction='column' gap={1} minW={0} flex='1'>
-									<Text textStyle='h4' mb={0}>
+									<Text
+										fontFamily="'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif"
+										fontSize={{ base: 'xl', md: '2xl' }}
+										fontWeight='medium'
+										lineHeight='short'
+										mb={0}
+									>
 										{poem.title}
 									</Text>
 									{poem.excerpt && (
-										<Text textStyle='small' color='pink.100' opacity={0.9} lineClamp={3} mb={0}>
+										<Text textStyle='body' color='muted' lineHeight='1.65' lineClamp={3} mb={0}>
 											{poem.excerpt}
 										</Text>
 									)}
@@ -96,7 +102,10 @@ export function PoemCard({
 									_hover={{ bg: 'rgba(255, 255, 255, 0.04)' }}
 								>
 									<Avatar.Root size={{ base: 'xs', md: 'md' }}>
-										<Avatar.Image src={poem.author.avatarUrl ?? undefined} />
+										<Avatar.Image
+											src={poem.author.avatarUrl ?? undefined}
+											alt={`${poem.author.name}'s avatar`}
+										/>
 										<Avatar.Fallback name={poem.author.nickname} />
 									</Avatar.Root>
 									<Flex direction='column' minW={0} gap={0}>
@@ -253,7 +262,10 @@ export function PoemCard({
 									_hover={{ bg: 'rgba(255, 255, 255, 0.04)' }}
 								>
 									<Avatar.Root size={{ base: 'xs', md: 'md' }}>
-										<Avatar.Image src={poem.author.avatarUrl ?? undefined} />
+										<Avatar.Image
+											src={poem.author.avatarUrl ?? undefined}
+											alt={`${poem.author.name}'s avatar`}
+										/>
 										<Avatar.Fallback name={poem.author.nickname} />
 									</Avatar.Root>
 									<Flex direction='column' minW={0} gap={0}>

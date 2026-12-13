@@ -6,6 +6,7 @@ import { createHTTPRequest } from './createHttpRequest';
 
 const realFetch = globalThis.fetch;
 const realDocument = globalThis.document;
+const originalLocksDescriptor = Object.getOwnPropertyDescriptor(navigator, 'locks');
 
 function jsonResponse(status: number, body: unknown) {
 	return new Response(JSON.stringify(body), {
@@ -32,6 +33,11 @@ describe('createHTTPRequest session integration', () => {
 	afterEach(() => {
 		globalThis.fetch = realFetch;
 		globalThis.document = realDocument;
+		if (originalLocksDescriptor) {
+			Object.defineProperty(navigator, 'locks', originalLocksDescriptor);
+		} else {
+			Reflect.deleteProperty(navigator, 'locks');
+		}
 		vi.restoreAllMocks();
 	});
 
@@ -90,6 +96,22 @@ describe('createHTTPRequest session integration', () => {
 			}),
 		);
 		expect(session.clearAuthClient).not.toHaveBeenCalled();
+	});
+
+	it('coordinates refresh through the browser lock shared by tabs', async () => {
+		const request = vi.fn((_name: string, callback: () => Promise<boolean>) => callback());
+		Object.defineProperty(navigator, 'locks', {
+			configurable: true,
+			value: { request },
+		});
+		globalThis.fetch = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse(401, { code: 'UNAUTHORIZED', message: 'expired' }))
+			.mockResolvedValueOnce(new Response(null, { status: 200 }))
+			.mockResolvedValueOnce(jsonResponse(200, { ok: true })) as typeof globalThis.fetch;
+
+		await expect(createHTTPRequest({ path: '/users/me' })).resolves.toEqual({ ok: true });
+		expect(request).toHaveBeenCalledWith('hello-poetry-auth-refresh', expect.any(Function));
 	});
 
 	it('sends logout with CSRF and credentials without attempting automatic refresh', async () => {

@@ -11,12 +11,12 @@ export const buttonRecipe = defineRecipe({
 		border: '1px solid transparent',
 		userSelect: 'none',
 		transform: 'translateY(0)',
-		willChange: 'transform, box-shadow, filter',
 		transition:
-			'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease, filter 0.2s ease',
+			'transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease',
 		_focusVisible: {
-			outline: 'none',
-			boxShadow: '0 0 0 2px {colors.purple.950}, 0 0 0 4px {colors.pink.400}',
+			outline: '2px solid {colors.pink.200}',
+			outlineOffset: '3px',
+			boxShadow: 'none',
 		},
 		_disabled: {
 			opacity: '0.55',
@@ -49,19 +49,15 @@ export const buttonRecipe = defineRecipe({
 		},
 		variant: {
 			surface: {
-				color: 'white',
-				borderColor: 'purple.600',
-				background: 'linear-gradient(135deg, {colors.purple.700}, {colors.pink.500})',
-				boxShadow: '0 4px 14px rgba(81, 53, 79, 0.28)',
+				color: 'text',
+				borderColor: 'border',
+				background: 'elevated',
 				_hover: {
-					background: 'linear-gradient(135deg, {colors.purple.600}, {colors.pink.400})',
-					boxShadow: '0 8px 24px rgba(240, 68, 142, 0.35)',
-					transform: 'translateY(-1px)',
+					background: 'purple.700',
+					borderColor: 'purple.500',
 				},
 				_active: {
-					background: 'linear-gradient(135deg, {colors.purple.800}, {colors.pink.600})',
-					transform: 'translateY(1px) scale(0.99)',
-					boxShadow: '0 2px 10px rgba(58, 33, 56, 0.32)',
+					background: 'purple.800',
 				},
 			},
 			solidPurple: {
@@ -81,18 +77,16 @@ export const buttonRecipe = defineRecipe({
 				},
 			},
 			solidPink: {
-				bg: 'pink.400',
-				color: 'white',
-				borderColor: 'pink.600',
-				boxShadow: '0 4px 14px rgba(240, 68, 142, 0.28)',
+				bg: 'pink.200',
+				color: 'purple.950',
+				borderColor: 'pink.200',
 				_hover: {
-					bg: 'pink.500',
-					boxShadow: '0 8px 20px rgba(240, 68, 142, 0.35)',
-					transform: 'translateY(-1px)',
+					bg: 'pink.300',
+					borderColor: 'pink.300',
 				},
 				_active: {
-					bg: 'pink.600',
-					transform: 'translateY(1px) scale(0.99)',
+					bg: 'pink.400',
+					borderColor: 'pink.400',
 					boxShadow: '0 2px 10px rgba(122, 19, 66, 0.3)',
 				},
 			},
@@ -128,16 +122,18 @@ export const buttonRecipe = defineRecipe({
 			},
 			danger: {
 				bg: 'red.500',
-				color: 'white',
+				color: 'background',
 				borderColor: 'red.500',
 				boxShadow: '0 4px 14px rgba(239, 68, 68, 0.25)',
 				_hover: {
 					bg: 'red.400',
+					color: 'background',
 					boxShadow: '0 8px 20px rgba(239, 68, 68, 0.32)',
 					transform: 'translateY(-1px)',
 				},
 				_active: {
 					bg: 'red.500',
+					color: 'background',
 					filter: 'brightness(0.92)',
 					transform: 'translateY(1px) scale(0.99)',
 					boxShadow: '0 2px 10px rgba(239, 68, 68, 0.3)',

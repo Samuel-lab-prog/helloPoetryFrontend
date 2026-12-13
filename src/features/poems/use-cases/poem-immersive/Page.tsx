@@ -23,7 +23,7 @@ export function PoemImmersivePage() {
 				justify='center'
 				minH='100dvh'
 				w='full'
-				bg='radial-gradient(circle at top, rgba(255,255,255,0.08) 0%, rgba(16,10,20,0.95) 55%, rgba(6,4,8,1) 100%)'
+				bg='background'
 				color='pink.50'
 			>
 				<Text textStyle='body'>Invalid poem ID.</Text>
@@ -39,10 +39,10 @@ export function PoemImmersivePage() {
 			align='center'
 			minH='100dvh'
 			w='full'
-			bg='radial-gradient(circle at top, rgba(255,255,255,0.08) 0%, rgba(16,10,20,0.95) 55%, rgba(6,4,8,1) 100%)'
+			bg='background'
 			color='pink.50'
 		>
-			<Box w='full' maxW='2xl' mx='auto'>
+			<Box w='full' maxW='3xl' mx='auto' px={{ base: 2, sm: 4, md: 8 }} py={{ base: 3, md: 8 }}>
 				<PoemBackLink poemId={poemId} poemSlug={poem?.slug} />
 				<PoemContentCard
 					poem={poem}

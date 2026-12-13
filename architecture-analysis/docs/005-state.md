@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # State and Data Flow
 
 This document explains how client state and server state are managed.

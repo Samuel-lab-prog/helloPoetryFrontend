@@ -11,6 +11,7 @@ type ForbiddenFriendMutation = {
 
 export type AuthorPageMock = {
 	forbiddenFriendMutations: ForbiddenFriendMutation[];
+	logoutRequests: string[];
 	profileRequests: string[];
 	setAuthorProfile: (profile: AuthorProfileFixture) => void;
 };
@@ -40,7 +41,13 @@ export async function mockPublicAuthorPage(
 ): Promise<AuthorPageMock> {
 	let authorProfile = initialProfile;
 	const forbiddenFriendMutations: ForbiddenFriendMutation[] = [];
+	const logoutRequests: string[] = [];
 	const profileRequests: string[] = [];
+
+	await page.route('**/api/v1/auth/logout', async (route) => {
+		logoutRequests.push(route.request().url());
+		await route.fulfill({ status: 200, json: { message: 'Logged out' } });
+	});
 
 	await page.route(`**/api/v1/users/${publicAuthor.id}/profile`, async (route) => {
 		const request = route.request();
@@ -78,6 +85,7 @@ export async function mockPublicAuthorPage(
 
 	return {
 		forbiddenFriendMutations,
+		logoutRequests,
 		profileRequests,
 		setAuthorProfile: (profile) => {
 			authorProfile = profile;

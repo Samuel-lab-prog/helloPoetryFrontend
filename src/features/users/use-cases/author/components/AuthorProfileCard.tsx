@@ -17,6 +17,10 @@ type AuthorProfileCardProps = {
 		secondaryOnClick?: () => void;
 	} | null;
 	errorMessage?: string | null;
+	canBlock?: boolean;
+	isBlocking?: boolean;
+	onBlock?: () => void;
+	onUnblock?: () => void;
 };
 
 export function AuthorProfileCard({
@@ -24,6 +28,10 @@ export function AuthorProfileCard({
 	relationStatus,
 	action,
 	errorMessage,
+	canBlock = false,
+	isBlocking = false,
+	onBlock,
+	onUnblock,
 }: AuthorProfileCardProps) {
 	return (
 		<Surface
@@ -44,18 +52,13 @@ export function AuthorProfileCard({
 						minW={0}
 						flex='1'
 					>
-						<Box
-							p='2px'
-							borderRadius='full'
-							bgGradient='linear(to-br, pink.400, purple.500)'
-							boxShadow='0 0 0 1px rgba(255,255,255,0.04)'
-						>
+						<Box p='0' borderRadius='full'>
 							<Avatar.Root
 								size='lg'
 								w={{ base: '5rem', md: '6.5rem' }}
 								h={{ base: '5rem', md: '6.5rem' }}
-								border='2px solid'
-								borderColor='rgba(20, 0, 18, 0.85)'
+								border='1px solid'
+								borderColor='border'
 							>
 								<Avatar.Image src={author.avatarUrl ?? undefined} />
 								<Avatar.Fallback name={author.name} />
@@ -64,7 +67,7 @@ export function AuthorProfileCard({
 
 						<Flex direction='column' gap={2} minW={0} flex='1'>
 							<Flex align='center' gap={2} wrap='wrap'>
-								<Heading as='h1' textStyle={{ base: 'h4', md: 'h3' }} mb={0}>
+								<Heading as='h1' textStyle='editorialHeading' mb={0}>
 									{author.name}
 								</Heading>
 								{relationStatus && (
@@ -76,7 +79,7 @@ export function AuthorProfileCard({
 							<Text textStyle='smaller' color='pink.200'>
 								@{author.nickname}
 							</Text>
-							<Text textStyle='smaller' color='pink.100'>
+							<Text textStyle='body' color='muted' maxW='60ch'>
 								{author.bio || 'No bio yet.'}
 							</Text>
 						</Flex>
@@ -167,6 +170,25 @@ export function AuthorProfileCard({
 								{action.secondaryLabel}
 							</Button>
 						) : null}
+					</Flex>
+				)}
+
+				{canBlock && author.status === 'active' && (
+					<Flex direction='column' align='start' gap={2}>
+						<Button
+							size='sm'
+							variant={author.isBlockedByRequester ? 'subtle' : 'danger'}
+							disabled={isBlocking || author.hasBlockedRequester}
+							loading={isBlocking}
+							onClick={author.isBlockedByRequester ? onUnblock : onBlock}
+						>
+							{author.isBlockedByRequester ? 'Unblock user' : 'Block user'}
+						</Button>
+						{author.hasBlockedRequester && (
+							<Text role='status' textStyle='smaller' color='pink.100'>
+								This user has blocked you.
+							</Text>
+						)}
 					</Flex>
 				)}
 

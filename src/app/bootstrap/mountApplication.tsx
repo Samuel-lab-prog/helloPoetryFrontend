@@ -1,3 +1,5 @@
+import '../../core/themes/fonts.css';
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 

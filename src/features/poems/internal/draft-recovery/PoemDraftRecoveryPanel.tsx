@@ -1,4 +1,5 @@
 import { Box, Button, Flex, Text, VStack } from '@chakra-ui/react';
+import { useId, useState } from 'react';
 
 import type { PoemDraftRecoverySnapshot } from './poemDraftRecoveryStorage';
 import type { PoemDraftRecoveryStatus } from './usePoemDraftRecovery';
@@ -37,50 +38,60 @@ export function PoemDraftRecoveryPanel({
 	onRecover,
 	onDiscard,
 }: PoemDraftRecoveryPanelProps) {
+	const detailsId = useId();
+	const [detailsOpen, setDetailsOpen] = useState(false);
+	const storageFailed = status === 'unavailable' || !storageAvailable;
+
 	return (
 		<VStack align='stretch' gap={3}>
-			<Box role='note' borderWidth='1px' borderColor='pink.800' borderRadius='md' p={3}>
-				<Text textStyle='smaller' color='pink.100'>
-					When you edit while signed in, a temporary recovery copy is stored in this browser, not on
-					the Hello Poetry server. It is associated with your account and expires after 14 days.
-					Logging out does not erase it. Browser storage is not encrypted or isolated from scripts
-					running on this site. Audio files are not included and must be selected again after
-					recovery. Avoid recovering private writing on a shared device.
+			<Flex align='center' gap={1} wrap='wrap'>
+				<Text textStyle='smaller' color='fg.muted'>
+					Temporary local copy
 				</Text>
-			</Box>
-			{status !== 'idle' && (
-				<Text
-					role='status'
-					color={status === 'unavailable' ? 'orange.200' : 'pink.100'}
-					textStyle='smaller'
+				<Button
+					type='button'
+					variant='ghost'
+					size='xs'
+					colorPalette='pink'
+					aria-expanded={detailsOpen}
+					aria-controls={detailsId}
+					onClick={() => setDetailsOpen((open) => !open)}
 				>
-					{status === 'pending' && 'Unsaved changes. Preparing a local recovery copy…'}
-					{status === 'local-saved' &&
-						'Local recovery copy saved in this browser. This is not a server save.'}
-					{status === 'server-saved' && 'Your current text is saved on the server.'}
-					{status === 'unavailable' &&
-						'Local recovery could not save this copy. Your server version has not changed.'}
+					{detailsOpen ? 'Show less' : 'Learn more'}
+				</Button>
+			</Flex>
+			{detailsOpen && (
+				<Text id={detailsId} role='note' textStyle='smaller' color='fg.muted'>
+					While you are signed in, a copy is kept in this browser for up to 14 days. It is not saved
+					to the server, is not encrypted, and may be accessible to scripts on this site. Logging
+					out does not remove it. Audio files are not included. On a shared device, avoid recovering
+					private writing and discard copies you no longer need.
 				</Text>
+			)}
+			{storageFailed ? (
+				<Text role='alert' color='orange.200' textStyle='smaller'>
+					Could not keep a local copy. Your changes remain here; copy them elsewhere before leaving.
+				</Text>
+			) : (
+				status !== 'idle' && (
+					<Text role='status' color='fg.muted' textStyle='smaller'>
+						{status === 'pending' && 'Changes not saved yet.'}
+						{status === 'local-saved' && 'Copied here · not saved to the server.'}
+						{status === 'server-saved' && 'Saved to the server.'}
+					</Text>
+				)
 			)}
 
 			{!recoveryEnabled && !accountChanged && (
 				<Text role='status' color='orange.200' textStyle='smaller'>
-					Local recovery is not active until you sign in.
-				</Text>
-			)}
-
-			{!storageAvailable && (
-				<Text role='status' color='orange.200' textStyle='smaller'>
-					Local recovery is unavailable for this copy, possibly due to browser storage restrictions
-					or the snapshot size limit. Keep a separate copy of your writing; this page cannot promise
-					recovery after interruption.
+					Sign in to keep a local copy.
 				</Text>
 			)}
 
 			{accountChanged && (
 				<Text role='status' color='orange.200' textStyle='smaller'>
-					The signed-in account changed. Recovery is paused to prevent this writing from being
-					associated with another account. Sign back in as the original author to recover it.
+					Account changed. Recovery is paused; sign back in as the original author to access this
+					copy.
 				</Text>
 			)}
 
@@ -114,9 +125,8 @@ export function PoemDraftRecoveryPanel({
 											</Text>
 											{conflict && (
 												<Text role='alert' textStyle='smaller' color='orange.200' mt={1}>
-													The server version changed after this copy was made. Choose explicitly;
-													recovering will place the local text in the form, and the server remains
-													unchanged until you save manually.
+													The poem changed on the server. Recovering loads this copy into the form;
+													it will not replace the server version until you update the poem.
 												</Text>
 											)}
 											{alreadyRecovered && (

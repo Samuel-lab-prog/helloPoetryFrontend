@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # Features
 
 This document describes how **features** are structured and how to add or extend them safely.

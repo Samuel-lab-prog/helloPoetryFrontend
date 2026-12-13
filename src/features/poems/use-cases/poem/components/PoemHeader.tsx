@@ -26,12 +26,12 @@ export function PoemHeader({ poem, editHref, showEditPrompt = false }: PoemHeade
 
 	return (
 		<>
-			<Heading as='h1' textStyle={{ base: 'h3', md: 'h2' }} color='pink.100' mb={[2, 3]}>
+			<Heading as='h1' textStyle='literaryTitle' color='text' mb={[2, 3]}>
 				{title}
 			</Heading>
 
 			{excerpt && (
-				<Text textStyle='small' my={[2, 3]}>
+				<Text textStyle='small' color='muted' my={[2, 3]}>
 					{excerpt}
 				</Text>
 			)}

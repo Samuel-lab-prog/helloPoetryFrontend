@@ -25,9 +25,9 @@ export function PoemContent({ content }: PoemContentProps) {
 
 	return (
 		<Box
-			textStyle='small'
-			fontSize={{ base: '1rem', md: '1.1rem' }}
-			lineHeight={{ base: '1.8', md: '1.95' }}
+			textStyle='poem'
+			fontSize={{ base: '1.1rem', md: '1.2rem' }}
+			lineHeight={{ base: '1.9', md: '2' }}
 			letterSpacing='0.01em'
 			whiteSpace='pre-wrap'
 			textAlign='left'
@@ -43,7 +43,7 @@ export function PoemContent({ content }: PoemContentProps) {
 						p: ({ children }) => {
 							textAnimator.onBlockStart(children);
 							return (
-								<Text as='p' textStyle='body' my={3}>
+								<Text as='p' textStyle='poem' my={3}>
 									{textAnimator.renderNode(children)}
 								</Text>
 							);
@@ -51,7 +51,7 @@ export function PoemContent({ content }: PoemContentProps) {
 						h1: ({ children }) => {
 							textAnimator.onBlockStart(children);
 							return (
-								<Heading as='h1' textStyle='h2' mt={6} mb={3}>
+								<Heading as='h1' textStyle='editorialHeading' mt={6} mb={3}>
 									{textAnimator.renderNode(children)}
 								</Heading>
 							);
@@ -59,7 +59,7 @@ export function PoemContent({ content }: PoemContentProps) {
 						h2: ({ children }) => {
 							textAnimator.onBlockStart(children);
 							return (
-								<Heading as='h2' textStyle='h3' mt={5} mb={2.5}>
+								<Heading as='h2' textStyle='editorialHeading' mt={5} mb={2.5}>
 									{textAnimator.renderNode(children)}
 								</Heading>
 							);

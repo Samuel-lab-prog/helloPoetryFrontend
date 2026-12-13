@@ -1,6 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { Avatar, Badge, Flex, Icon, Link, Text, useBreakpointValue } from '@chakra-ui/react';
-import { Bell, LogIn, PenSquare, UserPlus } from 'lucide-react';
+import { Bell, LogIn, UserPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 
@@ -35,8 +35,17 @@ export function Navbar({
 	const rafRef = useRef<number | null>(null);
 	const lastToggleRef = useRef(0);
 	const isMobile = useBreakpointValue({ base: true, lg: false }) ?? true;
+	const profileDisplayName = profile?.name ?? profile?.nickname ?? 'Profile';
+	const profileInitials = profileDisplayName
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => part[0])
+		.join('');
 	const shouldHideNav = isMobile && navHidden;
 	const isImmersiveRoute = location.pathname.includes('/immersive');
+	const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
 	const scrollToTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
 
 	useEffect(() => {
@@ -106,13 +115,11 @@ export function Navbar({
 			<Flex
 				as='header'
 				w='full'
-				h={shouldHideNav ? '0px' : '72px'}
+				h={shouldHideNav ? '0px' : '68px'}
 				px={{ base: 3, sm: 4, md: 8 }}
 				py={shouldHideNav ? 0 : { base: 2, md: 3 }}
-				borderBottom={shouldHideNav ? '0' : '1px solid'}
-				borderColor='border'
-				bg='rgba(18, 0, 17, 0.9)'
-				backdropFilter='blur(6px)'
+				borderBottom='0'
+				bg='background'
 				position='sticky'
 				top={0}
 				zIndex={10}
@@ -123,47 +130,18 @@ export function Navbar({
 			>
 				<Flex align='center' gap={{ base: 3, md: 6 }} w='full'>
 					<Logo />
-					<Flex align='center' gap={{ base: 1.5, md: 3 }} ml='auto' wrap='nowrap' flexShrink={0}>
+					<Flex
+						align='center'
+						gap={{ base: 1.5, md: 3 }}
+						ml='auto'
+						wrap='nowrap'
+						flexShrink={0}
+						display={isAuthRoute || isImmersiveRoute ? 'none' : 'flex'}
+					>
 						{isAuthenticated ? (
 							<>
 								{canUseAuthenticatedShortcuts && (
 									<>
-										<Link
-											asChild
-											display='inline-flex'
-											alignItems='center'
-											justifyContent='center'
-											flexShrink={0}
-											minW='fit-content'
-											h={{ base: 7, md: 9 }}
-											px={{ base: 2, md: 3 }}
-											gap={{ base: 1.5, md: 2 }}
-											borderRadius='full'
-											border='1px solid'
-											borderColor='purple.500'
-											color='pink.100'
-											_hover={{
-												color: 'pink.50',
-												borderColor: 'pink.400',
-												bg: 'rgba(255, 255, 255, 0.06)',
-											}}
-										>
-											<NavLink
-												to='/poems/new'
-												aria-label='Criar poema'
-												onMouseEnter={() => onPrefetchRoute?.('/poems/new')}
-												onFocus={() => onPrefetchRoute?.('/poems/new')}
-											>
-												<Icon as={PenSquare} boxSize={{ base: 3, md: 4 }} />
-												<Text
-													fontSize={{ base: '2xs', md: 'sm' }}
-													fontWeight='medium'
-													whiteSpace='nowrap'
-												>
-													Create
-												</Text>
-											</NavLink>
-										</Link>
 										<Link
 											asChild
 											display={{ base: 'none', lg: 'inline-flex' }}
@@ -175,18 +153,19 @@ export function Navbar({
 											h={9}
 											w={9}
 											borderRadius='full'
-											border='1px solid'
-											borderColor='purple.500'
-											color='pink.100'
+											color='pink.200'
 											_hover={{
 												color: 'pink.50',
-												borderColor: 'pink.400',
-												bg: 'rgba(255, 255, 255, 0.06)',
+												bg: 'elevated',
 											}}
 										>
 											<NavLink
 												to='/notifications'
-												aria-label='Notificações'
+												aria-label={
+													unreadCount > 0
+														? `Notificações ${unreadCount > 9 ? '9+' : unreadCount}`
+														: 'Notificações'
+												}
 												onMouseEnter={() => onPrefetchRoute?.('/notifications')}
 												onFocus={() => onPrefetchRoute?.('/notifications')}
 											>
@@ -217,7 +196,7 @@ export function Navbar({
 								<Link asChild>
 									<NavLink
 										to='/my-profile'
-										aria-label='Perfil'
+										aria-label={`${profileInitials} ${profileDisplayName}`}
 										onMouseEnter={() => onPrefetchRoute?.('/my-profile')}
 										onFocus={() => onPrefetchRoute?.('/my-profile')}
 									>
@@ -226,9 +205,12 @@ export function Navbar({
 											bg='purple.700'
 											color='pink.50'
 											border='1px solid'
-											borderColor='purple.500'
+											borderColor='rgba(231, 160, 185, 0.32)'
 										>
-											<Avatar.Image src={profile?.avatarUrl ?? undefined} />
+											<Avatar.Image
+												src={profile?.avatarUrl ?? undefined}
+												alt={profile?.name ? `${profile.name}'s avatar` : 'Profile avatar'}
+											/>
 											<Avatar.Fallback name={profile?.name ?? profile?.nickname ?? 'Perfil'} />
 										</Avatar.Root>
 									</NavLink>
@@ -247,18 +229,15 @@ export function Navbar({
 									px={{ base: 2, md: 3 }}
 									gap={{ base: 1.5, md: 2 }}
 									borderRadius='full'
-									border='1px solid'
-									borderColor='purple.500'
-									color='pink.100'
+									color='pink.200'
 									_hover={{
 										color: 'pink.50',
-										borderColor: 'pink.400',
-										bg: 'rgba(255, 255, 255, 0.06)',
+										bg: 'elevated',
 									}}
 								>
 									<NavLink
 										to='/login'
-										aria-label='Entrar'
+										aria-label='Sign in'
 										onMouseEnter={() => onPrefetchRoute?.('/login')}
 										onFocus={() => onPrefetchRoute?.('/login')}
 									>
@@ -283,19 +262,16 @@ export function Navbar({
 									px={{ base: 2, md: 3 }}
 									gap={{ base: 1.5, md: 2 }}
 									borderRadius='full'
-									border='1px solid'
-									borderColor='pink.400'
-									color='pink.50'
-									bg='rgba(255, 143, 189, 0.14)'
+									color='pink.200'
+									bg='transparent'
 									_hover={{
 										color: 'pink.50',
-										borderColor: 'pink.300',
-										bg: 'rgba(255, 143, 189, 0.22)',
+										bg: 'elevated',
 									}}
 								>
 									<NavLink
 										to='/register'
-										aria-label='Criar conta'
+										aria-label='Sign up'
 										onMouseEnter={() => onPrefetchRoute?.('/register')}
 										onFocus={() => onPrefetchRoute?.('/register')}
 									>
@@ -316,27 +292,29 @@ export function Navbar({
 			</Flex>
 
 			<Flex flex='1' minH={0} w='full' overflow='hidden'>
-				<NavbarSidebar
-					links={links}
-					currentPath={location.pathname}
-					moderationCount={moderationPendingCount}
-					onSameRouteClick={scrollToTop}
-					onPrefetchRoute={onPrefetchRoute}
-				/>
+				{!isAuthRoute && !isImmersiveRoute && (
+					<NavbarSidebar
+						links={links}
+						currentPath={location.pathname}
+						moderationCount={moderationPendingCount}
+						onSameRouteClick={scrollToTop}
+						onPrefetchRoute={onPrefetchRoute}
+					/>
+				)}
 
 				<Flex
 					flex='1'
 					minW={0}
 					direction='column'
 					w='full'
-					pb={{ base: '84px', lg: 0 }}
+					pb={isAuthRoute || isImmersiveRoute ? 0 : { base: '84px', lg: 0 }}
 					overflowY='auto'
 					scrollbarGutter='stable'
 					ref={contentRef}
 				>
 					<Flex
 						w='full'
-						maxW={isImmersiveRoute ? 'full' : '2xl'}
+						maxW={isImmersiveRoute || isAuthRoute ? 'full' : '2xl'}
 						mx={isImmersiveRoute ? 0 : 'auto'}
 						direction='column'
 						minH='full'
@@ -345,15 +323,17 @@ export function Navbar({
 					</Flex>
 				</Flex>
 
-				<NavbarBottomNav
-					links={links}
-					currentPath={location.pathname}
-					unreadCount={unreadCount}
-					moderationCount={moderationPendingCount}
-					onSameRouteClick={scrollToTop}
-					onPrefetchRoute={onPrefetchRoute}
-					isHidden={shouldHideNav}
-				/>
+				{!isAuthRoute && !isImmersiveRoute && (
+					<NavbarBottomNav
+						links={links}
+						currentPath={location.pathname}
+						unreadCount={unreadCount}
+						moderationCount={moderationPendingCount}
+						onSameRouteClick={scrollToTop}
+						onPrefetchRoute={onPrefetchRoute}
+						isHidden={shouldHideNav}
+					/>
+				)}
 			</Flex>
 		</Flex>
 	);

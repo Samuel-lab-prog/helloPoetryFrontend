@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # Ports and Adapters Pattern (Frontend)
 
 This document describes the ports/adapters pattern used to avoid cross-domain imports in the

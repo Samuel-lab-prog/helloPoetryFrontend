@@ -31,10 +31,7 @@ export function NavbarBottomNav({
 			right={0}
 			bottom={0}
 			zIndex={20}
-			borderTop='1px solid'
-			borderColor='border'
-			bg='rgba(18, 0, 17, 0.95)'
-			backdropFilter='blur(8px)'
+			bg='background'
 			pb='calc(env(safe-area-inset-bottom, 0px))'
 			transition='transform 0.2s ease, opacity 0.2s ease'
 			transform={isHidden ? 'translateY(100%)' : 'translateY(0)'}
@@ -42,12 +39,18 @@ export function NavbarBottomNav({
 		>
 			<HStack px={2} py={2} gap={1} overflowX='auto' scrollbar='hidden' justify='center'>
 				{links
-					.filter((link) => link.to !== '/my-profile')
+					.filter(
+						(link) => link.to !== '/my-profile' && link.to !== '/login' && link.to !== '/register',
+					)
 					.map((link) => (
 						<Link key={link.label} asChild variant='navIcon' size='sm'>
 							<NavLink
 								to={link.to}
-								aria-label={link.label}
+								aria-label={
+									link.to === '/notifications' && unreadCount > 0
+										? `${link.label} ${unreadCount > 9 ? '9+' : unreadCount}`
+										: link.label
+								}
 								style={{ display: 'block' }}
 								onClick={() => {
 									if (currentPath === link.to) {

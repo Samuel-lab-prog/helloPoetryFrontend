@@ -6,7 +6,7 @@ import { LoginForm } from './components/LoginForm';
 function PageHeader() {
 	return (
 		<Flex direction='column' align='center' mb={3} gap={1.5} textAlign='center'>
-			<Heading as='h1' textStyle='h3' color='accent'>
+			<Heading as='h1' textStyle='literaryTitle' color='text'>
 				Sign in
 			</Heading>
 			<Text textStyle='small' color='pink.100'>
@@ -48,6 +48,10 @@ export function LoginPage() {
 				mt='0'
 				w='full'
 				maxW='md'
+				pt={{ base: 10, md: 18 }}
+				px={6}
+				borderTop='1px solid'
+				borderColor='border'
 			>
 				<PageHeader />
 				<LoginForm />

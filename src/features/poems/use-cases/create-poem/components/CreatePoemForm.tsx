@@ -12,7 +12,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import type { Control } from 'react-hook-form';
+import { type Control, useWatch } from 'react-hook-form';
 
 import { PoemDraftRecoveryPanel } from '../../../internal/draft-recovery/PoemDraftRecoveryPanel';
 import {
@@ -53,6 +53,92 @@ const LazyMarkdownRenderer = lazy(async () => {
 	const module = await import('../../../../../core/components/markdown-render/Component');
 	return { default: module.MarkdownRenderer };
 });
+
+function PoemPreview({ control }: { control: Control<CreatePoemType> }) {
+	const [title, excerpt, content, tags, status] = useWatch({
+		control,
+		name: ['title', 'excerpt', 'content', 'tags', 'status'],
+	});
+	const deferredTitle = useDeferredValue(title ?? '');
+	const deferredExcerpt = useDeferredValue(excerpt ?? '');
+	const deferredContent = useDeferredValue(content ?? '');
+	const deferredTags = useDeferredValue(tags ?? []);
+	const deferredStatus = useDeferredValue(status ?? 'draft');
+	const previewPoem = useMemo(
+		() => ({
+			title: deferredTitle || 'Poem title',
+			excerpt: deferredExcerpt || '',
+			content: deferredContent || '',
+			tags: deferredTags || [],
+			status: deferredStatus || 'draft',
+			createdAt: new Date().toISOString(),
+		}),
+		[deferredContent, deferredExcerpt, deferredStatus, deferredTags, deferredTitle],
+	);
+	const isEmptyPreview = !deferredTitle && !deferredExcerpt && !deferredContent;
+
+	return (
+		<Box
+			as='section'
+			aria-label='Poem preview'
+			w='full'
+			p={{ base: 3, md: 4 }}
+			borderTop='1px solid'
+			borderColor='border'
+			borderRadius='0'
+			bg='transparent'
+			mt={2}
+		>
+			<Heading as='h2' textStyle='label' color='muted' mb={3}>
+				A reading preview
+			</Heading>
+			{isEmptyPreview ? (
+				<Text textStyle='smaller' color='pink.200'>
+					Fill out the form to see the poem preview
+				</Text>
+			) : (
+				<>
+					<PoemHeader
+						poem={{
+							title: previewPoem.title,
+							excerpt: previewPoem.excerpt,
+							tags: previewPoem.tags.map((tag: string, index: number) => ({
+								id: index,
+								name: tag,
+							})),
+						}}
+					/>
+					<Suspense
+						fallback={
+							<Text mt={4} textStyle='smaller' color='pink.200'>
+								Loading preview...
+							</Text>
+						}
+					>
+						<Box
+							as='article'
+							mt={4}
+							w='full'
+							maxW='65ch'
+							mx='auto'
+							whiteSpace='pre-wrap'
+							wordBreak='break-word'
+							textStyle='small'
+							css={{
+								'& pre, & table': {
+									maxWidth: '100%',
+									overflowX: 'auto',
+								},
+							}}
+						>
+							<LazyMarkdownRenderer content={previewPoem.content} />
+						</Box>
+					</Suspense>
+				</>
+			)}
+		</Box>
+	);
+}
 
 function toIsoTimestamp(value: Date | string) {
 	return new Date(value instanceof Date ? value.toISOString() : value).toISOString();
@@ -116,29 +202,7 @@ export function CreatePoemForm() {
 	});
 	recoveryActions.current = recovery;
 	useUnsavedChangesPrompt(isDirty, isPending || isUploadingAudio);
-	const preview = watch(['title', 'excerpt', 'content', 'tags', 'status']);
-
-	const [title, excerpt, content, tags, status] = preview;
 	const persistedFieldsDisabled = isPending || hasPersistedPoem;
-	const deferredTitle = useDeferredValue(title ?? '');
-	const deferredExcerpt = useDeferredValue(excerpt ?? '');
-	const deferredContent = useDeferredValue(content ?? '');
-	const deferredTags = useDeferredValue(tags ?? []);
-	const deferredStatus = useDeferredValue(status ?? 'draft');
-
-	const previewPoem = useMemo(
-		() => ({
-			title: deferredTitle || 'Poem title',
-			excerpt: deferredExcerpt || '',
-			content: deferredContent || '',
-			tags: deferredTags || [],
-			status: deferredStatus || 'draft',
-			createdAt: new Date().toISOString(),
-		}),
-		[deferredContent, deferredExcerpt, deferredStatus, deferredTags, deferredTitle],
-	);
-
-	const isEmptyPreview = !deferredTitle && !deferredExcerpt && !deferredContent;
 
 	const fields: Field<CreatePoemType>[] = useMemo(
 		() => [
@@ -182,64 +246,7 @@ export function CreatePoemForm() {
 							setError={setError}
 							clearErrors={clearErrors}
 						/>
-						<Box
-							as='section'
-							aria-label='Poem preview'
-							w='full'
-							p={{ base: 3, md: 4 }}
-							border='1px solid'
-							borderColor='purple.700'
-							borderRadius='lg'
-							bg='rgba(255, 255, 255, 0.025)'
-						>
-							<Heading as='h2' textStyle='h4' mb={3}>
-								Preview
-							</Heading>
-							{isEmptyPreview ? (
-								<Text textStyle='smaller' color='pink.200'>
-									Fill out the form to see the poem preview
-								</Text>
-							) : (
-								<>
-									<PoemHeader
-										poem={{
-											title: previewPoem.title,
-											excerpt: previewPoem.excerpt,
-											tags: previewPoem.tags.map((tag: string, index: number) => ({
-												id: index,
-												name: tag,
-											})),
-										}}
-									/>
-									<Suspense
-										fallback={
-											<Text mt={4} textStyle='smaller' color='pink.200'>
-												Loading preview...
-											</Text>
-										}
-									>
-										<Box
-											as='article'
-											mt={4}
-											w='full'
-											maxW='65ch'
-											mx='auto'
-											whiteSpace='pre-wrap'
-											wordBreak='break-word'
-											textStyle='small'
-											css={{
-												'& pre, & table': {
-													maxWidth: '100%',
-													overflowX: 'auto',
-												},
-											}}
-										>
-											<LazyMarkdownRenderer content={previewPoem.content} />
-										</Box>
-									</Suspense>
-								</>
-							)}
-						</Box>
+						<PoemPreview control={control} />
 					</VStack>
 				),
 			},
@@ -296,7 +303,7 @@ export function CreatePoemForm() {
 				disabled: isUploadingAudio || isPending,
 			},
 		],
-		[isEmptyPreview, isPending, isUploadingAudio, persistedFieldsDisabled, previewPoem],
+		[isPending, isUploadingAudio, persistedFieldsDisabled],
 	);
 
 	const dedicationRenderer: NonNullable<FieldRenderers<CreatePoemType>['dedication']> = ({
@@ -345,10 +352,13 @@ export function CreatePoemForm() {
 				loading={isPending || isUploadingAudio}
 				generalError={generalError}
 				onSubmit={onSubmit}
-				handleSubmitFn={handleSubmit}
+				handleSubmitFn={(submit) => async (event) => {
+					if (hasPersistedPoem) clearErrors('audio');
+					await handleSubmit(submit)(event);
+				}}
 				buttonLabel={hasPersistedPoem ? 'Retry audio upload' : 'Create Poem'}
 				buttonVariant='surface'
-				cardProps={{ w: 'full', maxW: '3xl', gap: 2 }}
+				cardProps={{ w: 'full', maxW: '4xl', gap: 5 }}
 				renderers={renderers}
 			/>
 		</VStack>

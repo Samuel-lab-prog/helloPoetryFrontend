@@ -1,3 +1,6 @@
+> **Historical reference — not the current source of truth.** See
+> [the current frontend docs](../../docs/README.md).
+
 # Frontend architecture and governance
 
 This guide documents the Hello Poetry frontend as it exists today and the rules enforced by the

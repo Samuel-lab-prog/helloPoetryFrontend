@@ -50,6 +50,16 @@ afterEach(() => {
 });
 
 describe('usePoemDraftRecovery', () => {
+	it('does not offer recovery for empty fields or metadata-only edits', async () => {
+		const { result } = renderHook(() => useRecoveryHarness(11));
+		act(() => result.current.form.setValue('visibility', 'private', { shouldDirty: true }));
+		await act(() => vi.advanceTimersByTimeAsync(300));
+
+		expect(listPoemDraftRecoverySnapshots(11)).toEqual([]);
+		expect(result.current.recovery.candidates).toEqual([]);
+		expect(result.current.recovery.status).toBe('idle');
+	});
+
 	it('debounces rapid changes and persists the latest form values', async () => {
 		const { result } = renderHook(() => useRecoveryHarness(12));
 

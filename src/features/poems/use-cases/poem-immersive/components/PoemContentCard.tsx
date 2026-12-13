@@ -48,12 +48,11 @@ export function PoemContentCard({
 				<Box w='full'>
 					<PoemHeader title={poem.title} authorName={poem.author.name} />
 					<Box
-						bg='rgba(255,255,255,0.04)'
-						border='1px solid'
-						borderColor='purple.700'
-						borderRadius='2xl'
-						p={{ base: 5, md: 8 }}
-						boxShadow='0 30px 80px rgba(0,0,0,0.45)'
+						bg='transparent'
+						borderTop='1px solid'
+						borderColor='border'
+						borderRadius='0'
+						pt={{ base: 5, md: 8 }}
 						display='flex'
 						justifyContent='flex-start'
 						position='relative'

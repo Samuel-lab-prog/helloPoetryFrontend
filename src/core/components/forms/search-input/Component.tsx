@@ -44,20 +44,20 @@ export function SearchInput({
 				placeholder={placeholder}
 				textStyle='body'
 				transition='all 0.22s ease'
-				bg='rgba(255, 255, 255, 0.03)'
+				bg='surface'
 				borderColor='border'
 				_hover={{
 					borderColor: 'borderHover',
-					bg: 'rgba(255, 255, 255, 0.05)',
+					bg: 'elevated',
 				}}
 				_focusVisible={{
 					borderColor: 'pink.300',
-					boxShadow: '0 0 0 3px rgba(255, 143, 189, 1)',
-					bg: 'rgba(255, 255, 255, 0.06)',
+					boxShadow: '0 0 0 2px #E7A0B9',
+					bg: 'surface',
 				}}
 				_focus={{
 					borderColor: 'pink.300',
-					bg: 'rgba(255, 255, 255, 0.06)',
+					bg: 'surface',
 				}}
 			/>
 		</Field.Root>

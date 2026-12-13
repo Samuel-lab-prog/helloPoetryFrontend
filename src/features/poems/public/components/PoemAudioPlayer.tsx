@@ -113,17 +113,17 @@ export function PoemAudioPlayer({ src, title = 'Poem audio' }: PoemAudioPlayerPr
 					padding: 0,
 					margin: 0,
 					overflow: 'visible',
-					accentColor: '#F472B6',
+					accentColor: 'var(--chakra-colors-pink-200)',
 				},
 				'& input[type="range"]:focus-visible': {
-					outline: '2px solid #FBCFE8',
+					outline: '2px solid var(--chakra-colors-pink-200)',
 					outlineOffset: '4px',
 				},
 				'& input[type="range"]::-webkit-slider-runnable-track': {
 					height: '6px',
 					borderRadius: '999px',
 					background:
-						'linear-gradient(90deg, #F472B6 0%, #F472B6 var(--range-progress), rgba(255, 255, 255, 0.16) var(--range-progress), rgba(255, 255, 255, 0.16) 100%)',
+						'linear-gradient(90deg, var(--chakra-colors-pink-200) 0%, var(--chakra-colors-pink-200) var(--range-progress), rgba(255, 255, 255, 0.16) var(--range-progress), rgba(255, 255, 255, 0.16) 100%)',
 				},
 				'& input[type="range"]::-webkit-slider-thumb': {
 					WebkitAppearance: 'none',
@@ -131,9 +131,9 @@ export function PoemAudioPlayer({ src, title = 'Poem audio' }: PoemAudioPlayerPr
 					width: '14px',
 					height: '14px',
 					borderRadius: '999px',
-					background: '#FBCFE8',
-					border: '2px solid #F472B6',
-					boxShadow: '0 0 0 3px rgba(251, 207, 232, 0.2)',
+					background: 'var(--chakra-colors-pink-50)',
+					border: '2px solid var(--chakra-colors-pink-200)',
+					boxShadow: '0 0 0 3px rgba(231, 160, 185, 0.2)',
 					cursor: 'pointer',
 					marginTop: '-4px',
 				},
@@ -141,9 +141,9 @@ export function PoemAudioPlayer({ src, title = 'Poem audio' }: PoemAudioPlayerPr
 					width: '14px',
 					height: '14px',
 					borderRadius: '999px',
-					background: '#FBCFE8',
-					border: '2px solid #F472B6',
-					boxShadow: '0 0 0 3px rgba(251, 207, 232, 0.2)',
+					background: 'var(--chakra-colors-pink-50)',
+					border: '2px solid var(--chakra-colors-pink-200)',
+					boxShadow: '0 0 0 3px rgba(231, 160, 185, 0.2)',
 					cursor: 'pointer',
 				},
 				'& input[type="range"]::-moz-range-track': {
@@ -154,7 +154,7 @@ export function PoemAudioPlayer({ src, title = 'Poem audio' }: PoemAudioPlayerPr
 				'& input[type="range"]::-moz-range-progress': {
 					height: '6px',
 					borderRadius: '999px',
-					background: '#F472B6',
+					background: 'var(--chakra-colors-pink-200)',
 				},
 				'& input[type="range"][data-range="progress"]': {
 					'--range-progress': '0%',

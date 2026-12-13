@@ -128,7 +128,7 @@ export function AdminPage() {
 					flexWrap='wrap'
 				>
 					<Box>
-						<Heading as='h1' textStyle='h3' mb={1}>
+						<Heading as='h1' textStyle='editorialHeading' mb={1}>
 							Admin Panel
 						</Heading>
 						<Badge colorPalette='pink' variant='subtle' textStyle='smaller'>

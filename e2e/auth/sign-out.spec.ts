@@ -57,6 +57,7 @@ test.describe('Auth -> sign out transition', () => {
 		await expect(page.getByText(signedInSessionPoem.title)).not.toBeVisible();
 
 		expect(sessionMock.privateRequests.length).toBe(privateRequestCountAfterLogout);
+		expect(sessionMock.logoutRequests).toHaveLength(1);
 		expect(sessionMock.unexpectedApiRequests).toEqual([]);
 	});
 });

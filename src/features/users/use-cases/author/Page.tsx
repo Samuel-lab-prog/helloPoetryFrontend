@@ -6,6 +6,7 @@ import {
 	useCancelFriendRequest,
 	useFriendRequestActions,
 	useSendFriendRequest,
+	useUserBlocking,
 } from '@features/interactions/public';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
@@ -25,6 +26,7 @@ export function AuthorPage() {
 	const authorId = Number(id);
 	const isValidAuthorId = Number.isInteger(authorId) && authorId > 0;
 	const authClientId = useAuthClientStore((state) => state.authClient?.id ?? -1);
+	const authClientStatus = useAuthClientStore((state) => state.authClient?.status ?? 'active');
 
 	const {
 		author,
@@ -45,6 +47,12 @@ export function AuthorPage() {
 		isCancelling,
 		errorMessage: cancelErrorMessage,
 	} = useCancelFriendRequest();
+	const {
+		blockUser,
+		unblockUser,
+		isBlockingUser,
+		errorMessage: blockErrorMessage,
+	} = useUserBlocking();
 
 	useEffect(() => reset(), [authorId, reset]);
 
@@ -138,7 +146,11 @@ export function AuthorPage() {
 								author={author}
 								relationStatus={relationStatus}
 								action={action}
-								errorMessage={actionErrorMessage}
+								errorMessage={actionErrorMessage || blockErrorMessage}
+								canBlock={isAuthenticated && !isSelf && authClientStatus === 'active'}
+								isBlocking={isBlockingUser(author.id)}
+								onBlock={() => void blockUser(author.id)}
+								onUnblock={() => void unblockUser(author.id)}
 							/>
 						)}
 					</AsyncState>

@@ -1,0 +1,21 @@
+{
+  "method": "Production builds before narrowing the form preview subscription; mocked API; five runs per device; title, summary and multiline content entered with Playwright pressSequentially at 1ms delay; desktop 1x CPU/40ms network and mobile 4x CPU/150ms network; recovery copy persisted locally and explicitly restored. The long 300-character sample timed out on mobile at Playwright's default 30s action limit; the same shorter sample below completed on all five mobile runs.",
+  "sample": {
+    "title": "Quiet typing sample",
+    "content": "These lines measure typing in the poem editor.\nEach line remains part of the same local draft."
+  },
+  "desktop": [
+    { "run": 1, "emptyDraftCount": 0, "titleMs": 493, "bodyMs": 2510, "typingMs": 3003, "draftBytes": 519, "recoveryMs": 939 },
+    { "run": 2, "emptyDraftCount": 0, "titleMs": 467, "bodyMs": 2551, "typingMs": 3018, "draftBytes": 519, "recoveryMs": 952 },
+    { "run": 3, "emptyDraftCount": 0, "titleMs": 378, "bodyMs": 1807, "typingMs": 2185, "draftBytes": 519, "recoveryMs": 892 },
+    { "run": 4, "emptyDraftCount": 0, "titleMs": 362, "bodyMs": 2297, "typingMs": 2659, "draftBytes": 519, "recoveryMs": 996 },
+    { "run": 5, "emptyDraftCount": 0, "titleMs": 504, "bodyMs": 2506, "typingMs": 3010, "draftBytes": 519, "recoveryMs": 906 }
+  ],
+  "mobile": [
+    { "run": 1, "emptyDraftCount": 0, "titleMs": 3367, "bodyMs": 15365, "typingMs": 18732, "draftBytes": 519, "recoveryMs": 4711 },
+    { "run": 2, "emptyDraftCount": 0, "titleMs": 3503, "bodyMs": 15912, "typingMs": 19415, "draftBytes": 519, "recoveryMs": 4605 },
+    { "run": 3, "emptyDraftCount": 0, "titleMs": 3556, "bodyMs": 14839, "typingMs": 18395, "draftBytes": 519, "recoveryMs": 4508 },
+    { "run": 4, "emptyDraftCount": 0, "titleMs": 3333, "bodyMs": 15481, "typingMs": 18814, "draftBytes": 519, "recoveryMs": 4743 },
+    { "run": 5, "emptyDraftCount": 0, "titleMs": 3687, "bodyMs": 16288, "typingMs": 19975, "draftBytes": 519, "recoveryMs": 4717 }
+  ]
+}

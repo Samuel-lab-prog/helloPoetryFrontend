@@ -3,6 +3,7 @@ import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
 import {
 	createRecoveryId,
+	hasMeaningfulPoemRecoveryContent,
 	listPoemDraftRecoverySnapshots,
 	normalizePoemRecoveryFields,
 	POEM_DRAFT_RECOVERY_TTL_MS,
@@ -106,6 +107,10 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 		const fields = asRecoveryFields(latestValuesRef.current);
 		if (!fields) {
 			setStatus('unavailable');
+			return;
+		}
+		if (!hasMeaningfulPoemRecoveryContent(fields)) {
+			setStatus('idle');
 			return;
 		}
 		if (

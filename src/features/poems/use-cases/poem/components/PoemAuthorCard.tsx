@@ -18,6 +18,27 @@ export const PoemAuthorCard = memo(function PoemAuthorCard({
 	embedded = false,
 	children,
 }: PoemAuthorCardProps) {
+	if (embedded) {
+		return (
+			<Flex mt={3} align='center' gap={2.5} wrap='wrap'>
+				<Avatar.Root size='sm'>
+					<Avatar.Image src={author.avatarUrl ?? undefined} alt={`${author.name}'s avatar`} />
+					<Avatar.Fallback name={author.name} />
+				</Avatar.Root>
+				<Text textStyle='small' color='muted'>
+					By
+				</Text>
+				<Text textStyle='small' fontWeight='medium'>
+					{author.name}
+				</Text>
+				<Link asChild textStyle='small' color='muted' _hover={{ color: 'text' }}>
+					<NavLink to={`/authors/${author.id}`}>@{author.nickname}</NavLink>
+				</Link>
+				{children}
+			</Flex>
+		);
+	}
+
 	return (
 		<Flex
 			mt={embedded ? 5 : 6}
@@ -41,18 +62,18 @@ export const PoemAuthorCard = memo(function PoemAuthorCard({
 				direction={{ base: 'row', md: 'row' }}
 			>
 				<Avatar.Root size={{ base: 'lg', md: 'xl' }}>
-					<Avatar.Image src={author.avatarUrl ?? undefined} />
+					<Avatar.Image src={author.avatarUrl ?? undefined} alt={`${author.name}'s avatar`} />
 					<Avatar.Fallback name={author.name} />
 				</Avatar.Root>
 
 				<Flex direction='column' gap={1} minW={0}>
-					<Text textStyle='smaller' color='pink.200'>
+					<Text textStyle='smaller' color='pink.100'>
 						Author
 					</Text>
 					<Text textStyle='smaller' fontWeight='semibold' wordBreak='break-word'>
 						{author.name}
 					</Text>
-					<Link asChild textStyle='smaller' color='pink.200' _hover={{ color: 'pink.100' }}>
+					<Link asChild textStyle='smaller' color='pink.100' _hover={{ color: 'pink.50' }}>
 						<NavLink to={`/authors/${author.id}`}>@{author.nickname}</NavLink>
 					</Link>
 				</Flex>

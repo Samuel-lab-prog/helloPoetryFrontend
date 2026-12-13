@@ -117,12 +117,7 @@ export function ProfileOverviewSection({
 
 	return (
 		<>
-			<Surface
-				p={{ base: 4, md: 6 }}
-				variant='gradient'
-				bg='linear-gradient(145deg, rgba(122,19,66,0.18) 0%, rgba(27,0,25,0.34) 100%)'
-				position='relative'
-			>
+			<Surface p={{ base: 4, md: 6 }} variant='panel' position='relative'>
 				<Flex
 					justify='space-between'
 					align='start'
@@ -135,7 +130,7 @@ export function ProfileOverviewSection({
 							w={{ base: '4.75rem', md: '8rem' }}
 							h={{ base: '4.75rem', md: '8rem' }}
 						>
-							<Avatar.Image src={displayAvatarUrl} />
+							<Avatar.Image src={displayAvatarUrl} alt={`${profile.name}'s avatar`} />
 							<Avatar.Fallback name={profile.name} />
 						</Avatar.Root>
 

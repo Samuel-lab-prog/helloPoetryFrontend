@@ -36,17 +36,18 @@ export const PoemActions = memo(function PoemActions({
 				aria-label={likedPoem ? 'Unlike poem' : 'Like poem'}
 				size='sm'
 				px={{ base: 2.5, md: 3.5 }}
-				variant='solidPink'
+				variant='surface'
+				color='muted'
 				colorPalette={likedPoem ? 'pink' : 'gray'}
 				minW='auto'
 				disabled={isUpdatingLike}
-				boxShadow={likedPoem ? '0 0 0 1px rgba(255, 92, 145, 0.6)' : undefined}
-				_hover={
-					likedPoem
-						? { transform: 'translateY(-1px)', boxShadow: '0 6px 18px rgba(255,92,145,0.35)' }
-						: undefined
-				}
-				_active={likedPoem ? { transform: 'scale(0.98)' } : undefined}
+				borderColor={likedPoem ? 'pink.400' : 'border'}
+				_hover={{
+					bg: 'elevated',
+					color: 'pink.200',
+					...(likedPoem ? { transform: 'translateY(-1px)' } : {}),
+				}}
+				_active={{ bg: 'purple.800', ...(likedPoem ? { transform: 'scale(0.98)' } : {}) }}
 				animation={likedPoem ? `${likePulse} 220ms ease` : undefined}
 				onClick={() => {
 					if (isUpdatingLike) return;
@@ -60,8 +61,11 @@ export const PoemActions = memo(function PoemActions({
 				aria-label={isSaved ? 'Remove from saved' : 'Save poem'}
 				size='sm'
 				px={{ base: 2.5, md: 3.5 }}
-				variant='solidPink'
+				variant='surface'
+				color={isSaved ? 'pink.200' : 'muted'}
 				minW='auto'
+				_hover={{ bg: 'elevated', color: 'pink.200' }}
+				_active={{ bg: 'purple.800' }}
 				disabled={isSavingPoem}
 				onClick={() => {
 					if (isSavingPoem) return;

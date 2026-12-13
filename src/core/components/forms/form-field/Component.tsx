@@ -70,6 +70,16 @@ export function FormField<T extends FieldValues>({
 					<Field.Root required={required} invalid={hasError}>
 						<Field.Label
 							textStyle='smaller'
+							fontFamily={
+								name === 'title' || name === 'content' ? "'Lora', Georgia, serif" : undefined
+							}
+							fontSize={
+								name === 'title'
+									? { base: '1.2rem', md: '1.45rem' }
+									: name === 'content'
+										? '1.05rem'
+										: undefined
+							}
 							fontWeight='medium'
 							color={hasError ? 'error' : 'text'}
 							transition='color 0.22s ease'

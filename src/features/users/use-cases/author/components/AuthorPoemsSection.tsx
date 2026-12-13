@@ -17,7 +17,11 @@ export function AuthorPoemsSection({ poems, isLoading, isError }: AuthorPoemsSec
 		<>
 			<Surface variant='panel' p={{ base: 4, md: 5 }}>
 				<Flex align='center' justify='space-between' gap={2} mb={4} wrap='wrap'>
-					<Heading as='h2' textStyle={{ base: 'h5', md: 'h4' }}>
+					<Heading
+						as='h2'
+						textStyle='editorialHeading'
+						fontSize={{ base: '1.25rem', md: '1.5rem' }}
+					>
 						Author poems
 					</Heading>
 					<Text textStyle='smaller' color='pink.200'>
@@ -87,7 +91,12 @@ export function AuthorPoemsSection({ poems, isLoading, isError }: AuthorPoemsSec
 										>
 											<Flex align='center' justify='space-between' gap={3}>
 												<Flex direction='column' minW={0} gap={1}>
-													<Text textStyle='smaller' color='pink.100' truncate>
+													<Text
+														textStyle='literaryTitle'
+														fontSize={{ base: '1.15rem', md: '1.3rem' }}
+														color='text'
+														truncate
+													>
 														{poem.title}
 													</Text>
 													{poem.createdAt && (
