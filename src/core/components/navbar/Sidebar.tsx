@@ -24,7 +24,7 @@ export function NavbarSidebar({
 			display={{ base: 'none', lg: 'flex' }}
 			direction='column'
 			justify='space-between'
-			w='240px'
+			w='276px'
 			h='100vh'
 			alignSelf='flex-start'
 			p={4}
