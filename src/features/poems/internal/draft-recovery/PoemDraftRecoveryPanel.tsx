@@ -9,6 +9,7 @@ type PoemDraftRecoveryPanelProps = {
 	storageAvailable: boolean;
 	status: PoemDraftRecoveryStatus;
 	accountChanged: boolean;
+	showPrivacyDisclosure?: boolean;
 	recoveryEnabled?: boolean;
 	recoveredSnapshotId: string | null;
 	canRecover?: boolean;
@@ -31,6 +32,7 @@ export function PoemDraftRecoveryPanel({
 	storageAvailable,
 	status,
 	accountChanged,
+	showPrivacyDisclosure = true,
 	recoveryEnabled = true,
 	recoveredSnapshotId,
 	canRecover = true,
@@ -44,29 +46,33 @@ export function PoemDraftRecoveryPanel({
 
 	return (
 		<VStack align='stretch' gap={3}>
-			<Flex align='center' gap={1} wrap='wrap'>
-				<Text textStyle='smaller' color='fg.muted'>
-					Temporary local copy
-				</Text>
-				<Button
-					type='button'
-					variant='ghost'
-					size='xs'
-					colorPalette='pink'
-					aria-expanded={detailsOpen}
-					aria-controls={detailsId}
-					onClick={() => setDetailsOpen((open) => !open)}
-				>
-					{detailsOpen ? 'Show less' : 'Learn more'}
-				</Button>
-			</Flex>
-			{detailsOpen && (
-				<Text id={detailsId} role='note' textStyle='smaller' color='fg.muted'>
-					While you are signed in, a copy is kept in this browser for up to 14 days. It is not saved
-					to the server, is not encrypted, and may be accessible to scripts on this site. Logging
-					out does not remove it. Audio files are not included. On a shared device, avoid recovering
-					private writing and discard copies you no longer need.
-				</Text>
+			{showPrivacyDisclosure && (
+				<>
+					<Flex align='center' gap={1} wrap='wrap'>
+						<Text textStyle='smaller' color='fg.muted'>
+							Temporary local copy
+						</Text>
+						<Button
+							type='button'
+							variant='ghost'
+							size='xs'
+							colorPalette='pink'
+							aria-expanded={detailsOpen}
+							aria-controls={detailsId}
+							onClick={() => setDetailsOpen((open) => !open)}
+						>
+							{detailsOpen ? 'Show less' : 'Learn more'}
+						</Button>
+					</Flex>
+					{detailsOpen && (
+						<Text id={detailsId} role='note' textStyle='smaller' color='fg.muted'>
+							While you are signed in, a copy is kept in this browser for up to 14 days. It is not
+							saved to the server, is not encrypted, and may be accessible to scripts on this site.
+							Logging out does not remove it. Audio files are not included. On a shared device,
+							avoid recovering private writing and discard copies you no longer need.
+						</Text>
+					)}
+				</>
 			)}
 			{storageFailed ? (
 				<Text role='alert' color='orange.200' textStyle='smaller'>

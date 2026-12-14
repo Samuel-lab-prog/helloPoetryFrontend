@@ -335,6 +335,7 @@ export function CreatePoemForm() {
 				storageAvailable={recovery.storageAvailable}
 				status={isDirty || hasPersistedPoem ? recovery.status : 'idle'}
 				accountChanged={recovery.accountChanged}
+				showPrivacyDisclosure={false}
 				recoveryEnabled={recovery.recoveryEnabled}
 				recoveredSnapshotId={recovery.recoveredSnapshotId}
 				onRecover={(snapshot: PoemDraftRecoverySnapshot) =>

@@ -220,20 +220,12 @@ describe('CreatePoemForm', () => {
 		);
 	});
 
-	it('keeps privacy details behind a compact, accessible disclosure control', () => {
+	it('hides the local-copy privacy disclosure while creating a poem', () => {
 		renderCreatePoemForm();
 
-		const learnMore = screen.getByRole('button', { name: 'Learn more' });
-		expect(screen.getByText('Temporary local copy')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Learn more' })).toBeNull();
+		expect(screen.queryByText('Temporary local copy')).toBeNull();
 		expect(screen.queryByText(/not encrypted/i)).toBeNull();
-		expect(learnMore.getAttribute('aria-expanded')).toBe('false');
-
-		fireEvent.click(learnMore);
-		expect(screen.getByRole('note').textContent).toMatch(/not encrypted/i);
-		expect(screen.getByRole('note').textContent).toMatch(/14 days/i);
-		expect(screen.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded')).toBe(
-			'true',
-		);
 	});
 
 	it('shows one concise warning when browser storage is unavailable on page load', () => {
