@@ -16,7 +16,8 @@ bun install
 The HTTP client requires `VITE_API_URL` and fails when it is empty. It is the backend origin
 **including** `/api/v1` (the API prefix configured by the backend). Set it in a local Vite
 environment file such as `.env.development.local`; do not commit credentials or production URLs. The
-repository does not include a committed `.env.example`.
+The repository includes a safe `.env.example` with a placeholder API URL. Copy it to a local Vite
+environment file and replace the placeholder; do not commit actual environment values or credentials.
 
 `VITE_ERROR_TELEMETRY_URL` is optional and unset by default; the initial deployment must leave it
 unset. When set, the generic error page sends the current path and route error details to that
