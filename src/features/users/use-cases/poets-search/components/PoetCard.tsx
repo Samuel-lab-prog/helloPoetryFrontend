@@ -20,10 +20,10 @@ export function PoetCard({ poet }: PoetCardProps) {
 		<Flex
 			align='center'
 			justify='space-between'
-			gap={2}
+			gap={4}
 			w='full'
-			py={{ base: 2.5, md: 3 }}
-			px={{ base: 3.5, md: 4 }}
+			py={{ base: 3.5, md: 4 }}
+			px={{ base: 3, md: 4 }}
 			borderRadius='lg'
 			transition='background-color 0.22s ease'
 			_hover={{
@@ -32,16 +32,22 @@ export function PoetCard({ poet }: PoetCardProps) {
 		>
 			<Link asChild display='block' flex='1' minW={0} _hover={{ textDecoration: 'none' }}>
 				<NavLink to={`/authors/${poet.id}`}>
-					<Flex align='center' gap={3} minW={0}>
-						<Avatar.Root size={{ base: 'xs', md: 'md' }}>
+					<Flex align='center' gap={4} minW={0}>
+						<Avatar.Root size={{ base: 'md', md: 'lg' }} flexShrink={0}>
 							<Avatar.Image src={poet.avatarUrl ?? undefined} />
 							<Avatar.Fallback name={poet.nickname} />
 						</Avatar.Root>
 						<Flex direction='column' minW={0}>
-							<Text textStyle='small' color='pink.100' lineHeight='short' truncate>
+							<Text
+								fontSize={{ base: 'md', md: 'lg' }}
+								fontWeight='medium'
+								color='pink.100'
+								lineHeight='short'
+								truncate
+							>
 								{poet.name}
 							</Text>
-							<Text textStyle='smaller' color='pink.200' opacity={0.9}>
+							<Text fontSize={{ base: 'sm', md: 'md' }} color='pink.200' opacity={0.9}>
 								@{poet.nickname}
 							</Text>
 						</Flex>
