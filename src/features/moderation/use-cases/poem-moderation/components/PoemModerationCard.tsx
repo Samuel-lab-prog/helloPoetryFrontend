@@ -22,6 +22,23 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 
+const moderationActionTones = {
+	approve: {
+		bg: 'rgba(113, 151, 122, 0.16)',
+		color: 'text',
+		borderColor: 'rgba(165, 193, 170, 0.36)',
+		_hover: { bg: 'rgba(113, 151, 122, 0.23)' },
+		_active: { bg: 'rgba(113, 151, 122, 0.29)' },
+	},
+	reject: {
+		bg: 'rgba(183, 109, 134, 0.17)',
+		color: 'text',
+		borderColor: 'rgba(231, 160, 185, 0.38)',
+		_hover: { bg: 'rgba(183, 109, 134, 0.25)' },
+		_active: { bg: 'rgba(183, 109, 134, 0.32)' },
+	},
+} as const;
+
 export function ModerationPoemCard({
 	poem,
 	isPending,
@@ -188,9 +205,7 @@ export function ModerationPoemCard({
 								<Button
 									size='sm'
 									variant='solid'
-									bg='red.500'
-									color='white'
-									borderColor='red.600'
+									{...moderationActionTones.reject}
 									loading={isPending}
 									disabled={isRemoving || rejectionReason.trim().length < 10}
 									onClick={() => {
@@ -198,8 +213,6 @@ export function ModerationPoemCard({
 										setShowRejectForm(false);
 										setRejectionReason('');
 									}}
-									_hover={{ bg: 'red.400' }}
-									_active={{ bg: 'red.600' }}
 								>
 									Confirm rejection
 								</Button>
@@ -234,28 +247,20 @@ export function ModerationPoemCard({
 								<Button
 									size='sm'
 									variant='solid'
-									bg='green.500'
-									color='white'
-									borderColor='green.600'
+									{...moderationActionTones.approve}
 									loading={isPending}
 									disabled={isRemoving}
 									onClick={() => onModerate(poem.id, 'approved')}
-									_hover={{ bg: 'green.400' }}
-									_active={{ bg: 'green.600' }}
 								>
 									Approve
 								</Button>
 								<Button
 									size='sm'
 									variant='solid'
-									bg='red.500'
-									color='white'
-									borderColor='red.600'
+									{...moderationActionTones.reject}
 									loading={isPending}
 									disabled={isRemoving}
 									onClick={() => setShowRejectForm(true)}
-									_hover={{ bg: 'red.400' }}
-									_active={{ bg: 'red.600' }}
 								>
 									Reject
 								</Button>
