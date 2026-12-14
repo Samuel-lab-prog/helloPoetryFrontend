@@ -149,6 +149,19 @@ const globalCss = defineGlobalStyles({
 		minHeight: '100dvh',
 	},
 
+	select: {
+		colorScheme: 'dark',
+	},
+
+	option: {
+		backgroundColor: '{colors.surface}',
+		color: '{colors.text}',
+	},
+
+	'option:disabled': {
+		color: '{colors.muted}',
+	},
+
 	'button, input, textarea, select, a[href], [tabindex]:not([tabindex="-1"])': {
 		'&:focus-visible': {
 			outline: '2px solid #E7A0B9',

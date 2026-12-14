@@ -100,20 +100,13 @@ export function SelectField<T extends FieldValues>({
 							onBlur={() => setIsFocused(false)}
 						>
 							{placeholder && (
-								<option value='' disabled style={{ color: '#8e6f8c' }}>
+								<option value='' disabled>
 									{placeholder}
 								</option>
 							)}
 
 							{options.map((option) => (
-								<option
-									key={option.value}
-									value={option.value}
-									style={{
-										backgroundColor: '#1B0019',
-										color: '#ffd6e7',
-									}}
-								>
+								<option key={option.value} value={option.value}>
 									{option.label}
 								</option>
 							))}
