@@ -130,6 +130,7 @@ export function ProfileOverviewSection({
 						gap={{ base: 3, md: 5 }}
 						flex='1'
 						w='full'
+						maxW='28rem'
 						minW={0}
 					>
 						<Avatar.Root
@@ -142,7 +143,7 @@ export function ProfileOverviewSection({
 							<Avatar.Fallback name={profile.name} />
 						</Avatar.Root>
 
-						<VStack align='start' gap={1.5} flex='1' minW={0}>
+						<VStack align='start' gap={1.5} flex='1' w='full' minW={0}>
 							{isEditingProfile ? (
 								<ProfileEditFields
 									profileInputStyles={profileInputStyles}
@@ -165,14 +166,16 @@ export function ProfileOverviewSection({
 					</Flex>
 
 					<Flex
-						direction='column'
+						direction={isEditingProfile ? 'row' : 'column'}
+						justify={isEditingProfile ? 'flex-end' : undefined}
 						gap={1.5}
-						w={{ base: 'full', md: 'auto' }}
+						w={isEditingProfile ? 'full' : { base: 'full', md: 'auto' }}
+						maxW={isEditingProfile ? '28rem' : undefined}
 						position={isEditingProfile ? 'static' : { base: 'static', md: 'absolute' }}
 						top={isEditingProfile ? undefined : { md: 5 }}
 						right={isEditingProfile ? undefined : { md: 5 }}
 						mt={{ base: 3, md: 0 }}
-						alignSelf={isEditingProfile ? 'flex-end' : undefined}
+						alignSelf={isEditingProfile ? 'flex-start' : undefined}
 					>
 						{isEditingProfile ? (
 							<>
@@ -180,7 +183,7 @@ export function ProfileOverviewSection({
 									size={{ base: 'xs', md: 'sm' }}
 									variant='solidPink'
 									loading={isUpdatingProfile}
-									w={{ base: 'full', md: 'auto' }}
+									w={isEditingProfile ? 'auto' : { base: 'full', md: 'auto' }}
 									onClick={() => {
 										void handleSaveProfile();
 									}}
@@ -192,7 +195,7 @@ export function ProfileOverviewSection({
 									size={{ base: 'xs', md: 'sm' }}
 									variant='solidPink'
 									colorPalette='gray'
-									w={{ base: 'full', md: 'auto' }}
+									w={isEditingProfile ? 'auto' : { base: 'full', md: 'auto' }}
 									onClick={handleCancelEdit}
 								>
 									Cancel
