@@ -118,7 +118,8 @@ export function Navbar({
 				h={shouldHideNav ? '0px' : '68px'}
 				px={{ base: 3, sm: 4, md: 8 }}
 				py={shouldHideNav ? 0 : { base: 2, md: 3 }}
-				borderBottom='0'
+				borderBottomWidth='1px'
+				borderColor='border'
 				bg='background'
 				position='sticky'
 				top={0}
