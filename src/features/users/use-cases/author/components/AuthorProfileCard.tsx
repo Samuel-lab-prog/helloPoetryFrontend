@@ -93,9 +93,21 @@ export function AuthorProfileCard({
 							status: author.status,
 							avatarUrl: author.avatarUrl,
 						}}
+						blockAction={
+							canBlock && author.status === 'active'
+								? {
+										label: author.isBlockedByRequester ? 'Unblock user' : 'Block user',
+										disabled: isBlocking || author.hasBlockedRequester,
+										onSelect: () => {
+											if (author.isBlockedByRequester) onUnblock?.();
+											else onBlock?.();
+										},
+									}
+								: undefined
+						}
 						size={{ base: 'xs', md: 'sm' }}
 						variant='ghost'
-						ariaLabel='Open user moderation actions'
+						ariaLabel='Open user actions'
 					/>
 				</Flex>
 
@@ -173,23 +185,10 @@ export function AuthorProfileCard({
 					</Flex>
 				)}
 
-				{canBlock && author.status === 'active' && (
-					<Flex direction='column' align='start' gap={2}>
-						<Button
-							size='sm'
-							variant={author.isBlockedByRequester ? 'subtle' : 'danger'}
-							disabled={isBlocking || author.hasBlockedRequester}
-							loading={isBlocking}
-							onClick={author.isBlockedByRequester ? onUnblock : onBlock}
-						>
-							{author.isBlockedByRequester ? 'Unblock user' : 'Block user'}
-						</Button>
-						{author.hasBlockedRequester && (
-							<Text role='status' textStyle='smaller' color='pink.100'>
-								This user has blocked you.
-							</Text>
-						)}
-					</Flex>
+				{canBlock && author.hasBlockedRequester && (
+					<Text role='status' textStyle='smaller' color='pink.100'>
+						This user has blocked you.
+					</Text>
 				)}
 
 				{errorMessage && (

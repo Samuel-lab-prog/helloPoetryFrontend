@@ -38,6 +38,11 @@ import { ModerationActionDialog } from './ModerationActionDialog';
 type ModerationActionsMenuProps = {
 	poem?: ModerationTargetPoem;
 	user?: ModerationTargetUser;
+	blockAction?: {
+		label: string;
+		disabled?: boolean;
+		onSelect: () => void;
+	};
 	ariaLabel?: string;
 	size?: IconButtonProps['size'];
 	variant?: IconButtonProps['variant'];
@@ -118,6 +123,7 @@ function Separator() {
 export function ModerationActionsMenu({
 	poem,
 	user,
+	blockAction,
 	ariaLabel = 'Open moderation actions',
 	size = 'sm',
 	variant = 'ghost',
@@ -176,7 +182,8 @@ export function ModerationActionsMenu({
 
 	const selectedActionIsUserAction = selectedAction?.endsWith('-user') ?? false;
 	const isCheckingSanctions = shouldFetchSanctionStatus && sanctionStatusQuery.isLoading;
-	const hasActions = poemActions.length > 0 || userActions.length > 0 || isCheckingSanctions;
+	const hasActions =
+		poemActions.length > 0 || userActions.length > 0 || isCheckingSanctions || Boolean(blockAction);
 
 	if (!hasActions) return null;
 
@@ -230,6 +237,28 @@ export function ModerationActionsMenu({
 								userActions.map((item) => (
 									<ActionMenuItem key={item.action} item={item} onSelect={setSelectedAction} />
 								))}
+							{blockAction && (poemActions.length > 0 || userActions.length > 0) ? (
+								<Separator />
+							) : null}
+							{blockAction ? (
+								<Menu.Item
+									value='block-user'
+									color='pink.100'
+									disabled={blockAction.disabled || isPending}
+									_hover={{ bg: 'rgba(255, 255, 255, 0.06)' }}
+									onClick={(event) => {
+										event.stopPropagation();
+										blockAction.onSelect();
+									}}
+								>
+									<HStack gap={2}>
+										<Icon as={Ban} boxSize={4} color='red.300' />
+										<Text as='span' textStyle='small'>
+											{blockAction.label}
+										</Text>
+									</HStack>
+								</Menu.Item>
+							) : null}
 						</Menu.Content>
 					</Menu.Positioner>
 				</Portal>

@@ -92,8 +92,9 @@ export function AuthorPoemsSection({ poems, isLoading, isError }: AuthorPoemsSec
 											<Flex align='center' justify='space-between' gap={3}>
 												<Flex direction='column' minW={0} gap={1}>
 													<Text
-														textStyle='literaryTitle'
-														fontSize={{ base: '1.15rem', md: '1.3rem' }}
+														fontFamily='Lora, Georgia, serif'
+														fontSize={{ base: '1.25rem', md: '2rem' }}
+														lineHeight='1.2'
 														color='text'
 														truncate
 													>
