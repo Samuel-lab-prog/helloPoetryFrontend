@@ -117,7 +117,7 @@ export function ProfileOverviewSection({
 
 	return (
 		<>
-			<Surface p={{ base: 4, md: 6 }} variant='panel' position='relative'>
+			<Surface p={{ base: 4, md: 6 }} variant='panel' position='relative' borderTop='none'>
 				<Flex
 					justify='space-between'
 					align='start'
