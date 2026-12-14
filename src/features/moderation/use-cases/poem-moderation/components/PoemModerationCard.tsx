@@ -51,18 +51,20 @@ export function ModerationPoemCard({
 	return (
 		<Surface
 			variant='elevated'
+			display='grid'
+			gridTemplateRows={isRemoving ? '0fr' : '1fr'}
 			overflow='hidden'
-			maxH={isRemoving ? '0px' : 'none'}
+			py={isRemoving ? 0 : undefined}
 			opacity={isRemoving ? 0 : 1}
 			transform={isRemoving ? 'translateY(-6px)' : 'translateY(0)'}
 			pointerEvents={isRemoving ? 'none' : 'auto'}
-			transition='max-height 0.22s ease, opacity 0.18s ease, transform 0.22s ease'
+			transition='grid-template-rows 0.22s ease, padding 0.22s ease, opacity 0.18s ease, transform 0.22s ease'
 			animationName='slide-from-bottom, fade-in'
 			animationDuration='320ms'
 			animationTimingFunction='ease-out'
 			animationFillMode='backwards'
 		>
-			<VStack align='stretch' gap={4}>
+			<VStack align='stretch' gap={4} minH={0}>
 				<VStack align='start' gap={1}>
 					<Heading as='h2' textStyle='h4'>
 						{poem.title}

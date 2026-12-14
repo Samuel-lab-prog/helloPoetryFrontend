@@ -33,6 +33,7 @@ function getModerationErrorDescription(error: unknown, fallback: string) {
 }
 
 export function usePoemModerationData(enabled: boolean) {
+	const [moderatingPoemIds, setModeratingPoemIds] = useState<Set<number>>(new Set());
 	const [removingPoemIds, setRemovingPoemIds] = useState<Set<number>>(new Set());
 	const [hiddenPoemIds, setHiddenPoemIds] = useState<Set<number>>(new Set());
 	const removalTimersRef = useRef(new Map<number, number>());
@@ -64,6 +65,11 @@ export function usePoemModerationData(enabled: boolean) {
 	const restorePoem = useCallback(
 		(poemId: number) => {
 			clearRemovalTimer(poemId);
+			setModeratingPoemIds((prev) => {
+				const next = new Set(prev);
+				next.delete(poemId);
+				return next;
+			});
 			setRemovingPoemIds((prev) => {
 				const next = new Set(prev);
 				next.delete(poemId);
@@ -105,8 +111,13 @@ export function usePoemModerationData(enabled: boolean) {
 
 	const handleModeration = useCallback(
 		async (poemId: number, status: ModeratePoemBody['moderationStatus'], reason?: string) => {
-			if (moderateMutation.isPending || removingPoemIds.has(poemId)) return;
-			setRemovingPoemIds((prev) => new Set(prev).add(poemId));
+			if (
+				moderateMutation.isPending ||
+				moderatingPoemIds.has(poemId) ||
+				removingPoemIds.has(poemId)
+			)
+				return;
+			setModeratingPoemIds((prev) => new Set(prev).add(poemId));
 
 			try {
 				await moderateMutation.mutateAsync({
@@ -115,6 +126,12 @@ export function usePoemModerationData(enabled: boolean) {
 					reason,
 				});
 				void poems.getPoem.invalidate(String(poemId));
+				setModeratingPoemIds((prev) => {
+					const next = new Set(prev);
+					next.delete(poemId);
+					return next;
+				});
+				setRemovingPoemIds((prev) => new Set(prev).add(poemId));
 				scheduleHidePoem(poemId);
 			} catch (error) {
 				restorePoem(poemId);
@@ -129,14 +146,16 @@ export function usePoemModerationData(enabled: boolean) {
 				});
 			}
 		},
-		[moderateMutation, removingPoemIds, restorePoem, scheduleHidePoem],
+		[moderateMutation, moderatingPoemIds, removingPoemIds, restorePoem, scheduleHidePoem],
 	);
 
 	return {
 		pendingQuery,
 		pendingPoems,
-		isModerating: moderateMutation.isPending || removingPoemIds.size > 0,
+		isModerating:
+			moderateMutation.isPending || moderatingPoemIds.size > 0 || removingPoemIds.size > 0,
 		isModeratingPoem: (poemId: number) =>
+			moderatingPoemIds.has(poemId) ||
 			removingPoemIds.has(poemId) ||
 			(moderateMutation.isPending && moderateMutation.variables?.poemId === String(poemId)),
 		isRemovingPoem: (poemId: number) => removingPoemIds.has(poemId),
