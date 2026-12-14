@@ -88,7 +88,7 @@ export function HomeSearchControls({
 				</Button>
 			</Flex>
 			<Box id='home-search-filters' mt={2} hidden={!filtersOpen}>
-				<Flex gap={3} align='end' direction={{ base: 'column', sm: 'row' }}>
+				<Flex gap={3} align='start' direction={{ base: 'column', sm: 'row' }}>
 					<Field.Root flex='1' minW={0} w='full'>
 						<Field.Label textStyle='small' htmlFor='poem-tag-filter'>
 							Tags (up to 5)
@@ -106,11 +106,24 @@ export function HomeSearchControls({
 									}
 								}}
 								placeholder='Enter tag'
+								px={3}
+								py={2}
 								disabled={selectedTags.length >= 5}
 								maxLength={24}
 								minW={0}
 								flex='1'
 								h='10'
+								bg='surface'
+								borderColor='border'
+								transition='all 0.22s ease'
+								_placeholder={{ fontSize: 'sm', color: 'muted', opacity: 1 }}
+								_hover={{ borderColor: 'borderHover', bg: 'elevated' }}
+								_focusVisible={{
+									borderColor: 'pink.300',
+									boxShadow: '0 0 0 2px #E7A0B9',
+									bg: 'surface',
+								}}
+								_focus={{ borderColor: 'pink.300', bg: 'surface' }}
 							/>
 							<Button
 								size='sm'
@@ -129,7 +142,7 @@ export function HomeSearchControls({
 						</Text>
 					</Field.Root>
 					<Field.Root w={{ base: 'full', sm: '148px' }} flexShrink={0}>
-						<Field.Label textStyle='smaller' color='muted' htmlFor='poem-sort'>
+						<Field.Label textStyle='small' color='muted' htmlFor='poem-sort'>
 							Sort results
 						</Field.Label>
 						<select

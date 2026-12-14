@@ -40,9 +40,11 @@ export function SearchInput({
 				maxLength={maxLength}
 				px={3}
 				py={2}
+				h='10'
 				onChange={(event) => onValueChange(event.target.value)}
 				placeholder={placeholder}
 				textStyle='body'
+				_placeholder={{ fontSize: 'sm', color: 'muted', opacity: 1 }}
 				transition='all 0.22s ease'
 				bg='surface'
 				borderColor='border'
