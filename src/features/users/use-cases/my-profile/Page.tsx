@@ -1,6 +1,6 @@
 import { auth } from '@Api/auth/endpoints';
 import { AsyncState, ErrorStateCard } from '@BaseComponents';
-import { Box, Flex, Text } from '@chakra-ui/react';
+import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { getBannedPrivilegeMessage, isBannedAccessError } from '@features/auth/public';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
 import { useFriendRequestActions, useUserBlocking } from '@features/interactions/public';
@@ -21,7 +21,6 @@ import { ProfileAccessGate } from '../../public/components/my-profile/ProfileAcc
 import { ProfileOverviewSection } from '../../public/components/my-profile/ProfileOverviewSection';
 import { SavedPoemsSection } from '../../public/components/my-profile/SavedPoemsSection';
 import { useMyProfile } from '../../public/hooks/useMyProfile';
-import { ProfileHeader } from './components/ProfileHeader';
 import { LoadingMyProfileSkeleton } from './components/skeletons/LoadingMyProfileSkeleton';
 import { useUpdateMyProfile } from './hooks/useUpdateMyProfile';
 
@@ -137,7 +136,9 @@ export function MyProfilePage() {
 			mx='auto'
 		>
 			<Box as='section' w='full'>
-				<ProfileHeader isLoggingOut={isLoggingOut} onLogout={handleLogout} />
+				<Heading as='h1' srOnly>
+					My Profile
+				</Heading>
 				{logoutError && (
 					<Text role='alert' color='red.600' textStyle='small' mb={4}>
 						We could not end your session. Check your connection and try again.
@@ -187,6 +188,8 @@ export function MyProfilePage() {
 							>
 								<ProfileOverviewSection
 									profile={profile}
+									isLoggingOut={isLoggingOut}
+									onLogout={handleLogout}
 									isUpdatingProfile={isUpdatingProfile}
 									updateProfileError={updateProfileError}
 									conflictField={conflictField}

@@ -1,5 +1,6 @@
 import { Surface } from '@BaseComponents';
 import { Avatar, Button, Flex, VStack } from '@chakra-ui/react';
+import { LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { getAvatarFileError } from '../../../internal/utils/avatarUpload';
@@ -10,6 +11,8 @@ import type { MyProfileViewModel } from './types';
 
 type ProfileOverviewSectionProps = {
 	profile: MyProfileViewModel;
+	isLoggingOut: boolean;
+	onLogout: () => void;
 	isUpdatingProfile: boolean;
 	updateProfileError: string;
 	conflictField: 'nickname' | null;
@@ -23,6 +26,8 @@ type ProfileOverviewSectionProps = {
 
 export function ProfileOverviewSection({
 	profile,
+	isLoggingOut,
+	onLogout,
 	isUpdatingProfile,
 	updateProfileError,
 	conflictField,
@@ -198,6 +203,20 @@ export function ProfileOverviewSection({
 							</Button>
 						)}
 					</Flex>
+					<Button
+						size={{ base: 'xs', md: 'sm' }}
+						variant='solidPink'
+						loading={isLoggingOut}
+						aria-label='Sign out'
+						onClick={onLogout}
+						position={{ base: 'static', md: 'absolute' }}
+						bottom={{ md: 5 }}
+						right={{ md: 5 }}
+						mt={{ base: 2, md: 0 }}
+						alignSelf='flex-end'
+					>
+						<LogOut size={16} />
+					</Button>
 				</Flex>
 			</Surface>
 
