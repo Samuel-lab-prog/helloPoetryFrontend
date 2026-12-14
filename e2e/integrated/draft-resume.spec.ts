@@ -86,21 +86,30 @@ test('author finds, resumes, edits, and reloads a draft', async ({ page }) => {
 	await page.goto(`/admin?mode=update&poemId=${createdPoem.id}`);
 	await expect(page.getByLabel('Title')).toHaveValue(updatedTitle);
 	await page.getByLabel('Summary').fill('An unsaved summary that should be protected.');
-	const cancelDialogPromise = page.waitForEvent('dialog');
+	let warnedBeforeLeaving = false;
+	page.once('dialog', (dialog) => {
+		warnedBeforeLeaving = true;
+		void dialog.dismiss();
+	});
 	await page.getByRole('link', { name: 'Home' }).first().click();
-	const cancelDialog = await cancelDialogPromise;
-	expect(cancelDialog.message()).toContain('unsaved changes');
-	await cancelDialog.dismiss();
-	await expect(page).toHaveURL(`/admin?mode=update&poemId=${createdPoem.id}`);
+	await expect(page).toHaveURL('/');
+	expect(warnedBeforeLeaving).toBe(false);
+
+	await page.goto(`/admin?mode=update&poemId=${createdPoem.id}`);
+	await expect(page.getByRole('region', { name: 'Local draft recovery options' })).toBeVisible();
+	await page.getByRole('button', { name: 'Recover copy' }).first().click();
 	expect(await page.getByLabel('Summary').inputValue()).toBe(
 		'An unsaved summary that should be protected.',
 	);
 
-	const discardDialogPromise = page.waitForEvent('dialog');
+	let warnedBeforeLeavingRecoveredCopy = false;
+	page.once('dialog', (dialog) => {
+		warnedBeforeLeavingRecoveredCopy = true;
+		void dialog.dismiss();
+	});
 	await page.getByRole('link', { name: 'Home' }).first().click();
-	const discardDialog = await discardDialogPromise;
-	await discardDialog.accept();
 	await expect(page).toHaveURL('/');
+	expect(warnedBeforeLeavingRecoveredCopy).toBe(false);
 
 	await signOut(page);
 	const readerPage = await page.context().newPage();

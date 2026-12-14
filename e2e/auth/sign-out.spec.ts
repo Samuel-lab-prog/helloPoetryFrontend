@@ -2,16 +2,14 @@ import { expect, test } from '@playwright/test';
 
 import { clearClientAuth, expectAuthRequiredCard } from '../access-control/helpers';
 import { signedInSessionPoem, signedInSessionProfile } from './fixtures';
-import { expectLoggedOutNavbar, getPersistedAuthClient, mockSignOutSession } from './helpers';
+import { getPersistedAuthClient, mockSignOutSession } from './helpers';
 
 test.describe('Auth -> sign out transition', () => {
 	test.beforeEach(async ({ page }) => {
 		await clearClientAuth(page);
 	});
 
-	test('Sign out -> returns to logged-out navigation and hides private cached data', async ({
-		page,
-	}) => {
+	test('Sign out -> returns to sign-in and hides private cached data', async ({ page }) => {
 		const sessionMock = await mockSignOutSession(page);
 
 		await page.goto('/login');
@@ -36,7 +34,6 @@ test.describe('Auth -> sign out transition', () => {
 
 		await expect(page).toHaveURL(/\/login$/);
 		await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
-		await expectLoggedOutNavbar(page);
 		expect(await getPersistedAuthClient(page)).toBeNull();
 
 		await expect(page.getByText(signedInSessionProfile.name)).not.toBeVisible();

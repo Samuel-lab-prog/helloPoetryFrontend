@@ -49,7 +49,8 @@ async function useIsolatedMockApi(page: Page, userId = 371) {
 		const request = route.request();
 		const url = new URL(request.url());
 		if (!url.href.startsWith(`${apiBase}/`)) {
-			if (url.origin === 'http://127.0.0.1:4176') return route.continue();
+			if (url.origin === 'http://127.0.0.1:4173' || url.origin === 'http://127.0.0.1:4176')
+				return route.continue();
 			return route.abort();
 		}
 		let body: unknown = {};
@@ -229,19 +230,25 @@ test('recovers a new poem explicitly after reload and keeps its copy when leavin
 		page.getByLabel('Poem preview').getByText('recovery', { exact: true }),
 	).toBeVisible();
 
-	const leaveDialog = page.waitForEvent('dialog');
+	let warnedBeforeLeaving = false;
+	page.once('dialog', (dialog) => {
+		warnedBeforeLeaving = true;
+		void dialog.dismiss();
+	});
 	await page.getByRole('link', { name: 'Home' }).first().click();
-	const dialog = await leaveDialog;
-	expect(dialog.message()).toContain('Leave this page?');
-	expect(dialog.message()).toContain('recovery copy will remain');
-	await dialog.accept();
 	await expect(page).toHaveURL('/');
+	expect(warnedBeforeLeaving).toBe(false);
 	expect(
 		await page.evaluate(
 			(prefix) => Object.keys(localStorage).some((key) => key.startsWith(prefix)),
 			recoveryPrefix,
 		),
 	).toBe(true);
+
+	await page.goto('/poems/new');
+	await expect(page.getByRole('region', { name: 'Local draft recovery options' })).toBeVisible();
+	await page.getByRole('button', { name: 'Recover copy' }).first().click();
+	await expect(page.getByLabel('Title')).toHaveValue('Local recovery poem');
 });
 
 test('discards a recovery copy only through its explicit discard action', async ({ page }) => {

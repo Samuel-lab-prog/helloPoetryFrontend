@@ -42,7 +42,7 @@ export async function measureRoute({
 		await page.waitForURL((url) => url.pathname === waitForPath);
 	}
 	if (waitForText) {
-		await page.getByText(waitForText).first().waitFor();
+		await page.getByText(waitForText).filter({ visible: true }).first().waitFor();
 	} else if (waitForSelector) {
 		await page.locator(waitForSelector).first().waitFor();
 	}

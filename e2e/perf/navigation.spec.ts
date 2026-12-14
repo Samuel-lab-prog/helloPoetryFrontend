@@ -26,7 +26,7 @@ test('SPA navigation stays within budget', async ({ page }) => {
 			page,
 			navigate: async () => {
 				if (route.linkText) {
-					const link = page.getByRole('link', { name: route.linkText });
+					const link = page.getByRole('link', { name: route.linkText }).filter({ visible: true });
 					if ((await link.count()) > 0) {
 						await link.first().click();
 						return;

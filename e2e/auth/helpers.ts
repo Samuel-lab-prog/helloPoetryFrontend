@@ -191,8 +191,8 @@ export async function seedPersistedAuthClient(
 }
 
 export async function expectLoggedOutNavbar(page: Page) {
-	await expect(page.locator('a[href="/login"]').first()).toBeVisible();
-	await expect(page.locator('a[href="/register"]').first()).toBeVisible();
+	await expect(page.locator('a[href="/login"]:visible').first()).toBeVisible();
+	await expect(page.locator('a[href="/register"]:visible').first()).toBeVisible();
 
 	await Promise.all(
 		privateHrefs.map((href) => expect(page.locator(`a[href="${href}"]`)).toHaveCount(0)),

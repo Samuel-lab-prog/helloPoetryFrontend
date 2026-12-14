@@ -18,9 +18,10 @@ The HTTP client requires `VITE_API_URL` and fails when it is empty. It is the ba
 environment file such as `.env.development.local`; do not commit credentials or production URLs. The
 repository does not include a committed `.env.example`.
 
-`VITE_ERROR_TELEMETRY_URL` is read by the generic error page when configured. No value is required
-for the local UI/API flow. Only `VITE_` variables are exposed to browser code; never put secrets in
-them.
+`VITE_ERROR_TELEMETRY_URL` is optional and unset by default; the initial deployment must leave it
+unset. When set, the generic error page sends the current path and route error details to that
+external endpoint. Local error presentation and console logging continue without it. Only `VITE_`
+variables are exposed to browser code; never put secrets in them.
 
 ## Run both repositories locally
 

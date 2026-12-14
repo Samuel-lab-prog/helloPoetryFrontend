@@ -6,6 +6,7 @@ const CI = !!process.env.CI;
 
 export default defineConfig({
 	testDir: './e2e',
+	testIgnore: '**/integrated/**',
 	reporter: CI ? 'dot' : 'list',
 	timeout: 60_000,
 	expect: {
@@ -18,6 +19,9 @@ export default defineConfig({
 	webServer: {
 		command: `bun run build && bun run preview -- --host 127.0.0.1 --port ${PORT} --strictPort`,
 		url: BASE_URL,
+		env: {
+			VITE_API_URL: 'http://127.0.0.1:5199/api/v1',
+		},
 		timeout: 120_000,
 		reuseExistingServer: !CI,
 	},

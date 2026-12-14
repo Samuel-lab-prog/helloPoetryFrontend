@@ -44,7 +44,10 @@ project's Chakra theme typings. It is required by `.github/workflows/ci.yml`, wh
 lint, typecheck and build. Therefore `@chakra-ui/cli` is needed for CI and local theme type
 generation; it is not part of the frontend production dependency set. The inherited Zod advisory in
 this development-only CLI path and its compatibility constraint are recorded in
-[`backend/docs/security.md`](../../backend/docs/security.md). No risk acceptance is implied.
+[`backend/docs/security.md`](../../backend/docs/security.md) and the detailed
+[`backend/docs/release/zod-risk-acceptance.md`](../../backend/docs/release/zod-risk-acceptance.md).
+The project owner accepted the residual temporarily on 2026-12-13, with mandatory review by
+2027-01-12; this does not imply the vulnerability is absent.
 
 The frontend package includes an Orval dependency and `generate:api` script, but no Orval config was
 found in this checkout; current hand-maintained API modules are under `src/core/api/`. `api.json` is
