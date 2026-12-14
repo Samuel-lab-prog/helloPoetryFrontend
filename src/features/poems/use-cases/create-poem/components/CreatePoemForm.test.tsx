@@ -68,7 +68,7 @@ describe('CreatePoemForm', () => {
 		fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), {
 			target: { value: 'Saved before leaving' },
 		});
-		await screen.findByText('Changes not saved yet.');
+		expect(screen.queryByText('Changes not saved yet.')).toBeNull();
 
 		await act(() => router.navigate('/next'));
 

@@ -74,19 +74,19 @@ export function PoemDraftRecoveryPanel({
 					)}
 				</>
 			)}
-			{storageFailed ? (
-				<Text role='alert' color='orange.200' textStyle='smaller'>
-					Could not keep a local copy. Your changes remain here; copy them elsewhere before leaving.
-				</Text>
-			) : (
-				status !== 'idle' && (
+			<Box minH='1.25rem'>
+				{storageFailed ? (
+					<Text role='alert' color='orange.200' textStyle='smaller'>
+						Could not keep a local copy. Your changes remain here; copy them elsewhere before
+						leaving.
+					</Text>
+				) : status === 'local-saved' || status === 'server-saved' ? (
 					<Text role='status' color='fg.muted' textStyle='smaller'>
-						{status === 'pending' && 'Changes not saved yet.'}
 						{status === 'local-saved' && 'Copied here · not saved to the server.'}
 						{status === 'server-saved' && 'Saved to the server.'}
 					</Text>
-				)
-			)}
+				) : null}
+			</Box>
 
 			{!recoveryEnabled && !accountChanged && (
 				<Text role='status' color='orange.200' textStyle='smaller'>
