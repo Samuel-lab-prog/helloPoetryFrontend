@@ -39,7 +39,7 @@ describe('FEATURE PAGE - Poems - CreatePoemPage', () => {
 	it('shows the create form for active authors', () => {
 		makeCreatePoemPageScenario().asActiveAuthor().render();
 
-		expect(screen.getByRole('heading', { name: 'Begin with a line' })).toBeTruthy();
+		expect(screen.queryByRole('heading', { name: 'Begin with a line' })).toBeNull();
 		expect(screen.getByTestId('create-poem-form')).toBeTruthy();
 		expect(screen.queryByText('POEMS UNAVAILABLE')).toBeNull();
 	});

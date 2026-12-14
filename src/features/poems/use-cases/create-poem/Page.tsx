@@ -1,5 +1,5 @@
 import { ErrorStateCard } from '@BaseComponents';
-import { Button, Flex, Heading, HStack, Icon, Text } from '@chakra-ui/react';
+import { Button, Flex, HStack, Icon, Text } from '@chakra-ui/react';
 import {
 	AuthRequiredCard,
 	getBannedPrivilegeMessage,
@@ -102,12 +102,6 @@ export function CreatePoemPage() {
 			gap={4}
 			onFocusCapture={(event) => scrollFocusedControlIntoView(event.target)}
 		>
-			<Flex as='section' direction='column' w='full' maxW='4xl' mb={2}>
-				<Heading as='h1' textStyle='literaryTitle' color='text' mb={0} textAlign='center'>
-					Begin with a line
-				</Heading>
-			</Flex>
-
 			<Flex as='section' direction='column' align='center' justify='center' w='full'>
 				<Flex direction='column' w='full' maxW='4xl'>
 					<CreatePoemForm />
