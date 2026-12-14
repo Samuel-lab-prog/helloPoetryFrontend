@@ -1,15 +1,11 @@
-import { auth } from '@Api/auth/endpoints';
 import { AsyncState, ErrorStateCard } from '@BaseComponents';
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { getBannedPrivilegeMessage, isBannedAccessError } from '@features/auth/public';
-import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
 import { useFriendRequestActions, useUserBlocking } from '@features/interactions/public';
 import { useMyPoems } from '@features/poems/public/hooks/useGetMyPoems';
 import { usePoemCollections } from '@features/poems/public/hooks/useManagePoemCollections';
 import { useSavedPoems } from '@features/poems/public/hooks/useManageSavedPoems';
 import { useMyFriendRequests } from '@features/users/public/hooks/useMyFriendRequests';
-import { eventBus } from '@root/core/events/eventBus';
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { BlockedUsersSection } from '../../public/components/my-profile/BlockedUsersSection';
@@ -26,9 +22,6 @@ import { useUpdateMyProfile } from './hooks/useUpdateMyProfile';
 
 export function MyProfilePage() {
 	const navigate = useNavigate();
-	const clearAuthClient = useAuthClientStore((state) => state.clearAuthClient);
-	const [isLoggingOut, setIsLoggingOut] = useState(false);
-	const [logoutError, setLogoutError] = useState(false);
 
 	const { profile, isLoading, isError, error: profileError, isMissingClient } = useMyProfile();
 	const { updateMyProfile, isUpdatingProfile, updateProfileError, conflictField } =
@@ -91,38 +84,8 @@ export function MyProfilePage() {
 	const recentProfilePoems = prioritizeRecentDrafts(myPoems, 3);
 	const draftCount = myPoems.filter((poem) => poem.status === 'draft').length;
 
-	if (isLoggingOut) {
-		return (
-			<Flex as='main' layerStyle='mainPadded' direction='column' align='center'>
-				<Text textStyle='small'>Signing out...</Text>
-			</Flex>
-		);
-	}
-
 	if (isMissingClient) {
 		return <ProfileAccessGate />;
-	}
-
-	function handleLogout() {
-		if (isLoggingOut) return;
-		setIsLoggingOut(true);
-		setLogoutError(false);
-		void (async () => {
-			try {
-				await auth.logout.mutate(undefined);
-				const authClient = useAuthClientStore.getState().authClient;
-				clearAuthClient();
-				await eventBus.publish('userLoggedOut', {
-					userId: authClient?.id ?? null,
-					reason: 'manual',
-					loggedOutAt: new Date().toISOString(),
-				});
-				navigate('/login', { replace: true });
-			} catch {
-				setLogoutError(true);
-				setIsLoggingOut(false);
-			}
-		})();
 	}
 
 	return (
@@ -139,11 +102,6 @@ export function MyProfilePage() {
 				<Heading as='h1' srOnly>
 					My Profile
 				</Heading>
-				{logoutError && (
-					<Text role='alert' color='red.600' textStyle='small' mb={4}>
-						We could not end your session. Check your connection and try again.
-					</Text>
-				)}
 
 				<AsyncState
 					isLoading={isLoading}
@@ -188,8 +146,6 @@ export function MyProfilePage() {
 							>
 								<ProfileOverviewSection
 									profile={profile}
-									isLoggingOut={isLoggingOut}
-									onLogout={handleLogout}
 									isUpdatingProfile={isUpdatingProfile}
 									updateProfileError={updateProfileError}
 									conflictField={conflictField}

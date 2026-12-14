@@ -1,6 +1,5 @@
 import { Surface } from '@BaseComponents';
 import { Avatar, Button, Flex, VStack } from '@chakra-ui/react';
-import { LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { getAvatarFileError } from '../../../internal/utils/avatarUpload';
@@ -11,8 +10,6 @@ import type { MyProfileViewModel } from './types';
 
 type ProfileOverviewSectionProps = {
 	profile: MyProfileViewModel;
-	isLoggingOut: boolean;
-	onLogout: () => void;
 	isUpdatingProfile: boolean;
 	updateProfileError: string;
 	conflictField: 'nickname' | null;
@@ -26,8 +23,6 @@ type ProfileOverviewSectionProps = {
 
 export function ProfileOverviewSection({
 	profile,
-	isLoggingOut,
-	onLogout,
 	isUpdatingProfile,
 	updateProfileError,
 	conflictField,
@@ -129,35 +124,38 @@ export function ProfileOverviewSection({
 					direction={{ base: 'column', md: 'row' }}
 					gap={{ base: 3, md: 4 }}
 				>
-					<VStack align='start' gap={1.5} flex='1' w='full'>
+					<Flex align='start' gap={{ base: 3, md: 5 }} flex='1' w='full' minW={0}>
 						<Avatar.Root
 							size={{ base: 'xl', md: '2xl' }}
 							w={{ base: '4.75rem', md: '8rem' }}
 							h={{ base: '4.75rem', md: '8rem' }}
+							flexShrink={0}
 						>
 							<Avatar.Image src={displayAvatarUrl} alt={`${profile.name}'s avatar`} />
 							<Avatar.Fallback name={profile.name} />
 						</Avatar.Root>
 
-						{isEditingProfile ? (
-							<ProfileEditFields
-								profileInputStyles={profileInputStyles}
-								nameDraft={nameDraft}
-								nicknameDraft={nicknameDraft}
-								bioDraft={bioDraft}
-								avatarFile={avatarFile}
-								avatarFileError={avatarFileError}
-								conflictField={conflictField}
-								updateProfileError={updateProfileError}
-								onChangeName={setNameDraft}
-								onChangeNickname={setNicknameDraft}
-								onChangeBio={setBioDraft}
-								onPickAvatar={handlePickAvatar}
-							/>
-						) : (
-							<ProfileReadOnly profile={profile} />
-						)}
-					</VStack>
+						<VStack align='start' gap={1.5} flex='1' minW={0}>
+							{isEditingProfile ? (
+								<ProfileEditFields
+									profileInputStyles={profileInputStyles}
+									nameDraft={nameDraft}
+									nicknameDraft={nicknameDraft}
+									bioDraft={bioDraft}
+									avatarFile={avatarFile}
+									avatarFileError={avatarFileError}
+									conflictField={conflictField}
+									updateProfileError={updateProfileError}
+									onChangeName={setNameDraft}
+									onChangeNickname={setNicknameDraft}
+									onChangeBio={setBioDraft}
+									onPickAvatar={handlePickAvatar}
+								/>
+							) : (
+								<ProfileReadOnly profile={profile} />
+							)}
+						</VStack>
+					</Flex>
 
 					<Flex
 						direction='column'
@@ -203,20 +201,6 @@ export function ProfileOverviewSection({
 							</Button>
 						)}
 					</Flex>
-					<Button
-						size={{ base: 'xs', md: 'sm' }}
-						variant='solidPink'
-						loading={isLoggingOut}
-						aria-label='Sign out'
-						onClick={onLogout}
-						position={{ base: 'static', md: 'absolute' }}
-						bottom={{ md: 5 }}
-						right={{ md: 5 }}
-						mt={{ base: 2, md: 0 }}
-						alignSelf='flex-end'
-					>
-						<LogOut size={16} />
-					</Button>
 				</Flex>
 			</Surface>
 
