@@ -130,7 +130,6 @@ export function ProfileOverviewSection({
 						gap={{ base: 3, md: 5 }}
 						flex='1'
 						w='full'
-						maxW='28rem'
 						minW={0}
 					>
 						<Avatar.Root
@@ -170,7 +169,6 @@ export function ProfileOverviewSection({
 						justify={isEditingProfile ? 'flex-end' : undefined}
 						gap={1.5}
 						w={isEditingProfile ? 'full' : { base: 'full', md: 'auto' }}
-						maxW={isEditingProfile ? '28rem' : undefined}
 						position={isEditingProfile ? 'static' : { base: 'static', md: 'absolute' }}
 						top={isEditingProfile ? undefined : { md: 5 }}
 						right={isEditingProfile ? undefined : { md: 5 }}
