@@ -103,9 +103,6 @@ export function CreatePoemPage() {
 			onFocusCapture={(event) => scrollFocusedControlIntoView(event.target)}
 		>
 			<Flex as='section' direction='column' w='full' maxW='4xl' mb={2}>
-				<Text textStyle='label' color='muted' textAlign='center' mb={2}>
-					A page for your words
-				</Text>
 				<Heading as='h1' textStyle='literaryTitle' color='text' mb={0} textAlign='center'>
 					Begin with a line
 				</Heading>
