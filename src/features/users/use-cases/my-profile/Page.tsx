@@ -170,7 +170,7 @@ export function MyProfilePage() {
 				>
 					{profile && (
 						<Flex direction='column' gap={6}>
-							{profile.status === 'active' && (
+							{profile.status === 'active' && profile.blockedUsersIds.length > 0 && (
 								<BlockedUsersSection
 									blockedUserIds={profile.blockedUsersIds}
 									isUnblocking={isBlockingUser}

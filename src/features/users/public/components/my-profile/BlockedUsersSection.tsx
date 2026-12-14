@@ -51,18 +51,14 @@ export function BlockedUsersSection({
 			<Heading as='h2' textStyle='h5'>
 				Blocked users
 			</Heading>
-			{blockedUserIds.length === 0 ? (
-				<Text textStyle='smaller'>You have not blocked anyone.</Text>
-			) : (
-				blockedUserIds.map((userId) => (
-					<BlockedUserRow
-						key={userId}
-						userId={userId}
-						isUnblocking={isUnblocking(userId)}
-						onUnblock={() => onUnblock(userId)}
-					/>
-				))
-			)}
+			{blockedUserIds.map((userId) => (
+				<BlockedUserRow
+					key={userId}
+					userId={userId}
+					isUnblocking={isUnblocking(userId)}
+					onUnblock={() => onUnblock(userId)}
+				/>
+			))}
 			{errorMessage && (
 				<Text role='alert' color='red.600' textStyle='smaller'>
 					{errorMessage}
