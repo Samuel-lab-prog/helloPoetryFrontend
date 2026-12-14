@@ -115,7 +115,7 @@ export function Navbar({
 			<Flex
 				as='header'
 				w='full'
-				h={shouldHideNav ? '0px' : '68px'}
+				h={shouldHideNav ? '0px' : '76px'}
 				px={{ base: 3, sm: 4, md: 8 }}
 				py={shouldHideNav ? 0 : { base: 2, md: 3 }}
 				borderBottomWidth='1px'
@@ -151,8 +151,8 @@ export function Navbar({
 											position='relative'
 											flexShrink={0}
 											minW='fit-content'
-											h={9}
-											w={9}
+							h={10}
+							w={10}
 											borderRadius='full'
 											color='pink.200'
 											_hover={{
@@ -170,7 +170,7 @@ export function Navbar({
 												onMouseEnter={() => onPrefetchRoute?.('/notifications')}
 												onFocus={() => onPrefetchRoute?.('/notifications')}
 											>
-												<Icon as={Bell} boxSize={4.5} strokeWidth={2.2} />
+								<Icon as={Bell} boxSize={6} strokeWidth={2.2} />
 												{unreadCount > 0 && (
 													<Badge
 														position='absolute'
@@ -202,7 +202,7 @@ export function Navbar({
 										onFocus={() => onPrefetchRoute?.('/my-profile')}
 									>
 										<Avatar.Root
-											size={{ base: 'xs', md: 'sm' }}
+								size='md'
 											bg='purple.700'
 											color='pink.50'
 											border='1px solid'
