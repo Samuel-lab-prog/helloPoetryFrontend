@@ -7,7 +7,6 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { HomeDiscoveryHeading } from './components/HomeDiscoveryHeading';
 import { HomeFeed } from './components/HomeFeed';
 import { HomeSearchControls } from './components/HomeSearchControls';
 import { useHomeFeed } from './hooks/useHomeFeed';
@@ -207,7 +206,6 @@ export function HomePage() {
 			>
 				<VStack as='section' w='full' align='stretch' gap={2}>
 					<Box px={4} pt={{ base: 3, md: 5 }} pb={2}>
-						<HomeDiscoveryHeading />
 						<HomeSearchControls
 							searchTitle={searchTitle}
 							queryTitle={queryTitle}
