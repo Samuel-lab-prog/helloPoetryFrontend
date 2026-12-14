@@ -124,7 +124,14 @@ export function ProfileOverviewSection({
 					direction={isEditingProfile ? 'column' : { base: 'column', md: 'row' }}
 					gap={{ base: 3, md: 4 }}
 				>
-					<Flex align='start' gap={{ base: 3, md: 5 }} flex='1' w='full' minW={0}>
+					<Flex
+						direction='column'
+						align='start'
+						gap={{ base: 3, md: 5 }}
+						flex='1'
+						w='full'
+						minW={0}
+					>
 						<Avatar.Root
 							size={{ base: 'xl', md: '2xl' }}
 							w={{ base: '4.75rem', md: '8rem' }}
