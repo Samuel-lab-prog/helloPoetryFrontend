@@ -5,7 +5,7 @@ import {
 	getStaggeredEntryAnimationStyle,
 	SearchInput,
 } from '@BaseComponents';
-import { Box, Button, Flex, Heading, HStack, Icon, Text, VStack } from '@chakra-ui/react';
+import { Box, Button, Flex, HStack, Icon, Text, VStack } from '@chakra-ui/react';
 import { getBannedPrivilegeMessage, isBannedAccessError } from '@features/auth/public';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -53,17 +53,6 @@ export function PoetsSearchView() {
 				mx='auto'
 			>
 				<VStack as='section' w='full' align='stretch' gap={{ base: 0 }}>
-					<Box px={4} mb={5}>
-						<Text textStyle='label' color='muted' mb={2}>
-							Community
-						</Text>
-						<Heading as='h1' textStyle='editorialHeading' mb={2}>
-							Meet the poets
-						</Heading>
-						<Text textStyle='small' color='muted'>
-							Find a voice, then follow the words.
-						</Text>
-					</Box>
 					<Box px={4}>
 						<SearchInput
 							label='Search poets'
