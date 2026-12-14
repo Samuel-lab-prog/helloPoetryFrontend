@@ -29,16 +29,7 @@ function PageFooter() {
 
 export function LoginPage() {
 	return (
-		<Flex
-			as='main'
-			layerStyle='mainPadded'
-			flex='1'
-			minH={0}
-			direction='column'
-			align='center'
-			overflowY='auto'
-			scrollbarGutter='stable'
-		>
+		<Flex as='main' layerStyle='mainPadded' flex='1' minH={0} direction='column' align='center'>
 			<Flex
 				as='section'
 				direction='column'

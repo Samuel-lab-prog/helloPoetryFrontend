@@ -81,8 +81,6 @@ export function NotificationsPage() {
 			w='full'
 			maxW='2xl'
 			mx='auto'
-			overflowY='auto'
-			scrollbarGutter='stable'
 		>
 			<Box as='section' w='full' mb={6}>
 				<Flex

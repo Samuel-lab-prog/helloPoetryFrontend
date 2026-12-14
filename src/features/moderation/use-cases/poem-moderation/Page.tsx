@@ -65,9 +65,6 @@ export function PoemModerationPage() {
 			w='full'
 			maxW='2xl'
 			mx='auto'
-			flex='1'
-			overflowY='auto'
-			scrollbarGutter='stable'
 		>
 			<Flex direction='column' gap={4} w='full'>
 				<Flex align='center' justify='space-between' gap={3} w='full'>

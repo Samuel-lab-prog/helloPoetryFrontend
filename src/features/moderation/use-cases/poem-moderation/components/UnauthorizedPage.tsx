@@ -13,15 +13,7 @@ export function UnauthorizedPage({
 	title = 'Restricted access',
 }: UnauthorizedPageProps) {
 	return (
-		<Flex
-			as='main'
-			layerStyle='mainPadded'
-			direction='column'
-			align='center'
-			justify='center'
-			overflowY='auto'
-			scrollbarGutter='stable'
-		>
+		<Flex as='main' layerStyle='mainPadded' direction='column' align='center' justify='center'>
 			<ErrorStateCard
 				maxW='2xl'
 				eyebrow='MODERATION UNAVAILABLE'
