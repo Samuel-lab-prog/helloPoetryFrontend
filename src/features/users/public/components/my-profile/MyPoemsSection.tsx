@@ -149,7 +149,7 @@ export function MyPoemsSection({
 								gap={3}
 								p={3}
 								border='1px solid'
-								borderColor='purple.700'
+								borderColor='border'
 								borderRadius='md'
 								animationName='slide-from-bottom, fade-in'
 								animationDuration='320ms'
@@ -161,7 +161,7 @@ export function MyPoemsSection({
 									<Flex align='center' gap={2} wrap='wrap'>
 										<Text textStyle='small'>{poem.title}</Text>
 										{poem.status === 'draft' && (
-											<Badge size='sm' colorPalette='purple' variant='subtle'>
+											<Badge size='sm' colorPalette='pink' variant='subtle'>
 												Draft
 											</Badge>
 										)}
@@ -227,7 +227,7 @@ export function MyPoemsSection({
 										<Button
 											aria-label={`Continue writing ${poem.title}`}
 											size={{ base: 'xs', md: 'sm' }}
-											variant='outlinePurple'
+											variant='outlineSurface'
 											onClick={() => onUpdatePoem(poem.id)}
 										>
 											Continue writing
@@ -246,11 +246,7 @@ export function MyPoemsSection({
 										</Menu.Trigger>
 										<Portal>
 											<Menu.Positioner>
-												<Menu.Content
-													bg='rgba(27, 0, 25, 0.98)'
-													border='1px solid'
-													borderColor='purple.700'
-												>
+												<Menu.Content bg='elevated' border='1px solid' borderColor='border'>
 													<Menu.Item
 														value={`open-${poem.id}`}
 														color='pink.100'

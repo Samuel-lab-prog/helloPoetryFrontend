@@ -50,12 +50,12 @@ export function NotificationCard({
 	const sharedProps = {
 		display: 'block',
 		borderTop: hideTopBorder ? 'none' : '1px solid',
-		borderColor: hideTopBorder ? 'transparent' : 'purple.700',
+		borderColor: hideTopBorder ? 'transparent' : 'border',
 		bg: item.readAt ? 'rgba(255, 255, 255, 0.01)' : undefined,
 		_hover: link
 			? {
 					bg: 'rgba(255, 255, 255, 0.03)',
-					borderColor: 'purple.600',
+					borderColor: 'border',
 				}
 			: undefined,
 		transition: link ? 'background 0.2s ease, border-color 0.2s ease' : undefined,
@@ -138,7 +138,7 @@ export function NotificationCard({
 				justifyContent='center'
 				bg='rgba(145, 26, 58, 0.85)'
 				borderLeft='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				opacity={swipe.isOpen ? 1 : 0}
 				pointerEvents={swipe.isOpen ? 'auto' : 'none'}
 				transition='opacity 0.2s ease'

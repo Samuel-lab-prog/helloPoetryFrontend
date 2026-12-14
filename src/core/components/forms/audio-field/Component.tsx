@@ -178,7 +178,7 @@ export function AudioField<T extends FieldValues>({
 				</Button>
 				<Button
 					size={{ base: '2xs', md: 'xs' }}
-					variant='outlinePurple'
+					variant='outlineSurface'
 					onClick={() => audioFileInputRef.current?.click()}
 					disabled={disabled}
 				>

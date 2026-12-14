@@ -112,11 +112,11 @@ export function SavedPoemsSection({
 							p={3}
 							pr={{ base: 14, md: 3 }}
 							border='1px solid'
-							borderColor='purple.700'
+							borderColor='border'
 							borderRadius='md'
 							_hover={{
 								bg: 'rgba(255, 255, 255, 0.04)',
-								borderColor: 'purple.500',
+								borderColor: 'borderHover',
 							}}
 							animationName='slide-from-bottom, fade-in'
 							animationDuration='320ms'

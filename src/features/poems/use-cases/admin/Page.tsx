@@ -153,9 +153,9 @@ export function AdminPage() {
 						<Portal>
 							<Menu.Positioner>
 								<Menu.Content
-									bg='rgba(27, 0, 25, 0.98)'
+									bg='elevated'
 									border='1px solid'
-									borderColor='purple.700'
+									borderColor='border'
 									borderRadius='lg'
 									backdropFilter='blur(6px)'
 									minW='220px'

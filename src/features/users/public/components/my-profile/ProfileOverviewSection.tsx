@@ -40,7 +40,7 @@ export function ProfileOverviewSection({
 		},
 		_focusVisible: {
 			borderColor: 'pink.300',
-			boxShadow: '0 0 0 3px rgba(255, 143, 189, 1)',
+			boxShadow: '0 0 0 3px rgba(231, 160, 185, 1)',
 			bg: 'rgba(255, 255, 255, 0.06)',
 		},
 		_focus: {

@@ -112,7 +112,7 @@ export function ModerationPoemCard({
 					<IconButton
 						aria-label={expanded ? 'Hide full text' : 'Show full text'}
 						size='sm'
-						variant='outlinePurple'
+						variant='outlineSurface'
 						colorPalette='gray'
 						alignSelf='flex-start'
 						disabled={isRemoving}
@@ -126,7 +126,7 @@ export function ModerationPoemCard({
 							gap={2}
 							pt={2}
 							borderTop='1px solid'
-							borderColor='purple.700'
+							borderColor='border'
 							w='full'
 						>
 							<Text textStyle='label' color='pink.200'>
@@ -144,7 +144,7 @@ export function ModerationPoemCard({
 							pt={4}
 							mt={2}
 							borderTop='1px solid'
-							borderColor='purple.700'
+							borderColor='border'
 						>
 							<Text textStyle='label' color='pink.200'>
 								Confirm rejection
@@ -165,7 +165,7 @@ export function ModerationPoemCard({
 								_hover={{ borderColor: 'borderHover' }}
 								_focusVisible={{
 									borderColor: 'pink.300',
-									boxShadow: '0 0 0 5px rgba(255, 143, 189, 0.25)',
+									boxShadow: '0 0 0 5px rgba(231, 160, 185, 0.25)',
 								}}
 								minH='96px'
 							/>
@@ -175,7 +175,7 @@ export function ModerationPoemCard({
 							<HStack gap={2} flexWrap='wrap' pt={1}>
 								<Button
 									size='sm'
-									variant='outlinePurple'
+									variant='outlineSurface'
 									colorPalette='gray'
 									disabled={isPending}
 									onClick={() => {
@@ -209,7 +209,7 @@ export function ModerationPoemCard({
 				</VStack>
 
 				{poem.audioUrl ? (
-					<VStack align='stretch' gap={2} pt={2} borderTop='1px solid' borderColor='purple.700'>
+					<VStack align='stretch' gap={2} pt={2} borderTop='1px solid' borderColor='border'>
 						<Text textStyle='label' color='pink.200'>
 							Audio
 						</Text>
@@ -222,7 +222,7 @@ export function ModerationPoemCard({
 						{showRejectForm ? (
 							<Button
 								size='sm'
-								variant='outlinePurple'
+								variant='outlineSurface'
 								colorPalette='gray'
 								disabled={isRemoving}
 								onClick={() => setShowRejectForm(false)}

@@ -53,32 +53,32 @@ export const buttonRecipe = defineRecipe({
 				borderColor: 'border',
 				background: 'elevated',
 				_hover: {
-					background: 'purple.700',
-					borderColor: 'purple.500',
+					background: 'elevated',
+					borderColor: 'borderHover',
 				},
 				_active: {
-					background: 'purple.800',
+					background: 'surface',
 				},
 			},
-			solidPurple: {
-				bg: 'purple.700',
-				color: 'white',
-				borderColor: 'purple.600',
-				boxShadow: '0 4px 14px rgba(58, 33, 56, 0.3)',
+			solidAccent: {
+				bg: 'accent',
+				color: 'background',
+				borderColor: 'accent',
+				boxShadow: '0 4px 14px rgba(0, 0, 0, 0.18)',
 				_hover: {
-					bg: 'purple.600',
-					boxShadow: '0 8px 20px rgba(58, 33, 56, 0.4)',
+					bg: 'pink.300',
+					boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)',
 					transform: 'translateY(-1px)',
 				},
 				_active: {
-					bg: 'purple.800',
+					bg: 'pink.400',
 					transform: 'translateY(1px) scale(0.99)',
-					boxShadow: '0 2px 10px rgba(58, 33, 56, 0.35)',
+					boxShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
 				},
 			},
 			solidPink: {
 				bg: 'pink.200',
-				color: 'purple.950',
+				color: 'background',
 				borderColor: 'pink.200',
 				_hover: {
 					bg: 'pink.300',
@@ -87,21 +87,21 @@ export const buttonRecipe = defineRecipe({
 				_active: {
 					bg: 'pink.400',
 					borderColor: 'pink.400',
-					boxShadow: '0 2px 10px rgba(122, 19, 66, 0.3)',
+					boxShadow: '0 2px 10px rgba(0, 0, 0, 0.18)',
 				},
 			},
-			outlinePurple: {
+			outlineSurface: {
 				bg: 'transparent',
-				color: 'purple.200',
-				borderColor: 'purple.500',
+				color: 'muted',
+				borderColor: 'borderHover',
 				_hover: {
-					bg: 'purple.900',
+					bg: 'elevated',
 					color: 'pink.200',
 					borderColor: 'pink.400',
 					transform: 'translateY(-1px)',
 				},
 				_active: {
-					bg: 'purple.800',
+					bg: 'surface',
 					transform: 'translateY(1px) scale(0.99)',
 				},
 			},
@@ -110,13 +110,13 @@ export const buttonRecipe = defineRecipe({
 				color: 'pink.300',
 				borderColor: 'transparent',
 				_hover: {
-					bg: 'purple.900',
+					bg: 'elevated',
 					color: 'pink.200',
-					borderColor: 'purple.700',
+					borderColor: 'border',
 					transform: 'translateY(-1px)',
 				},
 				_active: {
-					bg: 'purple.800',
+					bg: 'surface',
 					transform: 'translateY(1px) scale(0.99)',
 				},
 			},

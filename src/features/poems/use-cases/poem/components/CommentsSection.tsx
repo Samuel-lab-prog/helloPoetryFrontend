@@ -197,7 +197,7 @@ export const CommentsSection = memo(function CommentsSection({
 				)}
 			</Flex>
 
-			<Box borderTop='1px solid' borderColor='purple.700' pt={2}>
+			<Box borderTop='1px solid' borderColor='border' pt={2}>
 				<AsyncState
 					isLoading={isLoadingComments}
 					isError={isCommentsError}
@@ -247,7 +247,7 @@ export const CommentsSection = memo(function CommentsSection({
 				{hasMoreComments && (
 					<Flex justify='center' mt={4}>
 						<Button
-							variant='outlinePurple'
+							variant='outlineSurface'
 							size='xs'
 							onClick={() => {
 								void onLoadMoreComments();

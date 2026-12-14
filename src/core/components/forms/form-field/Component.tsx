@@ -102,7 +102,7 @@ export function FormField<T extends FieldValues>({
 								borderColor: hasError ? 'error' : 'pink.300',
 								boxShadow: hasError
 									? '0 0 0 3px rgba(239, 68, 68, 1)'
-									: '0 0 0 3px rgba(255, 143, 189, 1)',
+									: '0 0 0 3px rgba(231, 160, 185, 1)',
 								bg: 'rgba(255, 255, 255, 0.06)',
 							}}
 							_focus={{

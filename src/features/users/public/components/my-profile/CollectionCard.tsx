@@ -150,7 +150,7 @@ export function CollectionCard({
 
 	return (
 		<Box
-			borderColor='purple.700'
+			borderColor='border'
 			borderRadius='md'
 			position='relative'
 			opacity={removingCollection ? 0.4 : 1}
@@ -217,13 +217,13 @@ export function CollectionCard({
 								pb={8}
 								overflow='hidden'
 								border='1px solid'
-								borderColor='purple.800'
+								borderColor='border'
 								borderRadius='md'
 								position='relative'
 								transition='background-color 0.2s ease, border-color 0.2s ease, max-height 0.2s ease, opacity 0.18s ease, transform 0.2s ease'
 								_hover={{
 									bg: 'rgba(255, 255, 255, 0.03)',
-									borderColor: 'purple.600',
+									borderColor: 'border',
 								}}
 								opacity={isRemoving ? 0 : 1}
 								transform={isRemoving ? 'translateY(-6px)' : undefined}

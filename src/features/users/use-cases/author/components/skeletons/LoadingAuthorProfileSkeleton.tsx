@@ -4,7 +4,7 @@ export const LoadingAuthorProfileSkeleton = (
 	<Flex
 		p={5}
 		border='1px solid'
-		borderColor='purple.700'
+		borderColor='border'
 		borderRadius='xl'
 		bg='rgba(255, 255, 255, 0.02)'
 		backdropFilter='blur(4px)'

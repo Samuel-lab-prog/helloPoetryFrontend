@@ -31,7 +31,7 @@ export function LoadingPoemSkeleton({ variant = 'default' }: LoadingPoemSkeleton
 				<Box
 					bg='rgba(255,255,255,0.04)'
 					border='1px solid'
-					borderColor='purple.700'
+					borderColor='border'
 					borderRadius='2xl'
 					p={{ base: 5, md: 8 }}
 					boxShadow='0 30px 80px rgba(0,0,0,0.45)'
@@ -48,7 +48,7 @@ export function LoadingPoemSkeleton({ variant = 'default' }: LoadingPoemSkeleton
 			<Box
 				p={{ base: 4, md: 6 }}
 				border='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				borderRadius='2xl'
 				bg='linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)'
 			>
@@ -64,7 +64,7 @@ export function LoadingPoemSkeleton({ variant = 'default' }: LoadingPoemSkeleton
 						<Skeleton height='10px' width='40%' />
 						<Skeleton height='10px' width='34%' />
 					</Flex>
-					<Flex mt={1} pt={5} borderTop='1px solid' borderColor='purple.700' align='center' gap={3}>
+					<Flex mt={1} pt={5} borderTop='1px solid' borderColor='border' align='center' gap={3}>
 						<Skeleton boxSize='42px' borderRadius='full' />
 						<Flex direction='column' gap={2} flex='1'>
 							<Skeleton height='10px' width='20%' />
@@ -79,7 +79,7 @@ export function LoadingPoemSkeleton({ variant = 'default' }: LoadingPoemSkeleton
 			<Box
 				p={{ base: 4, md: 6 }}
 				border='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				borderRadius='xl'
 				bg='rgba(255, 255, 255, 0.03)'
 			>

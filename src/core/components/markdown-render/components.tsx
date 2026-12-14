@@ -91,7 +91,7 @@ export const components: Components = {
 	),
 
 	mark: ({ children }) => (
-		<Mark as='mark' bg='pink.200' color='purple.900' textStyle='body'>
+		<Mark as='mark' bg='pink.200' color='background' textStyle='body'>
 			{children}
 		</Mark>
 	),
@@ -126,7 +126,7 @@ export const components: Components = {
 			borderRadius='md'
 			bg='rgba(255, 255, 255, 0.04)'
 			border='1px solid'
-			borderColor='purple.700'
+			borderColor='border'
 			overflowX='auto'
 		>
 			{children}
@@ -172,5 +172,5 @@ export const components: Components = {
 			{children}
 		</Box>
 	),
-	hr: () => <Box as='hr' my={6} borderColor='purple.700' />,
+	hr: () => <Box as='hr' my={6} borderColor='border' />,
 };

@@ -171,7 +171,7 @@ export function PoemAudioPlayer({ src, title = 'Poem audio' }: PoemAudioPlayerPr
 				<Flex align='center' gap={2}>
 					<Button
 						size='sm'
-						variant='outlinePurple'
+						variant='outlineSurface'
 						aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
 						onClick={togglePlay}
 					>

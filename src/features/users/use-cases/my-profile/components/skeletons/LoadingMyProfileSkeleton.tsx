@@ -8,11 +8,7 @@ export const LoadingMyProfileSkeleton = (
 			<Skeleton height='32px' width='40px' borderRadius='md' />
 		</Flex>
 
-		<Surface
-			p={{ base: 5, md: 6 }}
-			variant='gradient'
-			bg='linear-gradient(145deg, rgba(122,19,66,0.18) 0%, rgba(27,0,25,0.34) 100%)'
-		>
+		<Surface p={{ base: 5, md: 6 }} variant='gradient' bg='surface'>
 			<Flex justify='space-between' align='start' direction={{ base: 'column', md: 'row' }} gap={4}>
 				<HStack align='start' gap={4} w='full' flex='1'>
 					<Skeleton boxSize={{ base: '5.5rem', md: '7.5rem' }} borderRadius='full' />
@@ -38,7 +34,7 @@ export const LoadingMyProfileSkeleton = (
 					minW={{ base: '140px', md: '160px' }}
 					p={4}
 					border='1px solid'
-					borderColor='purple.700'
+					borderColor='border'
 					borderRadius='md'
 				>
 					<Skeleton height='12px' width='70%' mb={2} />
@@ -60,7 +56,7 @@ export const LoadingMyProfileSkeleton = (
 						justify='space-between'
 						p={3}
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 						borderRadius='md'
 						gap={3}
 					>
@@ -88,7 +84,7 @@ export const LoadingMyProfileSkeleton = (
 						key={`my-poems-skeleton-${index}`}
 						p={3}
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 						borderRadius='md'
 					>
 						<Skeleton height='14px' width='220px' mb={2} />
@@ -110,7 +106,7 @@ export const LoadingMyProfileSkeleton = (
 						key={`collections-skeleton-${index}`}
 						p={3}
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 						borderRadius='md'
 					>
 						<Skeleton height='14px' width='200px' mb={2} />
@@ -131,7 +127,7 @@ export const LoadingMyProfileSkeleton = (
 						key={`saved-poems-skeleton-${index}`}
 						p={3}
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 						borderRadius='md'
 					>
 						<Skeleton height='14px' width='220px' mb={2} />

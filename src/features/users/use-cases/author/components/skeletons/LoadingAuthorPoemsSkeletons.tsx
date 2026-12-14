@@ -6,7 +6,7 @@ export const LoadingAuthorPoemsSkeletons = (
 			<Box
 				key={`author-poem-skeleton-${index}`}
 				borderTop='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				w='full'
 				pt={2}
 				pb={1}

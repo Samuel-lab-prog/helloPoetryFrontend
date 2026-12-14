@@ -6,7 +6,7 @@ export const LoadingNotificationsSkeletons = (
 			<Box
 				key={`notification-skeleton-${index}`}
 				borderTop='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				_first={{ borderTop: 'none' }}
 				py={2}
 				px={4}

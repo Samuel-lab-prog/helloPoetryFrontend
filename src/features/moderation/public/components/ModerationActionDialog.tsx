@@ -88,7 +88,7 @@ export function ModerationActionDialog({
 				position='fixed'
 				inset={0}
 				zIndex={1400}
-				bg='rgba(8, 0, 12, 0.68)'
+				bg='rgba(0, 0, 0, 0.68)'
 				backdropFilter='blur(4px)'
 				display='flex'
 				alignItems='center'
@@ -103,9 +103,9 @@ export function ModerationActionDialog({
 					w='full'
 					maxW='md'
 					border='1px solid'
-					borderColor='purple.700'
+					borderColor='border'
 					borderRadius='xl'
-					bg='rgba(27, 0, 25, 0.98)'
+					bg='surface'
 					boxShadow='0 22px 60px rgba(0, 0, 0, 0.48)'
 					p={{ base: 4, md: 5 }}
 					onClick={(event) => event.stopPropagation()}
@@ -137,7 +137,7 @@ export function ModerationActionDialog({
 									_hover={{ borderColor: 'borderHover' }}
 									_focusVisible={{
 										borderColor: 'pink.300',
-										boxShadow: '0 0 0 5px rgba(255, 143, 189, 0.25)',
+										boxShadow: '0 0 0 5px rgba(231, 160, 185, 0.25)',
 									}}
 								/>
 								<Field.HelperText color='pink.200'>Leave 7 for the default.</Field.HelperText>
@@ -162,7 +162,7 @@ export function ModerationActionDialog({
 									_hover={{ borderColor: 'borderHover' }}
 									_focusVisible={{
 										borderColor: 'pink.300',
-										boxShadow: '0 0 0 5px rgba(255, 143, 189, 0.25)',
+										boxShadow: '0 0 0 5px rgba(231, 160, 185, 0.25)',
 									}}
 								/>
 								<Field.HelperText color={reasonIsValid ? 'pink.200' : 'red.300'}>
@@ -174,7 +174,7 @@ export function ModerationActionDialog({
 						<Flex justify='flex-end' gap={2} wrap='wrap'>
 							<Button
 								size='sm'
-								variant='outlinePurple'
+								variant='outlineSurface'
 								colorPalette='gray'
 								onClick={onClose}
 								disabled={isSubmitting}

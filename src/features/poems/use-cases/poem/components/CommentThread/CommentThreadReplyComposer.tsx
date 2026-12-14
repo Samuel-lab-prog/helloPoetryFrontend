@@ -21,7 +21,7 @@ export function CommentThreadReplyComposer({
 	onSubmit,
 }: CommentThreadReplyComposerProps) {
 	return (
-		<Box mt={3} pl={4} borderLeft='1px solid' borderColor='purple.700'>
+		<Box mt={3} pl={4} borderLeft='1px solid' borderColor='border'>
 			<Flex direction='column' gap={2}>
 				<Textarea
 					value={replyInput}

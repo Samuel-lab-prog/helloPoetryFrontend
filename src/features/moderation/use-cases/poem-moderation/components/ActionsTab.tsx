@@ -20,7 +20,7 @@ export function ActionsTab() {
 					</Heading>
 					<RemovePoemForm />
 				</Box>
-				<Box borderTop='1px solid' borderColor='purple.700' pt={5}>
+				<Box borderTop='1px solid' borderColor='border' pt={5}>
 					<Heading as='h3' textStyle='h5' mb={3}>
 						Ban user
 					</Heading>

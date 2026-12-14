@@ -17,11 +17,11 @@ export function PoemDedication({ dedicationUsers }: PoemDedicationProps) {
 			bottom={{ base: 4, md: 5 }}
 			right={{ base: 4, md: 6 }}
 			textAlign='right'
-			color='purple.200'
+			color='muted'
 			opacity={0.9}
 			pointerEvents='auto'
 		>
-			<Text textStyle='label' color='purple.200'>
+			<Text textStyle='label' color='muted'>
 				Dedicated to
 			</Text>
 			<Text textStyle='body' fontSize={{ base: '0.95rem', md: '1rem' }} color='pink.200'>

@@ -140,7 +140,7 @@ export function CollectionsSection({
 							key={collection.id}
 							direction='column'
 							borderTop='2px solid'
-							borderColor='purple.700'
+							borderColor='border'
 							pt={4}
 						>
 							<CollectionCard

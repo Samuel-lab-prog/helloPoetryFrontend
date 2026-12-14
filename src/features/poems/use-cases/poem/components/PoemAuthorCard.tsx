@@ -49,7 +49,7 @@ export const PoemAuthorCard = memo(function PoemAuthorCard({
 			direction='column'
 			borderTop={embedded ? '1px solid' : undefined}
 			border={embedded ? undefined : '1px solid'}
-			borderColor='purple.700'
+			borderColor='border'
 			borderRadius={embedded ? undefined : 'lg'}
 			bg={embedded ? 'transparent' : 'rgba(255, 255, 255, 0.02)'}
 		>

@@ -128,7 +128,7 @@ export function PoetsSearchView() {
 										key={poet.id}
 										{...getStaggeredEntryAnimationStyle(index)}
 										borderTop='1px solid'
-										borderColor='purple.700'
+										borderColor='border'
 										pt={0}
 										_first={{ borderTop: 'none' }}
 									>

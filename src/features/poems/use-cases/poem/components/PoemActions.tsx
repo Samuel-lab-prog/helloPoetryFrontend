@@ -47,7 +47,7 @@ export const PoemActions = memo(function PoemActions({
 					color: 'pink.200',
 					...(likedPoem ? { transform: 'translateY(-1px)' } : {}),
 				}}
-				_active={{ bg: 'purple.800', ...(likedPoem ? { transform: 'scale(0.98)' } : {}) }}
+				_active={{ bg: 'surface', ...(likedPoem ? { transform: 'scale(0.98)' } : {}) }}
 				animation={likedPoem ? `${likePulse} 220ms ease` : undefined}
 				onClick={() => {
 					if (isUpdatingLike) return;
@@ -65,7 +65,7 @@ export const PoemActions = memo(function PoemActions({
 				color={isSaved ? 'pink.200' : 'muted'}
 				minW='auto'
 				_hover={{ bg: 'elevated', color: 'pink.200' }}
-				_active={{ bg: 'purple.800' }}
+				_active={{ bg: 'surface' }}
 				disabled={isSavingPoem}
 				onClick={() => {
 					if (isSavingPoem) return;

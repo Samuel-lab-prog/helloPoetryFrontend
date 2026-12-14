@@ -142,7 +142,7 @@ export const CommentThread = memo(function CommentThread({
 				id={`comment-${comment.id}`}
 				py={3}
 				borderTop={hideTopBorder ? 'none' : '1px solid'}
-				borderColor={hideTopBorder ? 'transparent' : 'purple.700'}
+				borderColor={hideTopBorder ? 'transparent' : 'border'}
 				ml={0}
 				w='full'
 			>

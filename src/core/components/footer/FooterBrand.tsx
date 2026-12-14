@@ -10,7 +10,7 @@ export function FooterBrand() {
 					display='grid'
 					placeItems='center'
 					borderRadius='full'
-					bg='linear-gradient(135deg, {colors.purple.600}, {colors.pink.400})'
+					bg='accent'
 					color='white'
 					fontWeight='700'
 					fontSize='sm'

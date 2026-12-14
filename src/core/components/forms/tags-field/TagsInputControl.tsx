@@ -51,9 +51,9 @@ export function TagsInputControl({
 				disabled={disabled}
 				css={{
 					"& [data-scope='tags-input'][data-part='item']": {
-						background: 'rgba(122, 19, 66, 0.7) !important',
-						color: 'var(--chakra-colors-pink-50) !important',
-						borderColor: 'var(--chakra-colors-pink-400) !important',
+						background: 'var(--chakra-colors-elevated) !important',
+						color: 'var(--chakra-colors-text) !important',
+						borderColor: 'var(--chakra-colors-border) !important',
 					},
 					"& [data-scope='tags-input'][data-part='itemPreview']": {
 						background: 'transparent !important',
@@ -81,7 +81,7 @@ export function TagsInputControl({
 						borderColor: hasError ? 'error' : 'pink.300',
 						boxShadow: hasError
 							? '0 0 0 5px rgba(239, 68, 68, 0.25)'
-							: '0 0 0 5px rgba(255, 143, 189, 0.25)',
+							: '0 0 0 5px rgba(231, 160, 185, 0.25)',
 						bg: 'rgba(255, 255, 255, 0.04)',
 					}}
 				>
@@ -91,20 +91,20 @@ export function TagsInputControl({
 								key={index}
 								index={index}
 								value={tag}
-								bg='rgba(122, 19, 66, 0.7)'
-								color='pink.50'
+								bg='elevated'
+								color='text'
 								border='1px solid'
-								borderColor='pink.400'
+								borderColor='border'
 								borderRadius='full'
 								animationName='fade-in'
 								animationDuration='180ms'
 								_highlighted={{
-									bg: 'rgba(154, 26, 83, 0.82)',
-									color: 'pink.50',
+									bg: 'rgba(231, 160, 185, 0.14)',
+									color: 'text',
 								}}
 								_selected={{
-									bg: 'rgba(154, 26, 83, 0.82)',
-									color: 'pink.50',
+									bg: 'rgba(231, 160, 185, 0.14)',
+									color: 'text',
 								}}
 							>
 								<TagsInput.ItemPreview

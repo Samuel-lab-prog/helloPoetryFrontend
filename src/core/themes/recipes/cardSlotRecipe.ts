@@ -68,40 +68,40 @@ export const cardSlotRecipe = defineSlotRecipe({
 			surface: {
 				root: {
 					bg: 'rgba(255, 255, 255, 0.02)',
-					borderColor: 'purple.700',
+					borderColor: 'border',
 					backdropFilter: 'blur(4px)',
 				},
 			},
 			interactive: {
 				root: {
 					bg: 'rgba(255, 255, 255, 0.02)',
-					borderColor: 'purple.700',
+					borderColor: 'border',
 					backdropFilter: 'blur(4px)',
 					_hover: {
-						borderColor: 'purple.500',
+						borderColor: 'borderHover',
 						bg: 'rgba(255, 255, 255, 0.04)',
 						transform: 'translateY(-2px)',
-						boxShadow: '0 10px 28px rgba(58, 33, 56, 0.35)',
+						boxShadow: '0 10px 28px rgba(0, 0, 0, 0.22)',
 					},
 					_focusWithin: {
 						borderColor: 'pink.400',
 						bg: 'rgba(255, 255, 255, 0.06)',
-						boxShadow: '0 10px 28px rgba(58, 33, 56, 0.35)',
+						boxShadow: '0 10px 28px rgba(0, 0, 0, 0.22)',
 					},
 				},
 			},
 			elevated: {
 				root: {
 					bg: 'rgba(255, 255, 255, 0.03)',
-					borderColor: 'purple.600',
+					borderColor: 'border',
 					backdropFilter: 'blur(6px)',
-					boxShadow: '0 12px 32px rgba(18, 0, 17, 0.3)',
+					boxShadow: '0 12px 32px rgba(0, 0, 0, 0.24)',
 				},
 			},
 			subtle: {
 				root: {
 					bg: 'rgba(255, 255, 255, 0.01)',
-					borderColor: 'purple.800',
+					borderColor: 'border',
 				},
 			},
 			danger: {

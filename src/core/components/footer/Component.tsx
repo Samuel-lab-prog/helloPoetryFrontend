@@ -1,4 +1,4 @@
-﻿import { Box, Flex, Grid, GridItem, Text, VStack } from '@chakra-ui/react';
+import { Box, Flex, Grid, GridItem, Text, VStack } from '@chakra-ui/react';
 
 import { FooterBrand } from './FooterBrand';
 import { FooterCommunity } from './FooterCommunity';
@@ -17,8 +17,8 @@ export function Footer({ links }: FooterProps) {
 			px={{ base: 4, md: 4 }}
 			pb={{ base: 'calc(92px + env(safe-area-inset-bottom, 0px))', md: 8 }}
 			pt={0}
-			borderColor='purple.700'
-			bg='linear-gradient(180deg, rgba(18,0,17,0.75) 0%, rgba(18,0,17,0.92) 100%)'
+			borderColor='border'
+			bg='surface'
 		>
 			<Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={8}>
 				<GridItem colSpan={{ base: 2, md: 1 }}>
@@ -40,7 +40,7 @@ export function Footer({ links }: FooterProps) {
 				mt={8}
 				pt={4}
 				borderTop='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				justify='space-between'
 				align={{ base: 'start', md: 'center' }}
 				direction={{ base: 'column', md: 'row' }}

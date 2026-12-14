@@ -64,7 +64,7 @@ export function FileField<T extends FieldValues>({
 							<Button
 								as='label'
 								size='sm'
-								variant='outlinePurple'
+								variant='outlineSurface'
 								cursor='pointer'
 								disabled={disabled}
 							>

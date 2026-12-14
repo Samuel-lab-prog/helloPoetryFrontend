@@ -186,35 +186,28 @@ export function PoemCard({
 			p={{ base: 4, md: 6 }}
 			h='full'
 			border='1px solid'
-			borderColor='purple.700'
+			borderColor='border'
 			borderRadius='xl'
 			bg='rgba(255, 255, 255, 0.02)'
 			backdropFilter='blur(4px)'
 			overflow='hidden'
 			transition='background-color 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease, transform 0.2s ease'
 			_hover={{
-				borderColor: 'purple.500',
+				borderColor: 'borderHover',
 				bg: 'rgba(255, 255, 255, 0.04)',
 				transform: 'translateY(-2px)',
-				boxShadow: '0 10px 28px rgba(58, 33, 56, 0.35)',
+				boxShadow: '0 10px 28px rgba(0, 0, 0, 0.22)',
 			}}
 			_focusWithin={{
 				borderColor: 'pink.400',
 				bg: 'rgba(255, 255, 255, 0.06)',
-				boxShadow: '0 10px 28px rgba(58, 33, 56, 0.35)',
+				boxShadow: '0 10px 28px rgba(0, 0, 0, 0.22)',
 			}}
 			animationName='fade-in'
 			animationDuration='320ms'
 			animationTimingFunction='ease-out'
 		>
-			<Box
-				position='absolute'
-				top='0'
-				left='0'
-				right='0'
-				h='2px'
-				bgGradient='linear(to-r, purple.500, pink.400)'
-			/>
+			<Box position='absolute' top='0' left='0' right='0' h='2px' bg='accent' />
 
 			<Card.Header p={0} mb={{ base: 2, md: 2 }} gap={1}>
 				<Flex align='start' justify='space-between' gap={2}>

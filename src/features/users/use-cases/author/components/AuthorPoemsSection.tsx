@@ -38,7 +38,7 @@ export function AuthorPoemsSection({ poems, isLoading, isError }: AuthorPoemsSec
 						<Flex
 							p={4}
 							border='1px solid'
-							borderColor='purple.700'
+							borderColor='border'
 							borderRadius='xl'
 							bg='rgba(255, 255, 255, 0.02)'
 						>
@@ -49,7 +49,7 @@ export function AuthorPoemsSection({ poems, isLoading, isError }: AuthorPoemsSec
 						<Flex
 							p={4}
 							border='1px solid'
-							borderColor='purple.700'
+							borderColor='border'
 							borderRadius='xl'
 							bg='rgba(255, 255, 255, 0.02)'
 						>
@@ -70,17 +70,17 @@ export function AuthorPoemsSection({ poems, isLoading, isError }: AuthorPoemsSec
 									<NavLink to={`/poems/${poem.slug}/${poem.id}`}>
 										<Box
 											borderBottom='1px solid'
-											borderColor='purple.700'
+											borderColor='border'
 											w='full'
 											py={3}
 											transition='background 0.2s ease, border-color 0.2s ease'
 											_hover={{
 												bg: 'rgba(255, 255, 255, 0.03)',
-												borderColor: 'purple.500',
+												borderColor: 'borderHover',
 											}}
 											_focusVisible={{
 												outline: 'none',
-												boxShadow: '0 0 0 2px rgba(255, 143, 189, 0.35)',
+												boxShadow: '0 0 0 2px rgba(231, 160, 185, 0.35)',
 												bg: 'rgba(255, 255, 255, 0.04)',
 											}}
 											animationName='slide-from-bottom, fade-in'

@@ -84,7 +84,7 @@ export function ProfileEditFields({
 					<Button
 						as='label'
 						size={{ base: 'xs', md: 'sm' }}
-						variant='outlinePurple'
+						variant='outlineSurface'
 						cursor='pointer'
 					>
 						Choose file

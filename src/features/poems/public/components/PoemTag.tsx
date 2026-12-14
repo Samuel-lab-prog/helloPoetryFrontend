@@ -17,7 +17,7 @@ export function Tag({ children }: TagProps) {
 			fontWeight='medium'
 			color='pink.100'
 			border='1px solid'
-			borderColor='purple.500'
+			borderColor='borderHover'
 			bg='rgba(255, 255, 255, 0.05)'
 			transition='all 0.2s ease'
 			_hover={{

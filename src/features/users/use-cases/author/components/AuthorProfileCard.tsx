@@ -118,7 +118,7 @@ export function AuthorProfileCard({
 						borderRadius='full'
 						bg='rgba(255,255,255,0.04)'
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 					>
 						<Text textStyle='smaller' color='pink.100'>
 							{author.stats.poemsCount} poems
@@ -130,7 +130,7 @@ export function AuthorProfileCard({
 						borderRadius='full'
 						bg='rgba(255,255,255,0.04)'
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 					>
 						<Text textStyle='smaller' color='pink.100'>
 							{author.stats.commentsCount} comments
@@ -142,7 +142,7 @@ export function AuthorProfileCard({
 						borderRadius='full'
 						bg='rgba(255,255,255,0.04)'
 						border='1px solid'
-						borderColor='purple.700'
+						borderColor='border'
 					>
 						<Text textStyle='smaller' color='pink.100'>
 							{author.stats.friendsCount} friends

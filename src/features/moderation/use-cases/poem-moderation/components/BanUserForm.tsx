@@ -175,7 +175,7 @@ export function BanUserForm({ authClient }: { authClient: AuthClientPreview }) {
 								}}
 								_focusWithin={{
 									borderColor: 'pink.300',
-									boxShadow: '0 0 0 5px rgba(255, 143, 189, 0.25)',
+									boxShadow: '0 0 0 5px rgba(231, 160, 185, 0.25)',
 									bg: 'rgba(255, 255, 255, 0.06)',
 								}}
 							>
@@ -194,9 +194,9 @@ export function BanUserForm({ authClient }: { authClient: AuthClientPreview }) {
 							<Portal>
 								<Combobox.Positioner>
 									<Combobox.Content
-										bg='rgba(27, 0, 25, 0.98)'
+										bg='elevated'
 										border='1px solid'
-										borderColor='purple.700'
+										borderColor='border'
 										borderRadius='md'
 										backdropFilter='blur(6px)'
 										overflow='hidden'
@@ -214,7 +214,7 @@ export function BanUserForm({ authClient }: { authClient: AuthClientPreview }) {
 												item={item}
 												color='pink.100'
 												_hover={{ bg: 'rgba(255, 255, 255, 0.06)' }}
-												_highlighted={{ bg: 'rgba(255, 143, 189, 0.14)' }}
+												_highlighted={{ bg: 'rgba(231, 160, 185, 0.14)' }}
 											>
 												@{item.nickname}
 												<Combobox.ItemIndicator color='pink.200' />
@@ -242,7 +242,7 @@ export function BanUserForm({ authClient }: { authClient: AuthClientPreview }) {
 					_hover={{ borderColor: 'borderHover' }}
 					_focusVisible={{
 						borderColor: 'pink.300',
-						boxShadow: '0 0 0 5px rgba(255, 143, 189, 0.25)',
+						boxShadow: '0 0 0 5px rgba(231, 160, 185, 0.25)',
 					}}
 					minH='96px'
 				/>

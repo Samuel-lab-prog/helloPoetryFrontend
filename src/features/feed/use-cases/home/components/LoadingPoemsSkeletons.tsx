@@ -6,7 +6,7 @@ export const LoadingPoemsSkeletons = (
 			<Box
 				key={`feed-poem-skeleton-${index}`}
 				borderTop='1px solid'
-				borderColor='purple.700'
+				borderColor='border'
 				_first={{ borderTop: 'none' }}
 				pt={3}
 				px={{ base: 3.5, md: 4 }}
