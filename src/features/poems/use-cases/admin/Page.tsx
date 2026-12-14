@@ -114,8 +114,6 @@ export function AdminPage() {
 			w='full'
 			maxW='2xl'
 			mx='auto'
-			overflowY='auto'
-			scrollbarGutter='stable'
 			gap={0}
 			onFocusCapture={(event) => scrollFocusedControlIntoView(event.target)}
 		>
