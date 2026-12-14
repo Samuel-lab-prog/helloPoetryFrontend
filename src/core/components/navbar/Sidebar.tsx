@@ -30,6 +30,8 @@ export function NavbarSidebar({
 			p={4}
 			scrollbarGutter='stable'
 			bg='background'
+			borderRightWidth='1px'
+			borderColor='border'
 		>
 			<Flex direction='column' gap={8}>
 				<VStack gap={2} align='stretch' w='full'>
