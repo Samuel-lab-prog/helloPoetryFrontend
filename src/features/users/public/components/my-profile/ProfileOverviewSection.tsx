@@ -121,7 +121,7 @@ export function ProfileOverviewSection({
 				<Flex
 					justify='space-between'
 					align='start'
-					direction={{ base: 'column', md: 'row' }}
+					direction={isEditingProfile ? 'column' : { base: 'column', md: 'row' }}
 					gap={{ base: 3, md: 4 }}
 				>
 					<Flex align='start' gap={{ base: 3, md: 5 }} flex='1' w='full' minW={0}>
@@ -161,10 +161,11 @@ export function ProfileOverviewSection({
 						direction='column'
 						gap={1.5}
 						w={{ base: 'full', md: 'auto' }}
-						position={{ base: 'static', md: 'absolute' }}
-						top={{ md: 5 }}
-						right={{ md: 5 }}
+						position={isEditingProfile ? 'static' : { base: 'static', md: 'absolute' }}
+						top={isEditingProfile ? undefined : { md: 5 }}
+						right={isEditingProfile ? undefined : { md: 5 }}
 						mt={{ base: 3, md: 0 }}
+						alignSelf={isEditingProfile ? 'flex-end' : undefined}
 					>
 						{isEditingProfile ? (
 							<>
