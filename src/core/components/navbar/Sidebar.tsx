@@ -41,7 +41,7 @@ export function NavbarSidebar({
 								link.to !== '/notifications' && link.to !== '/login' && link.to !== '/register',
 						)
 						.map((link) => (
-							<Link asChild variant='nav' size='sm' key={link.label}>
+							<Link asChild variant='nav' size='md' key={link.label}>
 								<NavLink
 									to={link.to}
 									onClick={() => {
@@ -53,7 +53,7 @@ export function NavbarSidebar({
 									<HStack gap={2} justify='space-between' w='full'>
 										<HStack gap={2}>
 											<Icon as={getLinkIcon(link.to)} boxSize={4} />
-											<Text fontSize='md' lineHeight='short'>
+											<Text fontSize='xl' fontWeight='medium' lineHeight='short'>
 												{link.label}
 											</Text>
 										</HStack>
