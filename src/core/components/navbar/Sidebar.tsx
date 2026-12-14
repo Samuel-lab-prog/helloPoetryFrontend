@@ -53,7 +53,7 @@ export function NavbarSidebar({
 									<HStack gap={2} justify='space-between' w='full'>
 										<HStack gap={2}>
 											<Icon as={getLinkIcon(link.to)} boxSize={4} />
-											<Text fontSize='sm' lineHeight='short'>
+											<Text fontSize='md' lineHeight='short'>
 												{link.label}
 											</Text>
 										</HStack>
