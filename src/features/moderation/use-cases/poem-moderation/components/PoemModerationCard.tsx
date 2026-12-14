@@ -54,7 +54,7 @@ export function ModerationPoemCard({
 			display='grid'
 			gridTemplateRows={isRemoving ? '0fr' : '1fr'}
 			overflow='hidden'
-			py={isRemoving ? 0 : undefined}
+			{...(isRemoving ? { py: 0 } : {})}
 			opacity={isRemoving ? 0 : 1}
 			transform={isRemoving ? 'translateY(-6px)' : 'translateY(0)'}
 			pointerEvents={isRemoving ? 'none' : 'auto'}
