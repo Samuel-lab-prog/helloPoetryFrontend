@@ -53,7 +53,7 @@ export function PoetsSearchView() {
 				mx='auto'
 			>
 				<VStack as='section' w='full' align='stretch' gap={{ base: 0 }}>
-					<Box px={4}>
+					<Box px={4} pt={{ base: 3, md: 5 }}>
 						<SearchInput
 							label='Search poets'
 							value={searchNickname}
