@@ -26,6 +26,11 @@ function mockFetchJsonResponse({
 
 	globalThis.fetch = vi.fn(async () => response) as typeof fetch;
 }
+
+function createQueuedFetch(responses: Response[]) {
+	return vi.fn(async () => responses.shift()!);
+}
+
 describe('UTIL', () => {
 	describe('createHTTPRequest', () => {
 		beforeEach(() => {
@@ -88,6 +93,74 @@ describe('UTIL', () => {
 					body: JSON.stringify({ name: 'Ana' }),
 				}),
 			);
+		});
+
+		it('uses the bootstrap response token when the API cookie is cross-site', async () => {
+			const baseUrl = import.meta.env.VITE_API_URL;
+			globalThis.document = { cookie: '' } as Document;
+			const responses = [
+				new Response(JSON.stringify({ id: 1 }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+				new Response(JSON.stringify({ csrfToken: 'cross-site-token' }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+				new Response(JSON.stringify({ id: 2 }), {
+					status: 201,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+			];
+			const fetch = createQueuedFetch(responses);
+			globalThis.fetch = fetch as typeof globalThis.fetch;
+
+			await createHTTPRequest({ path: '/auth/login', method: 'POST', body: {} });
+			await createHTTPRequest({ path: '/auth/csrf' });
+			await createHTTPRequest({ path: '/users', method: 'POST', body: {} });
+
+			const createUserRequest = fetch.mock.calls[2];
+			expect(createUserRequest?.[0]).toBe(`${baseUrl}/users`);
+			expect(createUserRequest?.[1]?.credentials).toBe('include');
+			expect(new Headers(createUserRequest?.[1]?.headers).get('x-csrf-token')).toBe(
+				'cross-site-token',
+			);
+			// The bootstrap response is the readable source of the token; the browser
+			// does not expose cookies belonging to the API's different domain.
+			expect(fetch).toHaveBeenCalledTimes(3);
+		});
+
+		it('bootstraps a CSRF token automatically after login when the cookie is unreadable', async () => {
+			const baseUrl = import.meta.env.VITE_API_URL;
+			globalThis.document = { cookie: '' } as Document;
+			const responses = [
+				new Response(JSON.stringify({ id: 1 }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+				new Response(JSON.stringify({ csrfToken: 'fresh-token' }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+				new Response(JSON.stringify({ ok: true }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+			];
+			const fetch = createQueuedFetch(responses);
+			globalThis.fetch = fetch as typeof globalThis.fetch;
+
+			await createHTTPRequest({ path: '/auth/login', method: 'POST', body: {} });
+			await createHTTPRequest({ path: '/users/me', method: 'PATCH', body: {} });
+
+			expect(fetch).toHaveBeenNthCalledWith(
+				2,
+				`${baseUrl}/auth/csrf`,
+				expect.objectContaining({ method: 'GET', credentials: 'include' }),
+			);
+			const updateRequest = fetch.mock.calls[2];
+			expect(updateRequest?.[0]).toBe(`${baseUrl}/users/me`);
+			expect(new Headers(updateRequest?.[1]?.headers).get('x-csrf-token')).toBe('fresh-token');
 		});
 
 		it('throws AppErrorType on non-2xx responses', async () => {

@@ -8,6 +8,7 @@ type QueryValue = QueryPrimitive | QueryPrimitive[] | undefined;
 type QueryParams = Record<string, QueryValue>;
 
 let refreshSessionInFlight: Promise<boolean> | null = null;
+let csrfTokenCache: string | null = null;
 
 export type HttpRequestOptions<TBody> = {
 	path: string;
@@ -65,8 +66,8 @@ export async function createHTTPRequest<TResponse, TBody = undefined>({
 	if (!baseUrl) throw new Error('VITE_API_URL is not defined');
 
 	const url = buildUrl(baseUrl, path, params, query);
-	const csrfToken = getCookieValue('csrf_token');
 	const isUnsafeMethod = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+	const csrfToken = isUnsafeMethod && path !== '/auth/login' ? await getCsrfToken(baseUrl) : null;
 
 	async function requestOnce(): Promise<TResponse> {
 		const response = await fetch(url, {
@@ -92,6 +93,15 @@ export async function createHTTPRequest<TResponse, TBody = undefined>({
 				code: parsedBody?.code ?? 'INTERNAL_SERVER_ERROR',
 			};
 			throw error;
+		}
+
+		if (path === '/auth/csrf' && typeof parsedBody?.csrfToken === 'string') {
+			csrfTokenCache = parsedBody.csrfToken;
+		}
+		if (path === '/auth/login' || path === '/auth/logout') {
+			// Login issues a new CSRF cookie and logout expires it. A later unsafe
+			// request will bootstrap a fresh token when the cookie is cross-site.
+			csrfTokenCache = null;
 		}
 		return parsedBody;
 	}
@@ -142,8 +152,8 @@ function refreshSession(baseUrl: string): Promise<boolean> {
 	if (refreshSessionInFlight) return refreshSessionInFlight;
 
 	const refresh = async () => {
-		const csrfToken = getCookieValue('csrf_token');
 		try {
+			const csrfToken = await getCsrfToken(baseUrl);
 			const response = await fetch(`${baseUrl}/auth/refresh`, {
 				method: 'POST',
 				credentials: 'include',
@@ -162,6 +172,24 @@ function refreshSession(baseUrl: string): Promise<boolean> {
 	});
 
 	return refreshSessionInFlight;
+}
+
+async function getCsrfToken(baseUrl: string): Promise<string> {
+	const cookieToken = getCookieValue('csrf_token');
+	if (cookieToken) return cookieToken;
+	if (csrfTokenCache) return csrfTokenCache;
+
+	const response = await fetch(`${baseUrl}/auth/csrf`, {
+		method: 'GET',
+		credentials: 'include',
+	});
+	const body = (await response.json().catch(() => null)) as { csrfToken?: unknown } | null;
+	if (!response.ok || typeof body?.csrfToken !== 'string') {
+		throw new Error('Unable to obtain a CSRF token');
+	}
+
+	csrfTokenCache = body.csrfToken;
+	return csrfTokenCache;
 }
 
 /**
