@@ -233,7 +233,7 @@ describe('usePoemDraftRecovery', () => {
 			firstSession.result.current.form.setValue('content', 'Private text', { shouldDirty: true }),
 		);
 		act(() => window.dispatchEvent(new Event('pagehide')));
-		expect(firstSession.result.current.recovery.candidates).toHaveLength(1);
+		expect(firstSession.result.current.recovery.candidates).toHaveLength(0);
 
 		firstSession.rerender({ userId: null });
 		expect(firstSession.result.current.recovery.candidates).toHaveLength(0);

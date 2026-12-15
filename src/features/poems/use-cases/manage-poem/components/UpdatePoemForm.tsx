@@ -103,7 +103,6 @@ export function UpdatePoemForm() {
 				status={recovery.status}
 				accountChanged={recovery.accountChanged}
 				recoveryEnabled={recovery.recoveryEnabled}
-				recoveredSnapshotId={recovery.recoveredSnapshotId}
 				canRecover={!!poem && isEditablePoem}
 				currentServerUpdatedAt={serverUpdatedAt}
 				onRecover={(snapshot: PoemDraftRecoverySnapshot) =>

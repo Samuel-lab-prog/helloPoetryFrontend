@@ -11,7 +11,6 @@ type PoemDraftRecoveryPanelProps = {
 	accountChanged: boolean;
 	showPrivacyDisclosure?: boolean;
 	recoveryEnabled?: boolean;
-	recoveredSnapshotId: string | null;
 	canRecover?: boolean;
 	currentServerUpdatedAt?: string | null;
 	onRecover: (snapshot: PoemDraftRecoverySnapshot) => void;
@@ -27,6 +26,61 @@ function isServerVersionConflict(
 	return Date.parse(snapshot.serverUpdatedAt) !== Date.parse(currentServerUpdatedAt);
 }
 
+function RecoveryCopy({
+	snapshot,
+	accountChanged,
+	canRecover,
+	currentServerUpdatedAt,
+	onRecover,
+	onDiscard,
+}: Pick<
+	PoemDraftRecoveryPanelProps,
+	'accountChanged' | 'canRecover' | 'currentServerUpdatedAt' | 'onRecover' | 'onDiscard'
+> & {
+	snapshot: PoemDraftRecoverySnapshot;
+}) {
+	const conflict = isServerVersionConflict(snapshot, currentServerUpdatedAt);
+	return (
+		<Flex direction='column' gap={1.5} minW={0}>
+			<Text textStyle='smaller' color='muted' overflowWrap='anywhere'>
+				{snapshot.values.title.trim() ||
+					(snapshot.target.kind === 'create' ? 'New poem' : `Poem #${snapshot.target.poemId}`)}
+				{' · '}
+				{new Date(snapshot.savedAt).toLocaleString(undefined, {
+					dateStyle: 'short',
+					timeStyle: 'short',
+				})}
+			</Text>
+			{conflict && (
+				<Text role='alert' textStyle='smaller' color='orange.200'>
+					The server version changed. Recovering only loads this copy into the form.
+				</Text>
+			)}
+			<Flex gap={1} wrap='wrap'>
+				<Button
+					type='button'
+					aria-label='Recover copy'
+					size='sm'
+					onClick={() => onRecover(snapshot)}
+					disabled={accountChanged || !canRecover}
+				>
+					Recover
+				</Button>
+				<Button
+					type='button'
+					aria-label='Discard copy'
+					size='sm'
+					variant='ghost'
+					onClick={() => onDiscard(snapshot.snapshotId)}
+					disabled={accountChanged}
+				>
+					Discard
+				</Button>
+			</Flex>
+		</Flex>
+	);
+}
+
 export function PoemDraftRecoveryPanel({
 	candidates,
 	storageAvailable,
@@ -34,7 +88,6 @@ export function PoemDraftRecoveryPanel({
 	accountChanged,
 	showPrivacyDisclosure = true,
 	recoveryEnabled = true,
-	recoveredSnapshotId,
 	canRecover = true,
 	currentServerUpdatedAt,
 	onRecover,
@@ -42,6 +95,8 @@ export function PoemDraftRecoveryPanel({
 }: PoemDraftRecoveryPanelProps) {
 	const detailsId = useId();
 	const [detailsOpen, setDetailsOpen] = useState(false);
+	const [otherCopiesOpen, setOtherCopiesOpen] = useState(false);
+	const otherCopiesId = useId();
 	const storageFailed = status === 'unavailable' || !storageAvailable;
 
 	return (
@@ -74,16 +129,15 @@ export function PoemDraftRecoveryPanel({
 					)}
 				</>
 			)}
-			<Box minH='1.25rem'>
+			<Box>
 				{storageFailed ? (
 					<Text role='alert' color='orange.200' textStyle='smaller'>
 						Could not keep a local copy. Your changes remain here; copy them elsewhere before
 						leaving.
 					</Text>
-				) : status === 'local-saved' || status === 'server-saved' ? (
+				) : status === 'server-saved' ? (
 					<Text role='status' color='fg.muted' textStyle='smaller'>
-						{status === 'local-saved' && 'Copied here · not saved to the server.'}
-						{status === 'server-saved' && 'Saved to the server.'}
+						Saved to the server.
 					</Text>
 				) : null}
 			</Box>
@@ -101,69 +155,58 @@ export function PoemDraftRecoveryPanel({
 				</Text>
 			)}
 
-			{candidates.length > 0 && (
+			{candidates[0] && (
 				<Box
 					role='region'
 					aria-label='Local draft recovery options'
-					borderWidth='1px'
-					borderRadius='md'
-					p={4}
+					borderInlineStartWidth='2px'
+					borderColor='accent'
+					ps={3}
 				>
-					<VStack align='stretch' gap={3}>
-						<Text fontWeight='semibold'>A local recovery copy is available</Text>
-						{candidates.map((snapshot) => {
-							const conflict = isServerVersionConflict(snapshot, currentServerUpdatedAt);
-							const alreadyRecovered = recoveredSnapshotId === snapshot.snapshotId;
-							return (
-								<Box key={snapshot.snapshotId} borderTopWidth='1px' pt={3}>
-									<Flex
-										justify='space-between'
-										align={{ base: 'stretch', sm: 'center' }}
-										gap={3}
-										wrap='wrap'
-									>
-										<Box>
-											<Text textStyle='small'>
-												{snapshot.target.kind === 'create'
-													? 'New poem'
-													: `Poem #${snapshot.target.poemId}`}{' '}
-												· copy from {new Date(snapshot.savedAt).toLocaleString()}
-											</Text>
-											{conflict && (
-												<Text role='alert' textStyle='smaller' color='orange.200' mt={1}>
-													The poem changed on the server. Recovering loads this copy into the form;
-													it will not replace the server version until you update the poem.
-												</Text>
-											)}
-											{alreadyRecovered && (
-												<Text role='status' textStyle='smaller' color='green.200' mt={1}>
-													This copy is loaded in the form. It is still unsaved on the server.
-												</Text>
-											)}
-										</Box>
-										<Flex gap={2}>
-											<Button
-												type='button'
-												size='sm'
-												onClick={() => onRecover(snapshot)}
-												disabled={alreadyRecovered || accountChanged || !canRecover}
-											>
-												Recover copy
-											</Button>
-											<Button
-												type='button'
-												size='sm'
-												variant='outline'
-												onClick={() => onDiscard(snapshot.snapshotId)}
-												disabled={accountChanged || alreadyRecovered}
-											>
-												Discard copy
-											</Button>
-										</Flex>
-									</Flex>
-								</Box>
-							);
-						})}
+					<VStack align='stretch' gap={2}>
+						<Text textStyle='small' fontWeight='semibold'>
+							Local copy available
+						</Text>
+						<RecoveryCopy
+							snapshot={candidates[0]}
+							accountChanged={accountChanged}
+							canRecover={canRecover}
+							currentServerUpdatedAt={currentServerUpdatedAt}
+							onRecover={onRecover}
+							onDiscard={onDiscard}
+						/>
+						{candidates.length > 1 && (
+							<>
+								<Button
+									type='button'
+									size='xs'
+									variant='ghost'
+									alignSelf='start'
+									aria-expanded={otherCopiesOpen}
+									aria-controls={otherCopiesId}
+									onClick={() => setOtherCopiesOpen((open) => !open)}
+								>
+									{otherCopiesOpen
+										? 'Hide other copies'
+										: `Other copies (${candidates.length - 1})`}
+								</Button>
+								{otherCopiesOpen && (
+									<VStack id={otherCopiesId} align='stretch' gap={3}>
+										{candidates.slice(1).map((snapshot) => (
+											<RecoveryCopy
+												key={snapshot.snapshotId}
+												snapshot={snapshot}
+												accountChanged={accountChanged}
+												canRecover={canRecover}
+												currentServerUpdatedAt={currentServerUpdatedAt}
+												onRecover={onRecover}
+												onDiscard={onDiscard}
+											/>
+										))}
+									</VStack>
+								)}
+							</>
+						)}
 					</VStack>
 				</Box>
 			)}

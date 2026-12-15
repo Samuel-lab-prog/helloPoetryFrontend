@@ -209,7 +209,7 @@ describe('CreatePoemForm', () => {
 				'Recovered title',
 			),
 		);
-		expect(screen.getByText(/still unsaved on the server/i)).toBeTruthy();
+		expect(screen.queryByRole('region', { name: 'Local draft recovery options' })).toBeNull();
 
 		act(() => fireEvent.click(screen.getByRole('button', { name: 'Create Poem' })));
 		await waitFor(() => expect(createPoem).toHaveBeenCalledOnce());

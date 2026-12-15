@@ -2,6 +2,17 @@ import { expect, type Page, test, type TestInfo } from '@playwright/test';
 
 const apiBase = 'http://127.0.0.1:5199/api/v1';
 const recoveryPrefix = 'hello-poetry:poem-draft-recovery:v1:';
+
+async function waitForLocalCopy(page: Page) {
+	await expect
+		.poll(() =>
+			page.evaluate(
+				(prefix) => Object.keys(localStorage).some((key) => key.startsWith(prefix)),
+				recoveryPrefix,
+			),
+		)
+		.toBe(true);
+}
 const poemId = 742;
 let serverUpdatedAt = '2026-10-20T12:00:00.000Z';
 
@@ -55,6 +66,14 @@ async function useIsolatedMockApi(page: Page, userId = 371) {
 		}
 		let body: unknown = {};
 		let status = 200;
+		if (request.method() === 'GET' && url.pathname.endsWith('/auth/csrf')) {
+			await route.fulfill({
+				status: 200,
+				headers: { 'set-cookie': 'csrf_token=e2e-csrf-token; Path=/; SameSite=Lax' },
+				json: { csrfToken: 'e2e-csrf-token' },
+			});
+			return;
+		}
 
 		if (request.method() === 'GET' && url.pathname.endsWith('/profile')) {
 			const id = Number(url.pathname.split('/').at(-2));
@@ -163,6 +182,9 @@ test('keeps recovery details optional, keyboard accessible, and compact on small
 	page,
 }, testInfo) => {
 	await page.goto('/poems/new');
+	await expect(page.getByRole('button', { name: 'Learn more' })).toHaveCount(0);
+	await page.goto(`/admin?mode=update&poemId=${poemId}`);
+	await expect(page.getByLabel('Title')).toHaveValue('Server poem title');
 	const disclosure = page.getByRole('button', { name: /Learn more|Show less/ });
 	await expect(disclosure).toBeVisible();
 	await expect(page.getByRole('note')).toHaveCount(0);
@@ -190,7 +212,6 @@ test('keeps recovery details optional, keyboard accessible, and compact on small
 	);
 	await expect(page.getByRole('note')).toHaveCount(0);
 
-	await page.goto(`/admin?mode=update&poemId=${poemId}`);
 	await expect(page.getByLabel('Title')).toHaveValue('Server poem title');
 	await Promise.all(
 		[320, 375, 1440].map((width) =>
@@ -210,12 +231,12 @@ test('recovers a new poem explicitly after reload and keeps its copy when leavin
 }) => {
 	await page.goto('/poems/new');
 	await fillNewPoem(page);
-	await expect(page.getByText(/Copied here · not saved to the server/)).toBeVisible();
+	await waitForLocalCopy(page);
 
 	await acceptUnloadPrompt(page);
 	await page.reload();
 	await expect(page.getByRole('region', { name: 'Local draft recovery options' })).toBeVisible();
-	await expect(page.getByText(/copy from/)).toBeVisible();
+	await expect(page.getByText(/Local copy available/)).toBeVisible();
 	await expect(page.getByLabel('Title')).toHaveValue('');
 
 	await page.getByRole('button', { name: 'Recover copy' }).click();
@@ -254,7 +275,9 @@ test('recovers a new poem explicitly after reload and keeps its copy when leavin
 test('discards a recovery copy only through its explicit discard action', async ({ page }) => {
 	await page.goto('/poems/new');
 	await fillNewPoem(page, 'discard');
-	await expect(page.getByText(/Copied here · not saved to the server/)).toBeVisible();
+	await waitForLocalCopy(page);
+	await acceptUnloadPrompt(page);
+	await page.reload();
 	await page.getByRole('button', { name: 'Discard copy' }).click();
 	await expect(page.getByRole('region', { name: 'Local draft recovery options' })).toHaveCount(0);
 	expect(
@@ -300,12 +323,12 @@ test('flags an edit snapshot when the server version changed and restores only a
 	await page.goto(`/admin?mode=update&poemId=${poemId}`);
 	await expect(page.getByLabel('Title')).toHaveValue('Server poem title');
 	await page.getByLabel('Summary').fill('Local summary changed with enough words for recovery.');
-	await expect(page.getByText(/Copied here · not saved to the server/)).toBeVisible();
+	await waitForLocalCopy(page);
 
 	serverUpdatedAt = '2026-10-20T12:05:00.000Z';
 	await acceptUnloadPrompt(page);
 	await page.reload();
-	await expect(page.getByText(/The poem changed on the server/i)).toBeVisible();
+	await expect(page.getByText(/The server version changed/i)).toBeVisible();
 	await expect(page.getByLabel('Summary')).toHaveValue(
 		'Server summary with enough words to satisfy the editor.',
 	);
@@ -318,7 +341,7 @@ test('flags an edit snapshot when the server version changed and restores only a
 test('removes the matching snapshot after a successful server save', async ({ page }) => {
 	await page.goto('/poems/new');
 	await fillNewPoem(page, 'saved');
-	await expect(page.getByText(/Copied here · not saved to the server/)).toBeVisible();
+	await waitForLocalCopy(page);
 	await page.getByRole('button', { name: 'Create Poem' }).click();
 	await expect(page.getByText('Your poem has been saved as a draft.')).toBeVisible();
 	expect(

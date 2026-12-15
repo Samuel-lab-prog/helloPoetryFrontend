@@ -302,7 +302,13 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 	);
 
 	return {
-		candidates: effectiveAccountChanged ? [] : candidates,
+		candidates: effectiveAccountChanged
+			? []
+			: candidates.filter(
+					(snapshot) =>
+						snapshot.snapshotId !== snapshotIdsByTargetRef.current.get(targetKey) &&
+						snapshot.snapshotId !== recoveredSnapshotId,
+				),
 		storageAvailable,
 		status,
 		accountChanged: effectiveAccountChanged,

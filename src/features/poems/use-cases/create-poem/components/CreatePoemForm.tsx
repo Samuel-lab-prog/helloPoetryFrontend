@@ -337,7 +337,6 @@ export function CreatePoemForm() {
 				accountChanged={recovery.accountChanged}
 				showPrivacyDisclosure={false}
 				recoveryEnabled={recovery.recoveryEnabled}
-				recoveredSnapshotId={recovery.recoveredSnapshotId}
 				onRecover={(snapshot: PoemDraftRecoverySnapshot) =>
 					recovery.restore(snapshot, { ...snapshot.values, audio: null } as CreatePoemType)
 				}
