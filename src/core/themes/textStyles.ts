@@ -13,7 +13,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			fontFamily: "'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
 			fontWeight: '500',
-			fontSize: ['28px', '32px', '40px', '48px'],
+			fontSize: ['26px', '32px', '40px', '48px'],
 			lineHeight: ['1.15', '1.12', '1.1', '1.08'],
 			letterSpacing: '-0.025em',
 			textDecoration: 'none',
@@ -26,7 +26,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			fontFamily: "'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
 			fontWeight: '400',
-			fontSize: ['19px', '20px', '21px'],
+			fontSize: ['18px', '20px', '21px'],
 			lineHeight: ['1.8', '1.85', '1.9'],
 			letterSpacing: '0.005em',
 			textDecoration: 'none',
@@ -39,7 +39,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			fontFamily: "'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
 			fontWeight: '500',
-			fontSize: ['28px', '32px', '40px'],
+			fontSize: ['26px', '32px', '40px'],
 			lineHeight: ['1.18', '1.14', '1.1'],
 			letterSpacing: '-0.02em',
 			textDecoration: 'none',
@@ -52,7 +52,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '400',
-			fontSize: ['16px', '16px', '17px', '18px'],
+			fontSize: ['15px', '16px', '17px', '18px'],
 			lineHeight: ['1.65', '1.65', '1.65', '1.6'],
 			letterSpacing: '0',
 		},
@@ -62,7 +62,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '400',
-			fontSize: ['18px', '20px', '22px'],
+			fontSize: ['17px', '20px', '22px'],
 			lineHeight: ['1.6', '1.55', '1.5'],
 			letterSpacing: '-0.005em',
 		},
@@ -72,7 +72,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '400',
-			fontSize: ['14px', '14px', '15px'],
+			fontSize: ['13px', '14px', '15px'],
 			lineHeight: ['1.5', '1.5', '1.45'],
 			letterSpacing: '0',
 		},
@@ -92,7 +92,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '700',
-			fontSize: ['30px', '34px', '40px', '44px'],
+			fontSize: ['28px', '34px', '40px', '44px'],
 			lineHeight: ['1.2', '1.18', '1.15', '1.12'],
 			letterSpacing: '-0.02em',
 		},
@@ -102,7 +102,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '600',
-			fontSize: ['26px', '30px', '34px'],
+			fontSize: ['24px', '30px', '34px'],
 			lineHeight: ['1.25', '1.2', '1.18'],
 			letterSpacing: '-0.015em',
 		},
@@ -112,7 +112,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '600',
-			fontSize: ['23px', '26px', '30px'],
+			fontSize: ['21px', '26px', '30px'],
 			lineHeight: ['1.25', '1.2', '1.18'],
 			letterSpacing: '-0.01em',
 		},
@@ -122,7 +122,7 @@ export const textStyles = defineTextStyles({
 		value: {
 			...baseText,
 			fontWeight: '600',
-			fontSize: ['19px', '21px', '23px'],
+			fontSize: ['18px', '21px', '23px'],
 			lineHeight: ['1.3', '1.25', '1.22'],
 			letterSpacing: '-0.005em',
 		},
