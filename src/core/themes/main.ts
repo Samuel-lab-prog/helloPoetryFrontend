@@ -43,6 +43,28 @@ const tokens = defineTokens({
 
 const semanticTokens = defineSemanticTokens({
 	colors: {
+		moderation: {
+			pending: {
+				text: { value: '#EAC381' },
+				surface: { value: '#2A241D' },
+				border: { value: '#695333' },
+			},
+			approved: {
+				text: { value: '#9AC9AB' },
+				surface: { value: '#1D2923' },
+				border: { value: '#405B49' },
+			},
+			rejected: {
+				text: { value: '#E8A28F' },
+				surface: { value: '#2D221F' },
+				border: { value: '#69473C' },
+			},
+			removed: {
+				text: { value: '#F18F9A' },
+				surface: { value: '#302025' },
+				border: { value: '#75414C' },
+			},
+		},
 		background: {
 			value: {
 				DEFAULT: '#141216',

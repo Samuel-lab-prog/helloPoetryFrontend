@@ -17,6 +17,7 @@ import {
 } from '@chakra-ui/react';
 import { PoemAudioPlayer } from '@features/poems/public/components/PoemAudioPlayer';
 import { Tag } from '@features/poems/public/components/PoemTag';
+import { getModerationColors } from '@root/core/themes/moderationColors';
 import { formatDate, translateModerationStatus, translateVisibility } from '@Utils';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
@@ -58,6 +59,7 @@ export function ModerationPoemCard({
 	const [showRejectForm, setShowRejectForm] = useState(false);
 	const [rejectionReason, setRejectionReason] = useState('');
 	const createdAt = formatDate(poem.createdAt, undefined, 'en-US');
+	const statusColors = getModerationColors(poem.moderationStatus);
 
 	function getPreviewText(poem: ModerationPoem) {
 		if (poem.excerpt && poem.excerpt.trim().length > 0) return poem.excerpt;
@@ -100,7 +102,12 @@ export function ModerationPoemCard({
 
 				<Wrap spaceX={0}>
 					<WrapItem>
-						<Badge colorPalette='pink' variant='subtle'>
+						<Badge
+							color={statusColors.text}
+							bg={statusColors.surface}
+							borderColor={statusColors.border}
+							variant='outline'
+						>
 							{translateModerationStatus(poem.moderationStatus)}
 						</Badge>
 					</WrapItem>

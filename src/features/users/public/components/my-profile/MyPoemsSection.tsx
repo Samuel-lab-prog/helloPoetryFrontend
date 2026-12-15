@@ -14,6 +14,7 @@ import {
 } from '@chakra-ui/react';
 import type { FullPoemType } from '@features/poems/public/types';
 import { canUpdatePoem } from '@features/poems/public/utils/canUpdatePoem';
+import { getModerationColors } from '@root/core/themes/moderationColors';
 import { formatRelativeTime, translateModerationStatus } from '@Utils';
 import { EllipsisVertical, Feather } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
@@ -176,7 +177,7 @@ export function MyPoemsSection({
 									{poem.status === 'published' && (
 										<Text
 											textStyle='smaller'
-											color={getModerationTextColor(poem.moderationStatus)}
+											color={getModerationColors(poem.moderationStatus).text}
 											fontWeight='semibold'
 										>
 											{translateModerationStatus(poem.moderationStatus)}
@@ -188,11 +189,15 @@ export function MyPoemsSection({
 											px={3}
 											py={2}
 											border='1px solid'
-											borderColor='red.500'
+											borderColor='moderation.rejected.border'
 											borderRadius='md'
-											bg='rgba(255, 60, 100, 0.08)'
+											bg='moderation.rejected.surface'
 										>
-											<Text textStyle='smaller' color='red.200' fontWeight='semibold'>
+											<Text
+												textStyle='smaller'
+												color='moderation.rejected.text'
+												fontWeight='semibold'
+											>
 												Rejected
 											</Text>
 											<Text textStyle='smaller' color='pink.100' mt={1} whiteSpace='pre-wrap'>
@@ -319,20 +324,5 @@ function translateVisibility(visibility: string) {
 			return 'Unlisted';
 		default:
 			return visibility;
-	}
-}
-
-function getModerationTextColor(status: string) {
-	switch (status) {
-		case 'approved':
-			return 'green.300';
-		case 'pending':
-			return 'yellow.300';
-		case 'rejected':
-			return 'red.500';
-		case 'removed':
-			return 'red.300';
-		default:
-			return 'gray.300';
 	}
 }

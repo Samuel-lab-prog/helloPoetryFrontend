@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, Heading, Text } from '@chakra-ui/react';
 import { Tag } from '@features/poems/public/components/PoemTag';
+import { getModerationColors } from '@root/core/themes/moderationColors';
 import { NavLink } from 'react-router-dom';
 
 type PoemHeaderProps = {
@@ -23,6 +24,7 @@ export function PoemHeader({ poem, editHref, showEditPrompt = false }: PoemHeade
 		moderationStatus === 'removed';
 	const isRejected = moderationStatus === 'rejected';
 	const isRemoved = moderationStatus === 'removed';
+	const noticeColors = getModerationColors(moderationStatus ?? '');
 
 	return (
 		<>
@@ -47,19 +49,24 @@ export function PoemHeader({ poem, editHref, showEditPrompt = false }: PoemHeade
 					mt={4}
 					p={4}
 					border='1px solid'
-					borderColor='red.500'
+					borderColor={noticeColors.border}
 					borderRadius='xl'
-					bg='rgba(255, 60, 100, 0.08)'
+					bg={noticeColors.surface}
 				>
 					<Flex align='center' gap={2} mb={2} wrap='wrap'>
-						<Badge colorPalette='red' variant='subtle'>
+						<Badge
+							color={noticeColors.text}
+							bg='transparent'
+							variant='outline'
+							borderColor={noticeColors.border}
+						>
 							{isRejected ? 'Rejected' : isRemoved ? 'Removed' : 'Pending'}
 						</Badge>
-						<Text textStyle='small' color='pink.100' fontWeight='semibold'>
+						<Text textStyle='small' color={noticeColors.text} fontWeight='semibold'>
 							{isRejected ? 'Moderator reason' : isRemoved ? 'Poem removed' : 'Pending moderation'}
 						</Text>
 					</Flex>
-					<Text textStyle='smaller' color='pink.100' whiteSpace='pre-wrap'>
+					<Text textStyle='smaller' color='text' whiteSpace='pre-wrap'>
 						{isRejected
 							? normalizedRejectionReason || 'No rejection reason was provided.'
 							: isRemoved
