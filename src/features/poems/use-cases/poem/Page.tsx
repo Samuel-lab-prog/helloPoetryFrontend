@@ -260,6 +260,7 @@ export function PoemPage() {
 	]);
 
 	const handleToggleSavePoem = useCallback(async () => {
+		if (poem?.author.id === authClientId) return;
 		if (isBanned) {
 			showErrorToast('saveError', getBannedPrivilegeMessage('save poems'));
 			return;
@@ -277,6 +278,8 @@ export function PoemPage() {
 			// Error handled by saveError + consolidated toast.
 		}
 	}, [
+		authClientId,
+		poem?.author.id,
 		isBanned,
 		isInteractionBlocked,
 		isSaved,
@@ -398,6 +401,7 @@ export function PoemPage() {
 											{!isInteractionBlocked && (
 												<PoemActions
 													authClientId={authClientId}
+													isAuthor={authClientId === poem.author.id}
 													likedPoem={likedPoem}
 													isSaved={isSaved}
 													isUpdatingLike={isUpdatingLike}

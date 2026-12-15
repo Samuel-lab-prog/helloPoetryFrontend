@@ -11,6 +11,7 @@ const likePulse = keyframes`
 
 type PoemActionsProps = {
 	authClientId: number;
+	isAuthor: boolean;
 	likedPoem: boolean;
 	isSaved: boolean;
 	isUpdatingLike: boolean;
@@ -21,6 +22,7 @@ type PoemActionsProps = {
 
 export const PoemActions = memo(function PoemActions({
 	authClientId,
+	isAuthor,
 	likedPoem,
 	isSaved,
 	isUpdatingLike,
@@ -57,24 +59,26 @@ export const PoemActions = memo(function PoemActions({
 				<Heart size={16} fill={likedPoem ? 'currentColor' : 'none'} />
 				{likedPoem ? 'Liked' : 'Like'}
 			</Button>
-			<Button
-				aria-label={isSaved ? 'Remove from saved' : 'Save poem'}
-				size='sm'
-				px={{ base: 2.5, md: 3.5 }}
-				variant='surface'
-				color={isSaved ? 'pink.200' : 'muted'}
-				minW='auto'
-				_hover={{ bg: 'elevated', color: 'pink.200' }}
-				_active={{ bg: 'surface' }}
-				disabled={isSavingPoem}
-				onClick={() => {
-					if (isSavingPoem) return;
-					void onToggleSave();
-				}}
-			>
-				{isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-				{isSaved ? 'Saved' : 'Save'}
-			</Button>
+			{!isAuthor && (
+				<Button
+					aria-label={isSaved ? 'Remove from saved' : 'Save poem'}
+					size='sm'
+					px={{ base: 2.5, md: 3.5 }}
+					variant='surface'
+					color={isSaved ? 'pink.200' : 'muted'}
+					minW='auto'
+					_hover={{ bg: 'elevated', color: 'pink.200' }}
+					_active={{ bg: 'surface' }}
+					disabled={isSavingPoem}
+					onClick={() => {
+						if (isSavingPoem) return;
+						void onToggleSave();
+					}}
+				>
+					{isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+					{isSaved ? 'Saved' : 'Save'}
+				</Button>
+			)}
 		</Flex>
 	);
 });
