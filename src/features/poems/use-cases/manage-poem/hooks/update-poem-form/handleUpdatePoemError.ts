@@ -62,6 +62,13 @@ export function handleUpdatePoemError(
 		return;
 	}
 
+	if (status === 409 && message.includes('changed')) {
+		setGeneralError(
+			'This poem changed. Copy your changes, then reload the latest version before saving.',
+		);
+		return;
+	}
+
 	if (status === 409 && (message.includes('slug') || message.includes('title'))) {
 		setError('title', {
 			type: 'manual',

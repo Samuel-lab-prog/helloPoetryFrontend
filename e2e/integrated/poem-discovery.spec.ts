@@ -7,7 +7,7 @@ const accounts = {
 	moderator: { email: 'e2e-moderator@hello-poetry.test', password },
 };
 
-type CreatedPoem = { id: number; title: string; moderationStatus: string };
+type CreatedPoem = { id: number; title: string; moderationStatus: string; updatedAt: string };
 
 async function signIn(page: Page, account: { email: string; password: string }) {
 	await page.goto('/login');
@@ -93,9 +93,15 @@ async function createPoem(
 	return response.body;
 }
 
-async function moderatePoem(page: Page, poemId: number, moderationStatus: 'approved' | 'rejected') {
+async function moderatePoem(
+	page: Page,
+	poemId: number,
+	moderationStatus: 'approved' | 'rejected',
+	updatedAt: string,
+) {
 	const result = await requestApi(page, 'PATCH', `/moderation/poems/${poemId}`, {
 		moderationStatus,
+		expectedUpdatedAt: updatedAt,
 	});
 	expect(result.status).toBe(200);
 }
@@ -163,7 +169,7 @@ test('public discovery filters, pagination, URL state, feed, and visibility work
 	expect(rejectedPoem.moderationStatus).toBe('pending');
 	await signOut(page);
 	await signIn(page, accounts.moderator);
-	await moderatePoem(page, rejectedPoem.id, 'rejected');
+	await moderatePoem(page, rejectedPoem.id, 'rejected', rejectedPoem.updatedAt);
 
 	await signOut(page);
 	const initialFeedResponse = page.waitForResponse(

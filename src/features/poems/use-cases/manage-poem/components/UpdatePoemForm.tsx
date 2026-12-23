@@ -15,27 +15,12 @@ import type { UpdatePoemType } from '../../../internal/forms/poemFormSchemas';
 import { usePoem } from '../../../internal/hooks/usePoem';
 import { PoemCombobox } from '../../../public/components/PoemCombobox';
 import { useMyPoems } from '../../../public/hooks/useGetMyPoems';
+import { canUpdatePoem } from '../../../public/utils/canUpdatePoem';
 import { useUpdatePoemForm } from '../hooks/update-poem-form';
 
-function canEditPoemFromAdminPanel(
-	poem?: {
-		status: string;
-		moderationStatus?: string | null;
-	} | null,
-	role?: string,
-) {
-	if (!poem) return false;
-	if (poem.moderationStatus === 'removed') return false;
-	const isPrivilegedModerator = role === 'moderator' || role === 'admin';
-	if (isPrivilegedModerator) {
-		return poem.status === 'published' && poem.moderationStatus === 'rejected';
-	}
-	if (poem.status === 'published' && poem.moderationStatus !== 'rejected') return false;
-	return true;
-}
-
 export function UpdatePoemForm() {
-	const { poems: myPoems } = useMyPoems();
+	const { poems: myPoems, isLoading: loadingPoems, isError: poemsError } = useMyPoems();
+	const loadedPoemId = useRef<number | null>(null);
 	const recoveryActions = useRef<{
 		markSaved: (values: unknown, updatedAt?: string | null) => void;
 	} | null>(null);
@@ -54,18 +39,14 @@ export function UpdatePoemForm() {
 	} = useUpdatePoemForm({
 		onSaved: (values, updatedAt) => recoveryActions.current?.markSaved(values, updatedAt),
 	});
-	const requesterRole = useAuthClientStore((state) => state.authClient?.role);
 	const userId = useAuthClientStore((state) => state.authClient?.id ?? null);
 
 	const poemId = watch('id');
-	const { poem, isLoading } = usePoem(poemId);
+	const { poem, isLoading, isError, refetch } = usePoem(poemId);
 	const [searchParams] = useSearchParams();
 	const initialPoemId = Number(searchParams.get('poemId') ?? '');
-	const editablePoems = useMemo(
-		() => myPoems.filter((item) => canEditPoemFromAdminPanel(item, requesterRole)),
-		[myPoems, requesterRole],
-	);
-	const isEditablePoem = canEditPoemFromAdminPanel(poem, requesterRole);
+	const editablePoems = useMemo(() => myPoems.filter(canUpdatePoem), [myPoems]);
+	const isEditablePoem = Boolean(poem && poem.author.id === userId && canUpdatePoem(poem));
 	const recoveryForm = useMemo(() => ({ watch, getValues, reset }), [watch, getValues, reset]);
 	const serverUpdatedAt = poem?.updatedAt ? new Date(poem.updatedAt).toISOString() : null;
 	const recovery = usePoemDraftRecovery({
@@ -85,8 +66,10 @@ export function UpdatePoemForm() {
 	}, [initialPoemId, poemId, setValue]);
 
 	useEffect(() => {
-		if (!poem || !isEditablePoem) return;
+		if (!poem || !isEditablePoem || loadedPoemId.current === poem.id) return;
+		loadedPoemId.current = poem.id;
 		reset({
+			expectedUpdatedAt: new Date(poem.updatedAt).toISOString(),
 			id: poem.id,
 			title: poem.title,
 			excerpt: poem.excerpt ?? undefined,
@@ -111,6 +94,7 @@ export function UpdatePoemForm() {
 				onRecover={(snapshot: PoemDraftRecoverySnapshot) =>
 					recovery.restore(snapshot, {
 						id: poemId,
+						expectedUpdatedAt: snapshot.serverUpdatedAt ?? '',
 						...snapshot.values,
 					} as UpdatePoemType)
 				}
@@ -124,114 +108,157 @@ export function UpdatePoemForm() {
 
 			<PoemCombobox name='id' control={control} poems={editablePoems} />
 
+			{loadingPoems && <Text role='status'>Loading your poems…</Text>}
+			{poemsError && <Text role='alert'>Could not load your poems. Please try again.</Text>}
+			{!loadingPoems && !poemsError && editablePoems.length === 0 && (
+				<Text color='muted'>No editable poems yet. Drafts and rejected poems appear here.</Text>
+			)}
+			{isLoading && <Text role='status'>Loading poem…</Text>}
+			{isError && <Text role='alert'>Could not load this poem. Select another or try again.</Text>}
 			{poem && !isEditablePoem && (
 				<Surface variant='soft' p={4}>
 					<Text textStyle='smaller' color='pink.100'>
-						{requesterRole === 'moderator' || requesterRole === 'admin'
-							? 'This poem cannot be edited from the moderation panel. Only published rejected poems can be updated here.'
-							: 'This poem cannot be edited from the admin panel anymore. Only drafts and rejected poems can be updated here.'}
+						Only your drafts and rejected poems can be edited here.
 					</Text>
 				</Surface>
 			)}
+			{poem && isEditablePoem && (
+				<>
+					{poem.moderationStatus === 'rejected' && (
+						<Text role='note' color='muted'>
+							Rejection reason: {poem.rejectionReason?.trim() || 'No reason provided.'}
+						</Text>
+					)}
+					<Button
+						type='button'
+						size='sm'
+						variant='ghost'
+						alignSelf='start'
+						onClick={async () => {
+							if (
+								isDirty &&
+								!window.confirm('Discard your current changes and reload the latest version?')
+							)
+								return;
+							const result = await refetch();
+							const latest = result.data;
+							if (!latest || latest.author.id !== userId || !canUpdatePoem(latest)) return;
+							reset({
+								id: latest.id,
+								expectedUpdatedAt: new Date(latest.updatedAt).toISOString(),
+								title: latest.title,
+								excerpt: latest.excerpt ?? undefined,
+								content: latest.content,
+								status: latest.status,
+								visibility: latest.visibility,
+								isCommentable: latest.isCommentable,
+								tags: latest.tags.map((tag) => tag.name),
+							});
+						}}
+					>
+						Reload latest version
+					</Button>
 
-			<FormField
-				label='Title'
-				control={control}
-				name='title'
-				error={errors.title}
-				required
-				disabled={formDisabled}
-			/>
+					<FormField
+						label='Title'
+						control={control}
+						name='title'
+						error={errors.title}
+						required
+						disabled={formDisabled}
+					/>
 
-			<SelectField
-				label='Status'
-				name='status'
-				control={control}
-				options={[
-					{ value: 'draft', label: 'Draft' },
-					{ value: 'published', label: 'Published' },
-				]}
-				error={errors.status}
-				required
-				disabled={formDisabled}
-			/>
+					<SelectField
+						label='Status'
+						name='status'
+						control={control}
+						options={[
+							{ value: 'draft', label: 'Draft' },
+							{ value: 'published', label: 'Published' },
+						]}
+						error={errors.status}
+						required
+						disabled={formDisabled}
+					/>
 
-			<SelectField
-				label='Visibility'
-				name='visibility'
-				control={control}
-				options={[
-					{ value: 'public', label: 'Public' },
-					{ value: 'friends', label: 'Friends' },
-					{ value: 'private', label: 'Private' },
-					{ value: 'unlisted', label: 'Unlisted' },
-				]}
-				error={errors.visibility}
-				required
-				disabled={formDisabled}
-			/>
+					<SelectField
+						label='Visibility'
+						name='visibility'
+						control={control}
+						options={[
+							{ value: 'public', label: 'Public' },
+							{ value: 'friends', label: 'Friends' },
+							{ value: 'private', label: 'Private' },
+							{ value: 'unlisted', label: 'Unlisted' },
+						]}
+						error={errors.visibility}
+						required
+						disabled={formDisabled}
+					/>
 
-			<SelectField
-				label='Comments'
-				name='isCommentable'
-				control={control}
-				options={[
-					{ value: 'true', label: 'Allowed' },
-					{ value: 'false', label: 'Disabled' },
-				]}
-				transformValue={(value) => value === 'true'}
-				error={errors.isCommentable}
-				required
-				disabled={formDisabled}
-			/>
+					<SelectField
+						label='Comments'
+						name='isCommentable'
+						control={control}
+						options={[
+							{ value: 'true', label: 'Allowed' },
+							{ value: 'false', label: 'Disabled' },
+						]}
+						transformValue={(value) => value === 'true'}
+						error={errors.isCommentable}
+						required
+						disabled={formDisabled}
+					/>
 
-			<FormField
-				label='Summary'
-				as='textarea'
-				rows={3}
-				control={control}
-				name='excerpt'
-				error={errors.excerpt}
-				required
-				disabled={formDisabled}
-			/>
+					<FormField
+						label='Summary'
+						as='textarea'
+						rows={3}
+						control={control}
+						name='excerpt'
+						error={errors.excerpt}
+						required
+						disabled={formDisabled}
+					/>
 
-			<FormField
-				label='Content (Markdown)'
-				as='textarea'
-				rows={12}
-				control={control}
-				name='content'
-				error={errors.content}
-				required
-				disabled={formDisabled}
-			/>
+					<FormField
+						label='Content (Markdown)'
+						as='textarea'
+						rows={12}
+						control={control}
+						name='content'
+						error={errors.content}
+						required
+						disabled={formDisabled}
+					/>
 
-			<TagsField
-				label='Tags'
-				control={control}
-				name='tags'
-				error={errors.tags}
-				disabled={formDisabled}
-				maxTags={POEM_TAGS_MAX_AMOUNT}
-				maxTagLength={POEM_TAG_MAX_LENGTH}
-				placeholder='Add your tags'
-			/>
+					<TagsField
+						label='Tags'
+						control={control}
+						name='tags'
+						error={errors.tags}
+						disabled={formDisabled}
+						maxTags={POEM_TAGS_MAX_AMOUNT}
+						maxTagLength={POEM_TAG_MAX_LENGTH}
+						placeholder='Add your tags'
+					/>
 
-			<Button
-				type='submit'
-				size='sm'
-				variant='solidPink'
-				colorPalette='gray'
-				disabled={!isValid || isPending || formDisabled}
-				loading={isPending}
-				w={{ base: 'full', md: 'fit-content' }}
-				alignSelf={{ base: 'stretch', md: 'flex-end' }}
-				mt={2}
-				px={6}
-			>
-				Update Poem
-			</Button>
+					<Button
+						type='submit'
+						size='sm'
+						variant='solidPink'
+						colorPalette='gray'
+						disabled={!isValid || isPending || formDisabled}
+						loading={isPending}
+						w={{ base: 'full', md: 'fit-content' }}
+						alignSelf={{ base: 'stretch', md: 'flex-end' }}
+						mt={2}
+						px={6}
+					>
+						Update Poem
+					</Button>
+				</>
+			)}
 		</Flex>
 	);
 }

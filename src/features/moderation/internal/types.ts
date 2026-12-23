@@ -21,6 +21,7 @@ export type ModerationTargetUser = {
 };
 
 export type ModerationTargetPoem = {
+	updatedAt?: string | Date;
 	id: number;
 	title: string;
 	status?: PoemStatus;

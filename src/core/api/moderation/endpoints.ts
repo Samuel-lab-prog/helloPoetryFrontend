@@ -74,6 +74,7 @@ const moderatePoem = createMutationEndpoint<ModeratePoemBody, ModeratePoemResult
 		createHTTPRequest<
 			ModeratePoemResult,
 			{
+				expectedUpdatedAt: string;
 				moderationStatus: ModeratePoemBody['moderationStatus'];
 				reason?: string;
 			}
@@ -81,6 +82,7 @@ const moderatePoem = createMutationEndpoint<ModeratePoemBody, ModeratePoemResult
 			method: 'PATCH',
 			path: `/moderation/poems/${data.poemId}`,
 			body: {
+				expectedUpdatedAt: data.expectedUpdatedAt,
 				moderationStatus: data.moderationStatus,
 				reason: data.reason?.trim() || undefined,
 			},

@@ -101,6 +101,7 @@ export function PoemPage() {
 			poem
 				? {
 						id: poem.id,
+						updatedAt: poem.updatedAt,
 						title: poem.title,
 						status: poem.status,
 						moderationStatus: poem.moderationStatus,

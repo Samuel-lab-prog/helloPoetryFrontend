@@ -36,6 +36,7 @@ export function PoemCard({
 	const commentsCount = poem.stats?.commentsCount ?? poem.commentsCount;
 	const moderationPoemTarget = {
 		id: poem.id,
+		updatedAt: poem.updatedAt,
 		title: poem.title,
 		status: poem.status,
 		moderationStatus: poem.moderationStatus,

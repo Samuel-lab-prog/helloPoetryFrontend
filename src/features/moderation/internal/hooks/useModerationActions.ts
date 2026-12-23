@@ -113,7 +113,10 @@ export function useModerationActions(options: UseModerationActionsOptions = {}) 
 						? 'rejected'
 						: 'removed';
 
+			const updatedAt = input.poem?.updatedAt;
+			if (!updatedAt) throw new Error('Reload the poem before moderating.');
 			return moderation.moderatePoem.mutate({
+				expectedUpdatedAt: typeof updatedAt === 'string' ? updatedAt : updatedAt.toISOString(),
 				poemId: String(input.poem?.id),
 				moderationStatus,
 				reason: input.reason?.trim() || undefined,

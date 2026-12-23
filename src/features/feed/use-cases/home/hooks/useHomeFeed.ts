@@ -26,6 +26,9 @@ function toPoemPreviewType(item: FeedPoem): PoemPreviewType {
 		slug: item.slug,
 		excerpt: item.excerpt ?? null,
 		createdAt: item.createdAt,
+		updatedAt: item.updatedAt,
+		status: 'published',
+		moderationStatus: 'approved',
 		likesCount: item.likesCount,
 		commentsCount: item.commentsCount,
 		tags: item.tags.map((name, index) => ({

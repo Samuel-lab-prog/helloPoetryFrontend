@@ -120,7 +120,10 @@ export function usePoemModerationData(enabled: boolean) {
 			setModeratingPoemIds((prev) => new Set(prev).add(poemId));
 
 			try {
+				const updatedAt = pendingQuery.data?.find((poem) => poem.id === poemId)?.updatedAt;
+				if (!updatedAt) throw new Error('Reload the poem before moderating.');
 				await moderateMutation.mutateAsync({
+					expectedUpdatedAt: typeof updatedAt === 'string' ? updatedAt : updatedAt.toISOString(),
 					poemId: String(poemId),
 					moderationStatus: status,
 					reason,
@@ -146,7 +149,14 @@ export function usePoemModerationData(enabled: boolean) {
 				});
 			}
 		},
-		[moderateMutation, moderatingPoemIds, removingPoemIds, restorePoem, scheduleHidePoem],
+		[
+			moderateMutation,
+			moderatingPoemIds,
+			pendingQuery.data,
+			removingPoemIds,
+			restorePoem,
+			scheduleHidePoem,
+		],
 	);
 
 	return {

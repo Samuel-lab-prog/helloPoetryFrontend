@@ -48,15 +48,20 @@ test('an author can delete their published poem and another user can no longer r
 }) => {
 	await signIn(page, author);
 	const title = `Owner deletion E2E ${Date.now()}`;
-	const created = await requestApi<{ id: number; slug: string }>(page, 'POST', '/poems', {
-		title,
-		excerpt: `Disposable published poem ${title}`,
-		content: `This published poem belongs to the author and is used only for ${title}.`,
-		tags: ['owner-delete-e2e'],
-		status: 'published',
-		visibility: 'public',
-		isCommentable: true,
-	});
+	const created = await requestApi<{ id: number; slug: string; updatedAt: string }>(
+		page,
+		'POST',
+		'/poems',
+		{
+			title,
+			excerpt: `Disposable published poem ${title}`,
+			content: `This published poem belongs to the author and is used only for ${title}.`,
+			tags: ['owner-delete-e2e'],
+			status: 'published',
+			visibility: 'public',
+			isCommentable: true,
+		},
+	);
 	expect(created.status).toBe(201);
 
 	const moderatorContext = await browser.newContext();
@@ -67,6 +72,7 @@ test('an author can delete their published poem and another user can no longer r
 		'PATCH',
 		`/moderation/poems/${created.body.id}`,
 		{
+			expectedUpdatedAt: created.body.updatedAt,
 			moderationStatus: 'approved',
 		},
 	);

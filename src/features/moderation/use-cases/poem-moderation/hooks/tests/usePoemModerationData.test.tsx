@@ -29,6 +29,7 @@ describe('FEATURE HOOK - Moderation - usePoemModerationData', () => {
 
 		expect(scenario.mocks.moderatePoem).toHaveBeenCalledWith({
 			poemId: String(pendingPoem.id),
+			expectedUpdatedAt: String(pendingPoem.updatedAt),
 			moderationStatus: 'approved',
 			reason: undefined,
 		});

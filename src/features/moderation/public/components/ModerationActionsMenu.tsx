@@ -61,7 +61,7 @@ const POEM_ACTIONS: ActionItem[] = [
 ];
 
 function shouldShowPoemAction(action: ModerationAction, poem?: ModerationTargetPoem) {
-	if (!poem) return false;
+	if (!poem?.updatedAt) return false;
 	const moderationStatus = poem.moderationStatus;
 	if (action === 'approve-poem')
 		return moderationStatus === 'pending' || moderationStatus === 'rejected';

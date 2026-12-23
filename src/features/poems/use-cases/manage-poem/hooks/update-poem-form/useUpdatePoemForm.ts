@@ -33,11 +33,11 @@ export function useUpdatePoemForm(options: UpdatePoemFormOptions = {}) {
 		try {
 			if (applyForbiddenWordsValidation(data, form.setError)) return;
 			const result = await mutateAsync(data);
-			form.reset(data);
 			const updatedAt =
 				result.updatedAt instanceof Date
 					? result.updatedAt.toISOString()
 					: new Date(result.updatedAt).toISOString();
+			form.reset({ ...data, expectedUpdatedAt: updatedAt });
 			options.onSaved?.(data, updatedAt);
 			queryClient.invalidateQueries({ queryKey: poemKeys.minimal() });
 			queryClient.invalidateQueries({ queryKey: poemKeys.byId(String(data.id)) });
@@ -82,6 +82,7 @@ function useUpdatePoem() {
 		mutationFn: (updatedPoem: UpdatePoemType) =>
 			poems.updatePoem.mutate({
 				id: String(updatedPoem.id),
+				expectedUpdatedAt: updatedPoem.expectedUpdatedAt,
 				title: updatedPoem.title,
 				excerpt: updatedPoem.excerpt,
 				content: updatedPoem.content,

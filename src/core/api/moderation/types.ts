@@ -82,6 +82,7 @@ export type ModerationPoem = {
 };
 
 export type ModeratePoemBody = {
+	expectedUpdatedAt: string;
 	poemId: string;
 	moderationStatus: 'approved' | 'rejected' | 'removed';
 	reason?: string;

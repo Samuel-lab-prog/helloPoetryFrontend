@@ -98,6 +98,7 @@ const updatePoem = createMutationEndpoint<UpdatePoemBody, UpdatePoemResult>({
 			method: 'PUT',
 			path: `/poems/${data.id}`,
 			body: {
+				expectedUpdatedAt: data.expectedUpdatedAt,
 				title: data.title,
 				excerpt: data.excerpt,
 				content: data.content,

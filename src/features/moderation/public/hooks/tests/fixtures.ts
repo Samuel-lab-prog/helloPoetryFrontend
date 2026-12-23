@@ -10,6 +10,7 @@ export const targetUser = {
 };
 
 export const targetPoem: ModerationTargetPoem = {
+	updatedAt: '2026-06-20T12:00:00.000Z',
 	id: 44,
 	title: 'Pending poem',
 	status: 'published',

@@ -51,6 +51,7 @@ export const deletePoemSchema = z.object({
 });
 
 export const updatePoemSchema = createOrUpdatePoemSchemaBase.extend({
+	expectedUpdatedAt: z.iso.datetime(),
 	id: z.number('Invalid ID').min(1, 'ID must be a positive number'),
 });
 

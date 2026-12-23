@@ -123,7 +123,12 @@ export function RemovePoemForm() {
 		if (!canRemovePoem || !selectedPoemId) return;
 		setIsRemovingPoem(true);
 		try {
+			const updatedAt = poemsQuery.data?.poems.find(
+				(poem) => poem.id === selectedPoemId,
+			)?.updatedAt;
+			if (!updatedAt) throw new Error('Reload the poem before moderating.');
 			await moderation.moderatePoem.mutate({
+				expectedUpdatedAt: typeof updatedAt === 'string' ? updatedAt : updatedAt.toISOString(),
 				poemId: String(selectedPoemId),
 				moderationStatus: 'removed',
 				reason: removeReason.trim(),

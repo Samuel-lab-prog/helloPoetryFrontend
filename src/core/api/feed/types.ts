@@ -6,6 +6,7 @@ export type FeedPoem = {
 	excerpt?: string | null;
 	tags: string[];
 	createdAt: string | Date;
+	updatedAt: string | Date;
 	likesCount: number;
 	commentsCount: number;
 	author: {

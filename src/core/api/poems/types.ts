@@ -50,6 +50,7 @@ export type FullPoem = {
 };
 
 export type PoemPreview = {
+	updatedAt?: string | Date;
 	title: string;
 	slug: string;
 	excerpt?: string | null;
@@ -103,6 +104,7 @@ export type CreatePoemBody = {
 };
 
 export type UpdatePoemBody = {
+	expectedUpdatedAt: string;
 	id: string;
 	title: string;
 	content: string;

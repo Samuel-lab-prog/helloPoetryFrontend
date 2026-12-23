@@ -46,6 +46,7 @@ export const targetAdmin: ModerationTargetUser = {
 
 export const pendingPoem: ModerationTargetPoem = {
 	id: 44,
+	updatedAt: '2026-01-01T00:00:00.000Z',
 	title: 'Pending poem',
 	status: 'published',
 	moderationStatus: 'pending',

@@ -35,7 +35,7 @@ export function HomeFeed({
 	const isBannedError = isBannedAccessError(error);
 
 	return (
-		<Box px={{ base: 0, md: 0 }} pt={{ base: 0, md: 0 }}>
+		<Box px={{ base: 4, md: 0 }} w='full'>
 			<AsyncState
 				isLoading={showSkeletons}
 				isError={isError || isBannedError}

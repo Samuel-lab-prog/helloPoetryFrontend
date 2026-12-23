@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { HomeFeed } from './components/HomeFeed';
 import { HomeSearchControls } from './components/HomeSearchControls';
+import { HostingNotice } from './components/HostingNotice';
 import { useHomeFeed } from './hooks/useHomeFeed';
 import { useHomePoemSearch } from './hooks/useHomePoemSearch';
 import { POEMS_FEED_LIMIT, POEMS_FEED_LIMIT_UNAUTHENTICATED } from './utils/constants';
@@ -179,6 +180,7 @@ export function HomePage() {
 				mx='auto'
 			>
 				<VStack as='section' w='full' align='stretch' gap={2}>
+					<HostingNotice />
 					<Box px={4} pb={2}>
 						<HomeSearchControls
 							searchTitle={searchTitle}

@@ -50,7 +50,7 @@ describe('FEATURE PAGE - Poems - AdminPage', () => {
 	it('shows the create tool by default for active authors', async () => {
 		makeAdminPageScenario().asActiveAuthor().render();
 
-		expect(screen.getByRole('heading', { name: 'Admin Panel' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Manage Poems' })).toBeTruthy();
 		expectModeLabel('Create Poem');
 		expect(await screen.findByTestId('create-poem-form')).toBeTruthy();
 		expect(screen.queryByText('POEM TOOLS UNAVAILABLE')).toBeNull();
