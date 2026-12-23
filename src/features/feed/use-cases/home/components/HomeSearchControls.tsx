@@ -47,10 +47,11 @@ export function HomeSearchControls({
 
 	return (
 		<Box>
-			<Flex align='end' gap={2}>
-				<Box flex='1' minW={0}>
+			<Flex align='end' gap={2} wrap='wrap'>
+				<Box flex='1 1 180px' minW={0}>
 					<SearchInput
 						label='Search poems'
+						hideLabel
 						value={searchTitle}
 						onValueChange={onTitleChange}
 						onDebouncedChange={onTitleCommit}
@@ -68,6 +69,10 @@ export function HomeSearchControls({
 					aria-controls='home-search-filters'
 					onClick={() => setFiltersOpen((open) => !open)}
 					h='10'
+					flexShrink={0}
+					ml='auto'
+					borderWidth='1px'
+					borderColor='border'
 					px={3}
 					gap={2}
 					color='muted'
@@ -176,6 +181,10 @@ export function HomeSearchControls({
 					{queryTitle && (
 						<Button
 							size='xs'
+							maxW='full'
+							h='auto'
+							whiteSpace='normal'
+							wordBreak='break-word'
 							variant='subtle'
 							colorPalette='pink'
 							onClick={() => {

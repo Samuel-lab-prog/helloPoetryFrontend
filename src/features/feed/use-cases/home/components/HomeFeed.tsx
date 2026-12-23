@@ -88,7 +88,10 @@ export function HomeFeed({
 					{poems.map((poem, index) => (
 						<Box
 							key={poem.id}
-							{...getStaggeredEntryAnimationStyle(index, { baseDelayMs: 60, delayStepMs: 70 })}
+							{...getStaggeredEntryAnimationStyle(Math.min(index, 3), {
+								baseDelayMs: 30,
+								delayStepMs: 40,
+							})}
 							borderTop='1px solid'
 							borderColor='border'
 							_first={{ borderTop: 'none' }}

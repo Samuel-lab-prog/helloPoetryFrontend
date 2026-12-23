@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, HStack, Icon, Link } from '@chakra-ui/react';
+import { Badge, Box, Flex, HStack, Icon, Link, Text } from '@chakra-ui/react';
 import { NavLink } from 'react-router-dom';
 
 import { getLinkIcon, type NavbarLink } from './utils';
@@ -25,6 +25,8 @@ export function NavbarBottomNav({
 	return (
 		<Box
 			as='nav'
+			aria-label='Main navigation'
+			inert={isHidden || undefined}
 			display={{ base: 'block', lg: 'none' }}
 			position='fixed'
 			left={0}
@@ -67,7 +69,7 @@ export function NavbarBottomNav({
 									gap={0}
 									position='relative'
 								>
-									<Icon as={getLinkIcon(link.to)} boxSize={4} strokeWidth={2.2} />
+									<Icon as={getLinkIcon(link.to)} boxSize={5} strokeWidth={2.2} />
 									{link.to === '/notifications' && unreadCount > 0 && (
 										<Badge
 											position='absolute'
@@ -106,6 +108,9 @@ export function NavbarBottomNav({
 											{moderationCount > 9 ? '9+' : moderationCount}
 										</Badge>
 									)}
+									<Text fontSize='12px' lineHeight='1.3' mt={1} whiteSpace='nowrap'>
+										{link.label}
+									</Text>
 								</Flex>
 							</NavLink>
 						</Link>

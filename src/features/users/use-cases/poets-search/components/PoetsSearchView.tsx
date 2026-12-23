@@ -56,6 +56,7 @@ export function PoetsSearchView() {
 					<Box px={4} pt={{ base: 3, md: 5 }}>
 						<SearchInput
 							label='Search poets'
+							hideLabel
 							value={searchNickname}
 							onValueChange={(value) => form.setValue('searchNickname', value)}
 							onDebouncedChange={setDebouncedSearch}

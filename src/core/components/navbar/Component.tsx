@@ -226,7 +226,7 @@ export function Navbar({
 									justifyContent='center'
 									flexShrink={0}
 									minW='fit-content'
-									h={{ base: 7, md: 9 }}
+									h={{ base: 9, md: 9 }}
 									px={{ base: 2, md: 3 }}
 									gap={{ base: 1.5, md: 2 }}
 									borderRadius='full'
@@ -242,9 +242,9 @@ export function Navbar({
 										onMouseEnter={() => onPrefetchRoute?.('/login')}
 										onFocus={() => onPrefetchRoute?.('/login')}
 									>
-										<Icon as={LogIn} boxSize={{ base: 3, md: 4 }} />
+										<Icon as={LogIn} boxSize={{ base: 3.5, md: 4 }} />
 										<Text
-											fontSize={{ base: '2xs', md: 'sm' }}
+											fontSize={{ base: 'xs', md: 'sm' }}
 											fontWeight='medium'
 											whiteSpace='nowrap'
 										>
@@ -259,7 +259,7 @@ export function Navbar({
 									justifyContent='center'
 									flexShrink={0}
 									minW='fit-content'
-									h={{ base: 7, md: 9 }}
+									h={{ base: 9, md: 9 }}
 									px={{ base: 2, md: 3 }}
 									gap={{ base: 1.5, md: 2 }}
 									borderRadius='full'
@@ -276,9 +276,9 @@ export function Navbar({
 										onMouseEnter={() => onPrefetchRoute?.('/register')}
 										onFocus={() => onPrefetchRoute?.('/register')}
 									>
-										<Icon as={UserPlus} boxSize={{ base: 3, md: 4 }} />
+										<Icon as={UserPlus} boxSize={{ base: 3.5, md: 4 }} />
 										<Text
-											fontSize={{ base: '2xs', md: 'sm' }}
+											fontSize={{ base: 'xs', md: 'sm' }}
 											fontWeight='medium'
 											whiteSpace='nowrap'
 										>

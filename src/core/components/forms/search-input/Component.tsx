@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 type SearchInputProps = {
 	label: string;
+	hideLabel?: boolean;
 	placeholder?: string;
 	value: string;
 	onValueChange: (value: string) => void;
@@ -13,6 +14,7 @@ type SearchInputProps = {
 
 export function SearchInput({
 	label,
+	hideLabel = false,
 	placeholder,
 	value,
 	onValueChange,
@@ -31,10 +33,13 @@ export function SearchInput({
 
 	return (
 		<Field.Root>
-			<Field.Label textStyle='small' fontWeight='medium' color='text'>
-				{label}
-			</Field.Label>
+			{!hideLabel && (
+				<Field.Label textStyle='small' fontWeight='medium' color='text'>
+					{label}
+				</Field.Label>
+			)}
 			<Input
+				aria-label={hideLabel ? label : undefined}
 				w='full'
 				value={value}
 				maxLength={maxLength}

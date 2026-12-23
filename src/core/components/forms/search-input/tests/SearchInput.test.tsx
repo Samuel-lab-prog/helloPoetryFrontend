@@ -31,6 +31,21 @@ describe('CORE COMPONENT - SearchInput', () => {
 		expect(input.placeholder).toBe('Type a name');
 	});
 
+	it('hides the visible label while retaining the accessible name', () => {
+		renderWithProviders(
+			<SearchInput
+				label='Search poets'
+				hideLabel
+				placeholder='Search by nickname'
+				value=''
+				onValueChange={vi.fn()}
+			/>,
+		);
+
+		expect(screen.getByRole('textbox', { name: 'Search poets' })).toBeTruthy();
+		expect(screen.queryByText('Search poets')).toBeNull();
+	});
+
 	it('notifies immediate changes as the user types', () => {
 		const onValueChange = vi.fn();
 

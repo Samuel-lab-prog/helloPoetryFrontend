@@ -1,5 +1,4 @@
-﻿import { Surface } from '@BaseComponents';
-import { Heading, Text, VStack } from '@chakra-ui/react';
+﻿import { Heading, Text, VStack } from '@chakra-ui/react';
 
 type HomeHeaderProps = {
 	title?: string;
@@ -8,15 +7,15 @@ type HomeHeaderProps = {
 
 export function HomeHeader({ title, subtitle }: HomeHeaderProps) {
 	return (
-		<Surface>
-			<VStack align='start' gap={2}>
-				{title ? (
-					<Heading as='h1' textStyle='h2'>
-						{title}
-					</Heading>
-				) : null}
-				<Text color='pink.200'>{subtitle}</Text>
-			</VStack>
-		</Surface>
+		<VStack align='start' gap={1}>
+			{title ? (
+				<Heading as='h1' textStyle='h1'>
+					{title}
+				</Heading>
+			) : null}
+			<Text textStyle='body' color='muted'>
+				{subtitle}
+			</Text>
+		</VStack>
 	);
 }
