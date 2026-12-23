@@ -3,7 +3,7 @@ import { renderWithProviders } from '@root/core/testing/renderWithProviders';
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PoemsGrid } from '../PoemsGrid';
+import { PoemsGrid } from '../../../internal/components/PoemsGrid';
 import { poemPreview } from './fixtures';
 
 vi.mock('@features/moderation/public', () => ({

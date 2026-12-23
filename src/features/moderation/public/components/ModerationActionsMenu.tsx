@@ -24,16 +24,16 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { useModerationActions } from '../hooks/useModerationActions';
+import { ModerationActionDialog } from '../../internal/components/ModerationActionDialog';
+import { useModerationActions } from '../../internal/hooks/useModerationActions';
 import type {
 	ModerationAction,
 	ModerationActionCompletePayload,
 	ModerationTargetPoem,
 	ModerationTargetUser,
-} from '../types';
-import { moderationActionConfig } from '../utils/actionConfig';
+} from '../../internal/types';
+import { moderationActionConfig } from '../../internal/utils/actionConfig';
 import { canModeratePoemTarget, canModerateUserTarget } from '../utils/canModerateTarget';
-import { ModerationActionDialog } from './ModerationActionDialog';
 
 type ModerationActionsMenuProps = {
 	poem?: ModerationTargetPoem;

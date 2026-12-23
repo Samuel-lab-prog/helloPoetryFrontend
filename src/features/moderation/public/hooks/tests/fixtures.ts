@@ -1,4 +1,4 @@
-import type { ModerationActionInput, ModerationTargetPoem } from '../../types';
+import type { ModerationActionInput, ModerationTargetPoem } from '../../../internal/types';
 
 export const targetUser = {
 	id: 77,

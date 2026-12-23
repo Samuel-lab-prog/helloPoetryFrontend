@@ -8,8 +8,8 @@ import { ArrowLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 
-import { FriendRequestsSection } from '../../public/components/my-profile/FriendRequestsSection';
-import { ProfileAccessGate } from '../../public/components/my-profile/ProfileAccessGate';
+import { FriendRequestsSection } from '../../internal/components/my-profile/FriendRequestsSection';
+import { ProfileAccessGate } from '../../internal/components/my-profile/ProfileAccessGate';
 
 export function MyProfileFriendRequestsPage() {
 	const authClient = useAuthClientStore((state) => state.authClient);

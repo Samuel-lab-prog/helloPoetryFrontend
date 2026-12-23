@@ -5,7 +5,7 @@ import {
 	getAccessDeniedMessage,
 	getBannedPrivilegeMessage,
 	getSuspendedPrivilegeMessage,
-} from './getAccessDeniedMessage';
+} from '../../public/utils/getAccessDeniedMessage';
 
 function isExpiredSessionValidationError({
 	status,

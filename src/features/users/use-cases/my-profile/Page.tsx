@@ -16,15 +16,15 @@ import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { BlockedUsersSection } from '../../internal/components/my-profile/BlockedUsersSection';
+import { CollectionsSection } from '../../internal/components/my-profile/CollectionsSection';
+import { FriendRequestsSection } from '../../internal/components/my-profile/FriendRequestsSection';
+import { MyPoemsSection } from '../../internal/components/my-profile/MyPoemsSection';
+import { prioritizeRecentDrafts } from '../../internal/components/my-profile/myPoemsUtils';
+import { ProfileAccessGate } from '../../internal/components/my-profile/ProfileAccessGate';
+import { ProfileOverviewSection } from '../../internal/components/my-profile/ProfileOverviewSection';
+import { SavedPoemsSection } from '../../internal/components/my-profile/SavedPoemsSection';
 import { LoadingMyProfileSkeleton } from '../../internal/profile/components/LoadingMyProfileSkeleton';
-import { BlockedUsersSection } from '../../public/components/my-profile/BlockedUsersSection';
-import { CollectionsSection } from '../../public/components/my-profile/CollectionsSection';
-import { FriendRequestsSection } from '../../public/components/my-profile/FriendRequestsSection';
-import { MyPoemsSection } from '../../public/components/my-profile/MyPoemsSection';
-import { prioritizeRecentDrafts } from '../../public/components/my-profile/myPoemsUtils';
-import { ProfileAccessGate } from '../../public/components/my-profile/ProfileAccessGate';
-import { ProfileOverviewSection } from '../../public/components/my-profile/ProfileOverviewSection';
-import { SavedPoemsSection } from '../../public/components/my-profile/SavedPoemsSection';
 import { useMyProfile } from '../../public/hooks/useMyProfile';
 import { useUpdateMyProfile } from './hooks/useUpdateMyProfile';
 

@@ -1,8 +1,8 @@
 import { ErrorPage } from '@core/pages/Error';
 import { eventBus } from '@root/core/events/eventBus';
 
+import { resolveAuthRouteError } from '../../internal/utils/routeErrorPresentation';
 import { useAuthClientStore } from '../stores/useAuthClientStore';
-import { resolveAuthRouteError } from '../utils/routeErrorPresentation';
 
 export function AuthRouteErrorPage() {
 	function handleSessionExpired() {

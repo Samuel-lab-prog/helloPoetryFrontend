@@ -8,7 +8,7 @@ import {
 import { renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { useModerationActions } from '../useModerationActions';
+import { useModerationActions } from '../../../internal/hooks/useModerationActions';
 
 export function makeModerationActionsScenario() {
 	const hookQueryClient = createTestQueryClient();

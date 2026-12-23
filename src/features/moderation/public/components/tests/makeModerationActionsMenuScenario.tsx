@@ -4,7 +4,7 @@ import { renderWithProviders } from '@root/core/testing/renderWithProviders';
 import { clearTestAuthClient, setTestAuthClient } from '@root/test-support/authClientStore';
 import { vi } from 'vitest';
 
-import type { ModerationTargetPoem, ModerationTargetUser } from '../../types';
+import type { ModerationTargetPoem, ModerationTargetUser } from '../../../internal/types';
 import { ModerationActionsMenu } from '../ModerationActionsMenu';
 import { moderatorClient, noActiveSanctions, pendingPoem } from './fixtures';
 

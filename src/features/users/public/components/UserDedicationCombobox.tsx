@@ -14,7 +14,7 @@ import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientSt
 import { useEffect, useState } from 'react';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 
-import { useUsersPreview } from '../hooks/useUsersPreview';
+import { useUsersPreview } from '../../internal/hooks/useUsersPreview';
 
 type UserOption = UserPreview;
 

@@ -1,8 +1,8 @@
 import { AsyncState, ErrorStateCard } from '@BaseComponents';
 import { Box, Text } from '@chakra-ui/react';
 import { isBannedAccessError } from '@features/auth/public';
-import { LoadingPoemSkeleton } from '@features/poems/public/components/LoadingPoemSkeleton';
 
+import { LoadingPoemSkeleton } from '../../../internal/components/LoadingPoemSkeleton';
 import { getPoemErrorInfo } from '../../../internal/utils/getPoemErrorInfo';
 import { type DedicationUser, type Poem } from '../utils/types';
 import { PoemContent } from './PoemContent';

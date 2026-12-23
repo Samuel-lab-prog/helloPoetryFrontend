@@ -7,12 +7,12 @@ import { ArrowLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { MyPoemsSection } from '../../public/components/my-profile/MyPoemsSection';
+import { MyPoemsSection } from '../../internal/components/my-profile/MyPoemsSection';
 import {
 	filterAndSortMyPoems,
 	type MyPoemsStatusFilter,
-} from '../../public/components/my-profile/myPoemsUtils';
-import { ProfileAccessGate } from '../../public/components/my-profile/ProfileAccessGate';
+} from '../../internal/components/my-profile/myPoemsUtils';
+import { ProfileAccessGate } from '../../internal/components/my-profile/ProfileAccessGate';
 
 export function MyProfilePoemsPage() {
 	const navigate = useNavigate();

@@ -59,7 +59,8 @@ Run `bun run check:architecture` to validate the current rules. `bun run metrics
 and writes generated reports; it is not the architecture gate.
 
 Run `bun run report:organization` for review signals about large hooks, inline query keys and public
-modules without direct external imports. Barrel exports can hide consumers from this report. These
+modules without external consumers. The report resolves named imports, re-exports and dynamic
+imports using TypeScript. Namespace and dynamic imports conservatively include all exports. These
 signals require review and do not block the architecture check.
 
 ## Feature communication and shared session state

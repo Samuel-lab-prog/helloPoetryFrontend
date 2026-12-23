@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
+import { createPoemRecoverySnapshot, sameRecoveryFields } from './poemDraftRecoverySnapshot';
 import {
 	createRecoveryId,
 	hasMeaningfulPoemRecoveryContent,
 	listPoemDraftRecoverySnapshots,
-	normalizePoemRecoveryFields,
-	POEM_DRAFT_RECOVERY_TTL_MS,
+	normalizePoemRecoveryFields as asRecoveryFields,
 	type PoemDraftRecoveryFields,
 	type PoemDraftRecoverySnapshot,
 	type PoemDraftRecoveryTarget,
@@ -14,6 +14,7 @@ import {
 	removePoemDraftRecoverySnapshot,
 	writePoemDraftRecoverySnapshot,
 } from './poemDraftRecoveryStorage';
+import { usePoemDraftRecoveryLifecycle } from './usePoemDraftRecoveryLifecycle';
 
 const WRITE_DEBOUNCE_MS = 300;
 
@@ -33,20 +34,6 @@ export type PoemDraftRecoveryStatus =
 	| 'local-saved'
 	| 'server-saved'
 	| 'unavailable';
-
-function asRecoveryFields(value: unknown): PoemDraftRecoveryFields | null {
-	return normalizePoemRecoveryFields(value);
-}
-
-export function sameRecoveryFields(left: unknown, right: unknown) {
-	const normalizedLeft = asRecoveryFields(left);
-	const normalizedRight = asRecoveryFields(right);
-	return (
-		!!normalizedLeft &&
-		!!normalizedRight &&
-		JSON.stringify(normalizedLeft) === JSON.stringify(normalizedRight)
-	);
-}
 
 export function usePoemDraftRecovery<T extends FieldValues>({
 	form,
@@ -128,17 +115,17 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 			setStatus('unavailable');
 			return;
 		}
-		const snapshot: PoemDraftRecoverySnapshot = {
-			formatVersion: 1,
-			snapshotId,
-			revision: revisionRef.current,
-			userId,
-			target: targetRef.current,
-			values: fields,
-			serverUpdatedAt: baseServerUpdatedAtRef.current,
-			savedAt: now.toISOString(),
-			expiresAt: new Date(now.getTime() + POEM_DRAFT_RECOVERY_TTL_MS).toISOString(),
-		};
+		const snapshot = createPoemRecoverySnapshot(
+			{
+				snapshotId,
+				revision: revisionRef.current,
+				userId,
+				target: targetRef.current,
+				values: fields,
+				serverUpdatedAt: baseServerUpdatedAtRef.current,
+			},
+			now,
+		);
 		try {
 			const written = writePoemDraftRecoverySnapshot(snapshot);
 			setStorageAvailable(written);
@@ -181,86 +168,25 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 		}
 	}, []);
 
-	useEffect(() => {
-		if (ownerIdRef.current === null && userId !== null) ownerIdRef.current = userId;
-		else if (ownerIdRef.current !== null && ownerIdRef.current !== userId) {
-			setAccountChanged(true);
-			if (timerRef.current) clearTimeout(timerRef.current);
-			timerRef.current = null;
-		}
-	}, [userId]);
-
-	useEffect(() => {
-		if (!isDirtyRef.current && !recoveredSnapshotIdRef.current) {
-			baseServerUpdatedAtRef.current = serverUpdatedAt;
-		}
-	}, [isDirty, recoveredSnapshotId, serverUpdatedAt, targetKey]);
-
-	useEffect(() => {
-		refreshCandidates();
-	}, [refreshCandidates, targetKey]);
-
-	useEffect(() => {
-		if (!userId || accountChanged) return;
-		const handleStorage = (event: StorageEvent) => {
-			if (event.key?.startsWith(`hello-poetry:poem-draft-recovery:v1:${userId}:`)) {
-				refreshCandidates();
-			}
-		};
-		window.addEventListener('storage', handleStorage);
-		return () => window.removeEventListener('storage', handleStorage);
-	}, [accountChanged, refreshCandidates, userId]);
-
-	useEffect(() => {
-		const subscription = form.watch((values, { type }) => {
-			latestValuesRef.current = values;
-			const fields = asRecoveryFields(values);
-			if (
-				isDirtyRef.current ||
-				(type === 'change' && fields && hasMeaningfulPoemRecoveryContent(fields))
-			) {
-				scheduleWrite();
-			}
-		});
-		return () => subscription.unsubscribe();
-	}, [form, scheduleWrite]);
-
-	useEffect(() => {
-		if (!isDirty || accountChanged) {
-			if (timerRef.current) clearTimeout(timerRef.current);
-			timerRef.current = null;
-			return;
-		}
-		scheduleWrite();
-	}, [accountChanged, isDirty, scheduleWrite]);
-
-	useEffect(() => {
-		if (!isDirty || !userId || accountChanged) return;
-		const flushPendingWrite = () => {
-			if (timerRef.current) clearTimeout(timerRef.current);
-			timerRef.current = null;
-			writeSnapshot();
-		};
-		const handleVisibilityChange = () => {
-			if (document.visibilityState === 'hidden') flushPendingWrite();
-		};
-		window.addEventListener('pagehide', flushPendingWrite);
-		document.addEventListener('visibilitychange', handleVisibilityChange);
-		return () => {
-			window.removeEventListener('pagehide', flushPendingWrite);
-			document.removeEventListener('visibilitychange', handleVisibilityChange);
-		};
-	}, [accountChanged, isDirty, userId, writeSnapshot]);
-
-	useEffect(
-		() => () => {
-			if (!timerRef.current) return;
-			clearTimeout(timerRef.current);
-			timerRef.current = null;
-			writeSnapshot();
-		},
-		[writeSnapshot],
-	);
+	usePoemDraftRecoveryLifecycle({
+		form,
+		userId,
+		accountChanged,
+		setAccountChanged,
+		isDirty,
+		recoveredSnapshotId,
+		serverUpdatedAt,
+		targetKey,
+		ownerIdRef,
+		latestValuesRef,
+		isDirtyRef,
+		baseServerUpdatedAtRef,
+		recoveredSnapshotIdRef,
+		timerRef,
+		refreshCandidates,
+		scheduleWrite,
+		writeSnapshot,
+	});
 
 	const restore = useCallback(
 		(snapshot: PoemDraftRecoverySnapshot, values: T) => {

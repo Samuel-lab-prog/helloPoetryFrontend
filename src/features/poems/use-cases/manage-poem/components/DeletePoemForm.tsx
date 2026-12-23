@@ -2,8 +2,8 @@ import { Button, Flex, Text } from '@chakra-ui/react';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { usePoemsMinimal } from '../../../internal/hooks/useGetPoemsMinimal';
 import { PoemCombobox } from '../../../public/components/PoemCombobox';
-import { usePoemsMinimal } from '../../../public/hooks/useGetPoemsMinimal';
 import { useDeletePoemForm } from '../hooks/delete-poem-form';
 
 export function DeletePoemForm() {

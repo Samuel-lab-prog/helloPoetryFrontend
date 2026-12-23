@@ -1,6 +1,6 @@
 import type { AuthClient } from '@Api/auth/types';
 
-import type { ModerationTargetUser } from '../types';
+import type { ModerationTargetUser } from '../../internal/types';
 
 type ModerationRequester = Pick<AuthClient, 'id' | 'role' | 'status'> | null | undefined;
 

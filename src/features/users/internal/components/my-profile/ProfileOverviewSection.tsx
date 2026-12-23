@@ -2,9 +2,9 @@ import { Surface } from '@BaseComponents';
 import { Avatar, Button, Flex, VStack } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 
-import { ProfileEditFields } from '../../../internal/profile/components/ProfileEditFields';
-import { ProfileStatsGrid } from '../../../internal/profile/components/ProfileStatsGrid';
-import { getAvatarFileError } from '../../../internal/utils/avatarUpload';
+import { ProfileEditFields } from '../../profile/components/ProfileEditFields';
+import { ProfileStatsGrid } from '../../profile/components/ProfileStatsGrid';
+import { getAvatarFileError } from '../../utils/avatarUpload';
 import { ProfileReadOnly } from './ProfileReadOnly';
 import type { MyProfileViewModel } from './types';
 

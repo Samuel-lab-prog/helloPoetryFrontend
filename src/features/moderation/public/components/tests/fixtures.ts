@@ -1,7 +1,7 @@
 import type { AuthClient } from '@Api/auth/types';
 import type { UserSanctionStatusResponse } from '@Api/moderation/types';
 
-import type { ModerationTargetPoem, ModerationTargetUser } from '../../types';
+import type { ModerationTargetPoem, ModerationTargetUser } from '../../../internal/types';
 
 export const moderatorClient: AuthClient = {
 	id: 10,

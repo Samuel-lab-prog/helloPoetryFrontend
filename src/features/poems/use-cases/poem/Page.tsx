@@ -2,7 +2,6 @@ import { AsyncState, ErrorStateCard, MarkdownRenderer } from '@BaseComponents';
 import { Box, Button, Flex, Icon, Link } from '@chakra-ui/react';
 import { isBannedAccessError, useAuthClientStore } from '@features/auth/public';
 import { ModerationActionsMenu } from '@features/moderation/public';
-import { LoadingPoemSkeleton } from '@features/poems/public/components/LoadingPoemSkeleton';
 import { PoemAudioPlayer } from '@features/poems/public/components/PoemAudioPlayer';
 import { canUpdatePoem } from '@features/poems/public/utils/canUpdatePoem';
 import { scrollFocusedControlIntoView } from '@root/core/utils/scrollFocusedControlIntoView';
@@ -10,6 +9,7 @@ import { ArrowLeftIcon } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
 
+import { LoadingPoemSkeleton } from '../../internal/components/LoadingPoemSkeleton';
 import { PoemHeader } from '../../internal/components/PoemHeader';
 import { usePoem } from '../../internal/hooks/usePoem';
 import { getPoemErrorInfo } from '../../internal/utils/getPoemErrorInfo';

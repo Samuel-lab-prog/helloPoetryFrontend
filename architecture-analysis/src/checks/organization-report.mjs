@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { collectExternalPublicImports } from './public-imports.mjs';
 
 const testPath = /\/(?:tests?|test-support|testing)\/|[.](?:test|spec)[.]/;
 
@@ -8,23 +9,12 @@ export function collectOrganizationSignals(modules, root = process.cwd()) {
 	const largeHooks = [];
 	const inlineQueryKeys = [];
 	const publicModules = new Set();
-	const directExternalImports = new Set();
 	for (const module of modules) {
 		const source = (module.source ?? '').replaceAll('\\', '/');
 		if (!/^src\/.*[.]tsx?$/.test(source) || testPath.test(source)) continue;
 		const publicMatch = source.match(/^src\/features\/([^/]+)\/public\//);
 		if (publicMatch && !source.endsWith('/index.ts')) publicModules.add(source);
-		for (const dependency of module.dependencies ?? []) {
-			const target = (dependency.resolved ?? '').replaceAll('\\', '/');
-			const feature = target.match(/^src\/features\/([^/]+)\/public\//)?.[1];
-			if (
-				feature &&
-				!source.startsWith(`src/features/${feature}/`) &&
-				!source.endsWith('/index.ts')
-			) {
-				directExternalImports.add(target);
-			}
-		}
+
 		const text = readFileSync(path.join(root, source), 'utf8');
 		const tree = ts.createSourceFile(source, text, ts.ScriptTarget.Latest, true);
 		let mutations = 0;
@@ -47,11 +37,12 @@ export function collectOrganizationSignals(modules, root = process.cwd()) {
 			largeHooks.push({ source, lines, mutations });
 		}
 	}
+	const externalImports = collectExternalPublicImports(modules, root);
 	return {
 		largeHooks: largeHooks.sort((a, b) => b.lines - a.lines),
 		inlineQueryKeys,
-		publicWithoutDirectExternalImport: [...publicModules]
-			.filter((file) => !directExternalImports.has(file))
+		publicWithoutExternalImport: [...publicModules]
+			.filter((file) => !externalImports.has(file))
 			.sort(),
 	};
 }
@@ -64,11 +55,8 @@ export function printOrganizationSignals(signals) {
 	console.log(`Inline query keys: ${signals.inlineQueryKeys.length}`);
 	for (const item of signals.inlineQueryKeys.slice(0, 15)) console.log(`  ${item}`);
 	console.log(
-		`Public modules without a direct external import: ${signals.publicWithoutDirectExternalImport.length}`,
+		`Public modules without an external consumer: ${signals.publicWithoutExternalImport.length}`,
 	);
-	console.log(
-		'  Imports through barrels may consume these modules. Review before changing visibility.',
-	);
-	for (const item of signals.publicWithoutDirectExternalImport.slice(0, 15))
-		console.log(`  ${item}`);
+	console.log('  Review internal consumers and exports before changing visibility.');
+	for (const item of signals.publicWithoutExternalImport) console.log(`  ${item}`);
 }

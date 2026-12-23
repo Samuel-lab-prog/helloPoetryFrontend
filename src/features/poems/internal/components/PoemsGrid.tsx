@@ -1,8 +1,8 @@
 import { AsyncState, ErrorStateCard } from '@BaseComponents';
 import { Flex } from '@chakra-ui/react';
 
-import type { PoemPreviewType } from '../types';
-import { PoemCard } from './PoemCard';
+import { PoemCard } from '../../public/components/PoemCard';
+import type { PoemPreviewType } from '../../public/types';
 import { PoemGrid } from './PoemGrid';
 
 type PoemsGridProps = {

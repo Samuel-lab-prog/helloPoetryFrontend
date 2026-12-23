@@ -3,7 +3,7 @@ import { renderWithProviders } from '@root/core/testing/renderWithProviders';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ModerationActionDialog } from '../ModerationActionDialog';
+import { ModerationActionDialog } from '../../../internal/components/ModerationActionDialog';
 import { pendingPoem, targetAuthor } from './fixtures';
 
 describe('FEATURE COMPONENT - Moderation - ModerationActionDialog', () => {
