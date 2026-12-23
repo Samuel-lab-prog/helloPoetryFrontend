@@ -3,11 +3,12 @@ export type Route = {
 	path: string;
 	linkText?: string;
 	waitForText?: string;
+	waitForTextbox?: string;
 };
 
 export const routes: Route[] = [
-	{ name: 'Home', path: '/', linkText: 'Home', waitForText: 'Search poems' },
-	{ name: 'Poets', path: '/poets', linkText: 'Poets', waitForText: 'Search poets' },
+	{ name: 'Home', path: '/', linkText: 'Home', waitForTextbox: 'Search poems' },
+	{ name: 'Poets', path: '/poets', linkText: 'Poets', waitForTextbox: 'Search poets' },
 	{ name: 'Poem (id)', path: '/poems/1' },
 	{ name: 'Poem (slug/id)', path: '/poems/first-poem/1' },
 	{ name: 'Poem Immersive (id)', path: '/poems/1/immersive' },

@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { errors, test } from '@playwright/test';
 import { green, red } from 'kleur/colors';
 
 import { printTable } from '../../architecture-analysis/src/PrintTable';
@@ -26,16 +26,24 @@ test('SPA navigation stays within budget', async ({ page }) => {
 			page,
 			navigate: async () => {
 				if (route.linkText) {
-					const link = page.getByRole('link', { name: route.linkText }).filter({ visible: true });
+					const link = page
+						.getByRole('link', { name: route.linkText, exact: true })
+						.filter({ visible: true });
 					if ((await link.count()) > 0) {
-						await link.first().click();
-						return;
+						try {
+							await link.first().click({ timeout: 2_000 });
+							return;
+						} catch (error) {
+							if (!(error instanceof errors.TimeoutError)) throw error;
+							// The responsive navigation can change while the link is being clicked.
+						}
 					}
 				}
 				await page.goto(route.path);
 			},
 			waitForPath: route.path,
 			waitForText: route.waitForText,
+			waitForTextbox: route.waitForTextbox,
 		});
 
 		results.push({

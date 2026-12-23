@@ -10,12 +10,14 @@ export async function measureRoute({
 	page,
 	navigate,
 	waitForText,
+	waitForTextbox,
 	waitForSelector = 'main',
 	waitForPath,
 }: {
 	page: Page;
 	navigate: () => Promise<void>;
 	waitForText?: string;
+	waitForTextbox?: string;
 	waitForSelector?: string;
 	waitForPath?: string;
 }): Promise<NavResult> {
@@ -41,7 +43,9 @@ export async function measureRoute({
 	if (waitForPath) {
 		await page.waitForURL((url) => url.pathname === waitForPath);
 	}
-	if (waitForText) {
+	if (waitForTextbox) {
+		await page.getByRole('textbox', { name: waitForTextbox, exact: true }).waitFor();
+	} else if (waitForText) {
 		await page.getByText(waitForText).filter({ visible: true }).first().waitFor();
 	} else if (waitForSelector) {
 		await page.locator(waitForSelector).first().waitFor();
