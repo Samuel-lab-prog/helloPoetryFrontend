@@ -77,6 +77,21 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 		clearTestAuthClient();
 	});
 
+	it('shows the hosting notice even when an earlier visit dismissed it', () => {
+		vi.stubEnv('VITE_SHOW_HOSTING_NOTICE', 'true');
+		const previous = localStorage.getItem('hosting-notice-dismissed');
+		localStorage.setItem('hosting-notice-dismissed', 'true');
+		try {
+			setup();
+			expect(screen.getByRole('complementary', { name: 'Hosting notice' })).toBeTruthy();
+			expect(screen.queryByRole('button', { name: 'Dismiss hosting notice' })).toBeNull();
+		} finally {
+			if (previous === null) localStorage.removeItem('hosting-notice-dismissed');
+			else localStorage.setItem('hosting-notice-dismissed', previous);
+			vi.unstubAllEnvs();
+		}
+	});
+
 	it('preserves the existing feed when no discovery filters are active', async () => {
 		const recentPoem = { ...poem, id: 20, title: 'Recent poem', tags: [] };
 		const getRecentPoems = vi.fn(() => Promise.resolve(makePage([recentPoem])));
