@@ -13,3 +13,7 @@ api-1.json
 
 cloc.json
 depcruise.json
+
+# Local captures and debug output
+/artifacts/
+/debug.log
