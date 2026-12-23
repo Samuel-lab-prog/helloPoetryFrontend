@@ -1,4 +1,4 @@
-import type { UpdatePoemType } from '../../../schemas/managePoemSchemas';
+import type { UpdatePoemType } from '../../../../../internal/forms/poemFormSchemas';
 
 export const updatePoemData: UpdatePoemType = {
 	id: 44,

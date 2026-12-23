@@ -2,7 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { classifyCoreFeatureViolations } from '../architecture-analysis/src/checks/module-boundaries.mjs';
+import {
+	checkFeatureOrganization,
+	classifyCoreFeatureViolations,
+} from '../architecture-analysis/src/checks/module-boundaries.mjs';
+import {
+	collectOrganizationSignals,
+	printOrganizationSignals,
+} from '../architecture-analysis/src/checks/organization-report.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(
@@ -46,7 +53,15 @@ export function validateDependencyCruiserResult(result) {
 	}
 	const corePolicy = classifyCoreFeatureViolations(errors, legacyCoreDependencies);
 
-	return { analyzedModules: analyzedModules.length, violations, errors, warnings, corePolicy };
+	const organization = checkFeatureOrganization(result.modules);
+	return {
+		analyzedModules: analyzedModules.length,
+		violations,
+		errors,
+		warnings,
+		corePolicy,
+		organization,
+	};
 }
 
 export function getArchitectureExitCode(executionStatus, report) {
@@ -58,7 +73,10 @@ export function getArchitectureExitCode(executionStatus, report) {
 		report.errors.length === report.corePolicy.knownLegacy.length &&
 		blockingErrors.length === 0 &&
 		report.corePolicy.staleLegacy.length === 0;
-	const blockedCount = blockingErrors.length + report.corePolicy.staleLegacy.length;
+	const blockedCount =
+		blockingErrors.length +
+		report.corePolicy.staleLegacy.length +
+		(report.organization?.length ?? 0);
 
 	return (executionStatus !== 0 && !expectedLegacyOnlyFailure) || blockedCount > 0 ? 1 : 0;
 }
@@ -115,14 +133,21 @@ function main() {
 	for (const stale of report.corePolicy.staleLegacy) {
 		console.error(`[stale legacy exception] ${stale.from} -> ${stale.to}`);
 	}
+	for (const finding of report.organization) {
+		console.error(`[error] ${finding.rule}: ${finding.from} -> ${finding.to}`);
+	}
 	const blockedCount =
 		report.corePolicy.blocking.filter((violation) => violation.rule?.severity === 'error').length +
-		report.corePolicy.staleLegacy.length;
+		report.corePolicy.staleLegacy.length +
+		report.organization.length;
 	console.log(
 		`Architecture findings: ${blockedCount} blocking error(s), ${report.warnings.length + report.corePolicy.knownLegacy.length} warning(s), ${report.corePolicy.knownLegacy.length} exact legacy edge(s).`,
 	);
 
 	process.exitCode = getArchitectureExitCode(execution.status, report);
+	if (process.argv.includes('--organization-report')) {
+		printOrganizationSignals(collectOrganizationSignals(result.modules, projectRoot));
+	}
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

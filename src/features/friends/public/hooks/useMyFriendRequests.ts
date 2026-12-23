@@ -1,17 +1,17 @@
-import { friends } from '@Api/friends/endpoints';
-import { friendsKeys } from '@Api/friends/keys';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
 import { useQuery } from '@tanstack/react-query';
+
+import { getFriendRequestsQueryOptions } from '../friendRequests';
+
 export type { MyFriendRequestsType } from '../friendRequests';
 
 export function useMyFriendRequests(enabled = true) {
 	const clientId = useAuthClientStore((state) => state.authClient?.id ?? null);
 
 	const query = useQuery({
-		queryKey: friendsKeys.requests(),
+		...getFriendRequestsQueryOptions(),
 		enabled: enabled && !!clientId,
 		staleTime: Infinity,
-		queryFn: () => friends.getMyFriendRequests.query().queryFn(),
 	});
 
 	return {

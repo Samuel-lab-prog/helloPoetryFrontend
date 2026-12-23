@@ -50,6 +50,14 @@ afterEach(() => {
 });
 
 describe('usePoemDraftRecovery', () => {
+	it('does not save unchanged server values when the form is initialized', async () => {
+		const { result } = renderHook(() => useRecoveryHarness(10, { kind: 'poem', poemId: 10 }));
+		act(() => result.current.form.reset({ ...defaultFields, title: 'Existing poem' }));
+		await act(() => vi.advanceTimersByTimeAsync(300));
+
+		expect(listPoemDraftRecoverySnapshots(10)).toEqual([]);
+	});
+
 	it('does not offer recovery for empty fields or metadata-only edits', async () => {
 		const { result } = renderHook(() => useRecoveryHarness(11));
 		act(() => result.current.form.setValue('visibility', 'private', { shouldDirty: true }));

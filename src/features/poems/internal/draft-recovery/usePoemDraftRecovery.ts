@@ -101,9 +101,10 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 	}, [accountChanged, userId]);
 
 	const writeSnapshot = useCallback(() => {
-		if (!userId || accountChanged || ownerIdRef.current !== userId || !isDirtyRef.current) {
+		if (!userId || accountChanged || ownerIdRef.current !== userId) {
 			return;
 		}
+		latestValuesRef.current = form.getValues();
 		const fields = asRecoveryFields(latestValuesRef.current);
 		if (!fields) {
 			setStatus('unavailable');
@@ -147,7 +148,7 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 			setStorageAvailable(false);
 			setStatus('unavailable');
 		}
-	}, [accountChanged, refreshCandidates, userId]);
+	}, [accountChanged, form, refreshCandidates, userId]);
 
 	const scheduleWrite = useCallback(() => {
 		if (timerRef.current) clearTimeout(timerRef.current);
@@ -211,9 +212,15 @@ export function usePoemDraftRecovery<T extends FieldValues>({
 	}, [accountChanged, refreshCandidates, userId]);
 
 	useEffect(() => {
-		const subscription = form.watch((values) => {
+		const subscription = form.watch((values, { type }) => {
 			latestValuesRef.current = values;
-			if (isDirtyRef.current) scheduleWrite();
+			const fields = asRecoveryFields(values);
+			if (
+				isDirtyRef.current ||
+				(type === 'change' && fields && hasMeaningfulPoemRecoveryContent(fields))
+			) {
+				scheduleWrite();
+			}
 		});
 		return () => subscription.unsubscribe();
 	}, [form, scheduleWrite]);

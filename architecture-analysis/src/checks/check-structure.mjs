@@ -7,6 +7,8 @@ const allowedRootFiles = new Set(['main.tsx', 'vite-env.d.ts']);
 const allowedFeatureDirectories = new Set(['internal', 'public', 'use-cases']);
 const allowedAppDirectories = new Set(['bootstrap', 'layouts', 'providers', 'routes']);
 const allowedAppFiles = new Set(['App.tsx']);
+const allowedUseCaseDirectories = new Set(['components', 'hooks', 'schemas', 'utils', 'tests']);
+const allowedUseCaseFiles = new Set(['Page.tsx', 'Page.test.tsx']);
 const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function checkStructure(root) {
@@ -59,6 +61,16 @@ export function checkStructure(root) {
 						violations.push(
 							`${featurePath}/use-cases/${useCase.name}: use-case directories must use kebab-case`,
 						);
+						continue;
+					}
+					const useCasePath = `${featurePath}/use-cases/${useCase.name}`;
+					for (const child of entries(
+						path.join(featuresRoot, feature.name, directory.name, useCase.name),
+					)) {
+						const allowed = child.isDirectory() ? allowedUseCaseDirectories : allowedUseCaseFiles;
+						if (!allowed.has(child.name)) {
+							violations.push(`${useCasePath}/${child.name}: unexpected use-case entry`);
+						}
 					}
 				}
 			}

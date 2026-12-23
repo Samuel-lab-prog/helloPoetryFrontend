@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { classifyCoreFeatureViolations } from './module-boundaries.mjs';
+import { checkFeatureOrganization, classifyCoreFeatureViolations } from './module-boundaries.mjs';
 
 const require = createRequire(import.meta.url);
 const config = require('../../../.dependency-cruiser.cjs');
@@ -136,4 +136,51 @@ test('only exact documented legacy core edges are grandfathered', () => {
 	assert.deepEqual(unapproved.knownLegacy, []);
 	assert.deepEqual(unapproved.blocking, [newEdge]);
 	assert.deepEqual(unapproved.staleLegacy, [edge]);
+});
+
+test('checks ownership within a feature and keeps public modules independent of flows', () => {
+	const from = 'src/features/poems/use-cases/create-poem/Page.tsx';
+	const privateFlow = 'src/features/poems/use-cases/manage-poem/Form.tsx';
+	const shared = 'src/features/poems/internal/forms/poemFormSchemas.ts';
+	const publicModule = 'src/features/poems/public/queries.ts';
+	const findings = checkFeatureOrganization([
+		{ source: from, dependencies: [{ resolved: privateFlow }, { resolved: shared }] },
+		{ source: publicModule, dependencies: [{ resolved: privateFlow }] },
+	]);
+	assert.deepEqual(
+		findings.map((finding) => finding.rule),
+		['cross-use-case-import', 'public-imports-use-case'],
+	);
+});
+
+test('blocks production imports of fixtures and permits the documented admin composition', () => {
+	const admin = 'src/features/poems/use-cases/admin/Page.tsx';
+	const form = 'src/features/poems/use-cases/create-poem/components/CreatePoemForm.tsx';
+	const fixture = 'src/features/poems/internal/hooks/tests/fixtures.ts';
+	assert.deepEqual(
+		checkFeatureOrganization([
+			{ source: admin, dependencies: [{ resolved: form }, { resolved: fixture }] },
+			{
+				source: 'src/features/poems/internal/hooks/tests/example.test.ts',
+				dependencies: [{ resolved: fixture }],
+			},
+		]),
+		[{ from: admin, to: fixture, rule: 'production-imports-test-helper' }],
+	);
+});
+
+test('keeps React Query in hooks outside route pages', () => {
+	const page = 'src/features/feed/use-cases/home/Page.tsx';
+	const hook = 'src/features/feed/use-cases/home/hooks/useHomePoemSearch.ts';
+	const dependency = {
+		module: '@tanstack/react-query',
+		resolved: 'node_modules/@tanstack/react-query/build/index.js',
+	};
+	assert.deepEqual(
+		checkFeatureOrganization([
+			{ source: page, dependencies: [dependency] },
+			{ source: hook, dependencies: [dependency] },
+		]),
+		[{ from: page, to: dependency.resolved, rule: 'page-imports-react-query' }],
+	);
 });

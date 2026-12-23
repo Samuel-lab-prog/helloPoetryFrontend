@@ -44,6 +44,14 @@ export async function mockPublicAuthorPage(
 	const logoutRequests: string[] = [];
 	const profileRequests: string[] = [];
 
+	await page.route('**/api/v1/auth/csrf', async (route) => {
+		await route.fulfill({
+			status: 200,
+			headers: { 'set-cookie': 'csrf_token=e2e-csrf-token; Path=/; SameSite=Lax' },
+			json: { csrfToken: 'e2e-csrf-token' },
+		});
+	});
+
 	await page.route('**/api/v1/auth/logout', async (route) => {
 		logoutRequests.push(route.request().url());
 		await route.fulfill({ status: 200, json: { message: 'Logged out' } });

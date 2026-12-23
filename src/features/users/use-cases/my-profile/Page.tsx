@@ -3,16 +3,20 @@ import { AsyncState, ErrorStateCard } from '@BaseComponents';
 import { Box, Button, Flex, Heading, Text } from '@chakra-ui/react';
 import { getBannedPrivilegeMessage, isBannedAccessError } from '@features/auth/public';
 import { useAuthClientStore } from '@features/auth/public/stores/useAuthClientStore';
-import { useFriendRequestActions, useUserBlocking } from '@features/interactions/public';
+import {
+	useFriendRequestActions,
+	useMyFriendRequests,
+	useUserBlocking,
+} from '@features/friends/public';
 import { useMyPoems } from '@features/poems/public/hooks/useGetMyPoems';
 import { usePoemCollections } from '@features/poems/public/hooks/useManagePoemCollections';
 import { useSavedPoems } from '@features/poems/public/hooks/useManageSavedPoems';
-import { useMyFriendRequests } from '@features/users/public/hooks/useMyFriendRequests';
 import { eventBus } from '@root/core/events/eventBus';
 import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { LoadingMyProfileSkeleton } from '../../internal/profile/components/LoadingMyProfileSkeleton';
 import { BlockedUsersSection } from '../../public/components/my-profile/BlockedUsersSection';
 import { CollectionsSection } from '../../public/components/my-profile/CollectionsSection';
 import { FriendRequestsSection } from '../../public/components/my-profile/FriendRequestsSection';
@@ -22,7 +26,6 @@ import { ProfileAccessGate } from '../../public/components/my-profile/ProfileAcc
 import { ProfileOverviewSection } from '../../public/components/my-profile/ProfileOverviewSection';
 import { SavedPoemsSection } from '../../public/components/my-profile/SavedPoemsSection';
 import { useMyProfile } from '../../public/hooks/useMyProfile';
-import { LoadingMyProfileSkeleton } from './components/skeletons/LoadingMyProfileSkeleton';
 import { useUpdateMyProfile } from './hooks/useUpdateMyProfile';
 
 export function MyProfilePage() {

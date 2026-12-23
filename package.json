@@ -16,6 +16,7 @@
 		"generate": "chakra typegen ./src/core/themes/main.ts --strict",
 		"barrels": "barrelsby --config barrels.config.json",
 		"check-deps": "node scripts/check-dependencies.mjs",
+		"report:organization": "node scripts/check-dependencies.mjs --organization-report",
 		"test:check-deps": "node --test scripts/check-dependencies.test.mjs",
 		"check:structure": "node architecture-analysis/src/checks/check-structure.mjs",
 		"test:architecture": "node --test architecture-analysis/src/checks/check-structure.test.mjs architecture-analysis/src/checks/module-boundaries.test.mjs",

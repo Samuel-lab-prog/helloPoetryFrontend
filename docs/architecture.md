@@ -34,7 +34,8 @@ flowchart LR
 Current features are `auth`, `feed`, `friends`, `interactions`, `moderation`, `notifications`,
 `poems`, and `users`. Feature roots allow only `internal/`, `public/`, and `use-cases/`; these
 folders are optional. Flow directories use kebab-case. A route page is commonly named `Page.tsx`,
-but the structure check does not require it.
+but the structure check does not require it. At the flow root, only `Page.tsx` and `Page.test.tsx`
+are allowed. Flow subdirectories may be `components/`, `hooks/`, `schemas/`, `utils/` or `tests/`.
 
 ## Dependency rules enforced locally
 
@@ -44,6 +45,12 @@ but the structure check does not require it.
 - Feature code cannot import app composition.
 - App may import feature public APIs and feature use-case `Page.tsx` route entries.
 - Test support may be imported by tests, not production source.
+- Within a feature, flows share implementation through `internal/` or `public/`. Direct imports
+  between flows are blocked. The poem admin page has three explicit exceptions for composing the
+  create and manage forms.
+- Public modules cannot depend on use-case implementation. Production modules cannot import
+  colocated test helpers or test files.
+- Route pages delegate React Query operations to hooks and cannot import React Query directly.
 - Kebab-case feature and use-case folder naming is checked.
 - Dependency-cruiser reports cycles/orphans at the configured warning severity; its summary checker
   blocks error findings and stale legacy exceptions.
@@ -51,12 +58,16 @@ but the structure check does not require it.
 Run `bun run check:architecture` to validate the current rules. `bun run metrics` is informational
 and writes generated reports; it is not the architecture gate.
 
+Run `bun run report:organization` for review signals about large hooks, inline query keys and public
+modules without direct external imports. Barrel exports can hide consumers from this report. These
+signals require review and do not block the architecture check.
+
 ## Feature communication and shared session state
 
 For behavior owned by another feature, import a focused module from that feature's `public/` tree.
-Keep API calls, query options and cache-key helpers in the owning feature. The frontend does not use
-a ports/adapters registration pattern: do not add feature adapter folders, core port registries, or
-startup registration for ordinary feature APIs.
+Keep endpoint contracts in `core/api/` and feature-specific query options and cache helpers in the
+owning feature. The frontend does not use a ports/adapters registration pattern: do not add feature
+adapter folders, core port registries, or startup registration for ordinary feature APIs.
 
 The session store is in `src/core/stores/useAuthClientStore.ts` because the HTTP client, shared
 event handlers, and multiple features consume the same session state. Auth-specific presentation and
@@ -71,7 +82,9 @@ flows remain in `features/auth`.
    there is a real consumer outside the feature.
 4. For a route, add the feature page, lazy entry in `app/routes/router.tsx`, matching route test and
    any justified prefetch rule.
-5. Add colocated tests and run the checks in `testing.md`.
+5. Add colocated tests and run the checks in `testing.md`. Page tests may sit beside `Page.tsx`.
+   Keep hook and component tests and their fixtures in a nearby `tests/` directory. Use the same
+   query-client test helpers for hooks that use React Query.
 
 See the [ADR index](../architecture-analysis/adrs/README.md) for historical decisions and their
 current status.

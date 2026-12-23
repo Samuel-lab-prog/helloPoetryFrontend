@@ -13,7 +13,7 @@ import { type AppErrorType, findForbiddenWords } from '@Utils';
 import { useState } from 'react';
 import { useForm, type UseFormSetError } from 'react-hook-form';
 
-import { createPoemSchema, type CreatePoemType } from '../../manage-poem/schemas/managePoemSchemas';
+import { createPoemSchema, type CreatePoemType } from '../../../internal/forms/poemFormSchemas';
 
 type CreatePoemPayload = Omit<CreatePoemType, 'audio'>;
 

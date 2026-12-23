@@ -2,7 +2,7 @@ import { Box, Flex, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { usePoem } from '../poem/hooks/usePoem';
+import { usePoem } from '../../internal/hooks/usePoem';
 import { PoemBackLink } from './components/PoemBackLink';
 import { PoemContentCard } from './components/PoemContentCard';
 import { parsePoemId, useDedicationUsers } from './utils/utils';

@@ -40,6 +40,8 @@ test('accepts app composition folders and feature public folders', () => {
 			'src/test-support/authClientStore.ts',
 			'src/features/poems/public/types.ts',
 			'src/features/poems/use-cases/create-poem/Page.tsx',
+			'src/features/poems/use-cases/create-poem/Page.test.tsx',
+			'src/features/poems/use-cases/create-poem/hooks/useCreatePoem.ts',
 		],
 		(root) => assert.deepEqual(checkStructure(root), []),
 	);
@@ -52,6 +54,8 @@ test('rejects unknown root entries, feature folders and non-kebab use-cases', ()
 			'src/App.tsx',
 			'src/features/poems/use-cases/create-poem/Page.tsx',
 			'src/features/poems/use-cases/bad_name/Page.tsx',
+			'src/features/poems/use-cases/create-poem/other.ts',
+			'src/features/poems/use-cases/create-poem/services/poems.ts',
 			'src/features/poems/adapters/legacy.ts',
 			'src/features/poems/components/PoemCard.tsx',
 			'src/features/BadName/use-cases/example/Page.tsx',
@@ -67,6 +71,8 @@ test('rejects unknown root entries, feature folders and non-kebab use-cases', ()
 				'src/features/poems/adapters: use internal/, public/ or use-cases/',
 				'src/features/poems/components: use internal/, public/ or use-cases/',
 				'src/features/poems/use-cases/bad_name: use-case directories must use kebab-case',
+				'src/features/poems/use-cases/create-poem/other.ts: unexpected use-case entry',
+				'src/features/poems/use-cases/create-poem/services: unexpected use-case entry',
 			];
 			assert.deepEqual(checkStructure(root), violations);
 

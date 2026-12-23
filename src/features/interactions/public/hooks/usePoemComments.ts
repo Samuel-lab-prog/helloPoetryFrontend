@@ -1,11 +1,5 @@
 import { interactions } from '@Api/interactions/endpoints';
-import { type OptimisticSnapshot, restoreSnapshot, snapshotQueryData } from '@Api/optimistic';
-import {
-	getAccessDeniedMessage,
-	getBannedPrivilegeMessage,
-	isBannedAccessError,
-	useAuthCacheScope,
-} from '@features/auth/public';
+import { useAuthCacheScope } from '@features/auth/public';
 import { getPoemQueryKey } from '@features/poems/public/poemQueries';
 import { eventBus } from '@root/core/events/eventBus';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,22 +7,34 @@ import type { AppErrorType } from '@Utils';
 import { useRef, useState } from 'react';
 
 import {
+	type CommentMutationParams,
+	prepareCommentQueries,
+	removeCommentFromList,
+	restoreCommentQueries,
+	updatePages,
+} from '../../internal/comments/commentDeleteCache';
+import {
+	getCommentsErrorMessage,
+	getCreateCommentErrorMessage,
+	getDeleteCommentErrorMessage,
+	getToggleLikeErrorMessage,
+} from '../../internal/comments/commentErrors';
+import {
 	type CommentLikeParams,
 	optimisticallyUpdateCommentLike,
 	rollbackCommentLike,
-} from './commentLikeCache';
-import { buildCommentsKey, fetchPoemCommentReplies, REPLIES_STALE_TIME } from './commentQueries';
-import type { CommentPage, InfiniteComments, PoemCommentType } from './commentTypes';
+} from '../../internal/comments/commentLikeCache';
+import {
+	buildCommentsKey,
+	fetchPoemCommentReplies,
+	REPLIES_STALE_TIME,
+} from '../../internal/comments/commentQueries';
+import type { CommentPage, InfiniteComments } from '../../internal/comments/commentTypes';
 
-export type { PoemCommentType } from './commentTypes';
+export type { PoemCommentType } from '../../internal/comments/commentTypes';
 
 type UsePoemCommentsOptions = {
 	enabled?: boolean;
-};
-
-type CommentMutationParams = {
-	id: number;
-	parentId?: number;
 };
 
 type CreateCommentParams = {
@@ -37,129 +43,7 @@ type CreateCommentParams = {
 };
 
 const COMMENTS_PAGE_LIMIT = 30;
-export { usePoemCommentReplies } from './commentQueries';
-
-function updatePages(
-	data: InfiniteComments | undefined,
-	updater: (list: PoemCommentType[]) => PoemCommentType[],
-) {
-	if (!data) return data;
-	return {
-		...data,
-		pages: data.pages.map((page) => ({
-			...page,
-			comments: updater(page.comments),
-		})),
-	};
-}
-
-async function prepareCommentQueries(
-	queryClient: ReturnType<typeof useQueryClient>,
-	poemId: number,
-	authScope: string,
-	parentId?: number,
-) {
-	const baseKey = buildCommentsKey(poemId, authScope);
-	const repliesKey = parentId ? buildCommentsKey(poemId, authScope, parentId) : null;
-
-	const previousBase = await snapshotQueryData<InfiniteComments>(queryClient, baseKey);
-	const previousReplies = repliesKey
-		? await snapshotQueryData<CommentPage>(queryClient, repliesKey)
-		: undefined;
-
-	return { previousBase, previousReplies, baseKey, repliesKey };
-}
-
-type CommentQueryContext = {
-	previousBase: OptimisticSnapshot<InfiniteComments>;
-	previousReplies?: OptimisticSnapshot<CommentPage>;
-	baseKey: ReturnType<typeof buildCommentsKey>;
-	repliesKey: ReturnType<typeof buildCommentsKey> | null;
-};
-
-function restoreCommentQueries(
-	queryClient: ReturnType<typeof useQueryClient>,
-	context?: CommentQueryContext,
-) {
-	if (!context) return;
-	restoreSnapshot(queryClient, context.previousBase);
-	restoreSnapshot(queryClient, context.previousReplies);
-}
-
-function removeCommentFromList(list: PoemCommentType[], params: CommentMutationParams) {
-	return list
-		.filter((comment) => comment.id !== params.id)
-		.map((comment) =>
-			params.parentId && comment.id === params.parentId
-				? {
-						...comment,
-						aggregateChildrenCount: Math.max(0, comment.aggregateChildrenCount - 1),
-					}
-				: comment,
-		);
-}
-
-function getCreateCommentErrorMessage(error: AppErrorType | null) {
-	if (!error) return '';
-	if (error.statusCode === 401 && isBannedAccessError(error)) {
-		return getBannedPrivilegeMessage('write comments');
-	}
-	if (error.statusCode === 404) return 'Poem not found.';
-	if (error.statusCode === 403) {
-		return getAccessDeniedMessage({
-			fallback: 'You cannot comment on this poem.',
-			suspendedAction: 'write comments',
-		});
-	}
-	if (error.statusCode === 422) return 'Invalid comment (1-3000 chars).';
-	return 'Error sending comment.';
-}
-
-function getCommentsErrorMessage(error: AppErrorType | null) {
-	if (!error) return '';
-	if (error.statusCode === 401 && isBannedAccessError(error)) {
-		return getBannedPrivilegeMessage('view comments');
-	}
-	if (error.statusCode === 403) {
-		return getAccessDeniedMessage({
-			fallback: 'You cannot view comments for this poem.',
-			suspendedAction: 'view comments',
-		});
-	}
-	if (error.statusCode === 404) return 'Poem not found.';
-	return 'We could not load comments right now. Please try again in a moment, or refresh the page.';
-}
-
-function getDeleteCommentErrorMessage(error: AppErrorType | null) {
-	if (!error) return '';
-	if (error.statusCode === 401 && isBannedAccessError(error)) {
-		return getBannedPrivilegeMessage('delete comments');
-	}
-	if (error.statusCode === 403) {
-		return getAccessDeniedMessage({
-			fallback: 'You cannot delete this comment.',
-			suspendedAction: 'delete comments',
-		});
-	}
-	if (error.statusCode === 404) return 'Comment not found.';
-	return 'Error deleting comment.';
-}
-
-function getToggleLikeErrorMessage(error: AppErrorType | null) {
-	if (!error) return '';
-	if (error.statusCode === 401 && isBannedAccessError(error)) {
-		return getBannedPrivilegeMessage('like comments');
-	}
-	if (error.statusCode === 404) return 'Comment not found.';
-	if (error.statusCode === 409) return '';
-	if (error.statusCode === 403) {
-		return getAccessDeniedMessage({
-			fallback: 'You cannot like this comment.',
-			suspendedAction: 'like comments',
-		});
-	}
-	return 'Error updating comment like.';
-}
+export { usePoemCommentReplies } from '../../internal/comments/commentQueries';
 
 export function usePoemComments(poemId: number, options: UsePoemCommentsOptions = {}) {
 	const queryClient = useQueryClient();

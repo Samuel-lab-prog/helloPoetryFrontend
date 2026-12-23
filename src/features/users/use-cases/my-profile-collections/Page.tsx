@@ -7,10 +7,10 @@ import { useSavedPoems } from '@features/poems/public/hooks/useManageSavedPoems'
 import { ArrowLeft } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
+import { LoadingMyProfileSkeleton } from '../../internal/profile/components/LoadingMyProfileSkeleton';
 import { CollectionsSection } from '../../public/components/my-profile/CollectionsSection';
 import { ProfileAccessGate } from '../../public/components/my-profile/ProfileAccessGate';
 import { useMyProfile } from '../../public/hooks/useMyProfile';
-import { LoadingMyProfileSkeleton } from '../my-profile/components/skeletons/LoadingMyProfileSkeleton';
 
 export function MyProfileCollectionsPage() {
 	const {

@@ -14,7 +14,6 @@ export * from './components/my-profile/SavedPoemsSection';
 export * from './components/my-profile/schemas/createCollectionSchema';
 export * from './components/my-profile/types';
 export * from './components/UserDedicationCombobox';
-export * from './hooks/useMyFriendRequests';
 export * from './hooks/useMyProfile';
 export * from './hooks/useUsersPreview';
 export * from './userQueries';

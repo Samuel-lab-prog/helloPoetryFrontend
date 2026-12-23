@@ -1,19 +1,15 @@
-import { poemKeys } from '@Api/poems/keys';
 import { Box, Button, Flex, VStack } from '@chakra-ui/react';
 import { useIsAuthenticated } from '@features/auth/public/hooks/useIsAuthenticated';
-import { getPoemSearchQueryOptions } from '@features/poems/public/poemQueries';
-import type { PaginatedPoemsType } from '@features/poems/public/types';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { HomeFeed } from './components/HomeFeed';
 import { HomeSearchControls } from './components/HomeSearchControls';
 import { useHomeFeed } from './hooks/useHomeFeed';
+import { useHomePoemSearch } from './hooks/useHomePoemSearch';
 import { POEMS_FEED_LIMIT, POEMS_FEED_LIMIT_UNAUTHENTICATED } from './utils/constants';
 
 const DEFAULT_ORDER = 'createdAt:desc';
-const SEARCH_PAGE_SIZE = 20;
 
 function normalizeTags(tags: string[]) {
 	const seen = new Set<string>();
@@ -158,31 +154,7 @@ export function HomePage() {
 		limit: isAuthenticated ? POEMS_FEED_LIMIT : POEMS_FEED_LIMIT_UNAUTHENTICATED,
 	});
 	const isSearching = Boolean(queryTitle.trim() || selectedTags.length || order !== DEFAULT_ORDER);
-	const searchFilters = useMemo(() => {
-		const [orderBy, orderDirection] = order.split(':') as ['createdAt' | 'title', 'asc' | 'desc'];
-		return {
-			limit: SEARCH_PAGE_SIZE,
-			searchTitle: queryTitle.trim() || undefined,
-			tags: selectedTags.length ? selectedTags : undefined,
-			orderBy,
-			orderDirection,
-		};
-	}, [order, queryTitle, selectedTags]);
-	const searchQuery = useInfiniteQuery<
-		PaginatedPoemsType,
-		Error,
-		{ pages: PaginatedPoemsType[]; pageParams: (number | undefined)[] },
-		readonly unknown[],
-		number | undefined
-	>({
-		queryKey: poemKeys.search(searchFilters),
-		initialPageParam: undefined,
-		queryFn: ({ pageParam }) =>
-			getPoemSearchQueryOptions({ ...searchFilters, cursor: pageParam }).queryFn(),
-		getNextPageParam: (lastPage) =>
-			lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
-		enabled: isSearching,
-	});
+	const searchQuery = useHomePoemSearch({ order, queryTitle, selectedTags, isSearching });
 
 	const displayedPoems = isSearching
 		? (searchQuery.data?.pages.flatMap((page) => page.poems) ?? [])

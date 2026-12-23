@@ -8,7 +8,7 @@ import { findForbiddenWords } from '@Utils';
 import { useState } from 'react';
 import { useForm, type UseFormSetError } from 'react-hook-form';
 
-import { updatePoemSchema, type UpdatePoemType } from '../../schemas/managePoemSchemas';
+import { updatePoemSchema, type UpdatePoemType } from '../../../../internal/forms/poemFormSchemas';
 import { handleUpdatePoemError } from './handleUpdatePoemError';
 
 type UpdatePoemFormOptions = {

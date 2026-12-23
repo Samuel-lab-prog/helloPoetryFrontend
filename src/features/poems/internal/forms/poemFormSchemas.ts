@@ -9,7 +9,7 @@ import {
 	POEM_TAGS_MAX_AMOUNT,
 	POEM_TITLE_MAX_LENGTH,
 	POEM_TITLE_MIN_LENGTH,
-} from '../../create-poem/components/constants';
+} from './poemFormConstants';
 
 const createOrUpdatePoemSchemaBase = z.object({
 	title: z

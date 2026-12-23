@@ -19,8 +19,8 @@ type Violation = {
 const USE_CASE_REGEX = /^src\/features\/([^/]+)\/use-cases\/([^/]+)\/(.+)/;
 const USE_CASE_FILE_AT_ROOT_REGEX = /^src\/features\/([^/]+)\/use-cases\/([^/]+)$/;
 const KEBAB_CASE_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const ALLOWED_USECASE_FOLDERS = ['components', 'hooks', 'schemas', 'utils'];
-const REQUIRED_ROOT_FILE = 'Page.tsx';
+const ALLOWED_USECASE_FOLDERS = ['components', 'hooks', 'schemas', 'utils', 'tests'];
+const ALLOWED_ROOT_FILES = ['Page.tsx', 'Page.test.tsx'];
 
 function normalize(path: string): string {
 	return path.replace(/\\/g, '/');
@@ -93,16 +93,9 @@ export function checkUseCaseStructure(cloc: ClocResult): Violation[] {
 	}
 
 	for (const useCase of useCases.values()) {
-		if (!useCase.rootFiles.has(REQUIRED_ROOT_FILE)) {
-			violations.push({
-				feature: useCase.feature,
-				useCase: useCase.path.split('/').at(-1) ?? useCase.path,
-				path: useCase.path,
-				reason: 'Missing Page.tsx.',
-			});
-		}
-
-		const invalidRootFiles = [...useCase.rootFiles].filter((file) => file !== REQUIRED_ROOT_FILE);
+		const invalidRootFiles = [...useCase.rootFiles].filter(
+			(file) => !ALLOWED_ROOT_FILES.includes(file),
+		);
 		if (invalidRootFiles.length > 0) {
 			violations.push({
 				feature: useCase.feature,

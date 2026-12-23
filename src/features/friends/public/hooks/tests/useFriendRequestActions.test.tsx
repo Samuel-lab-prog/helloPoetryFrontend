@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requesterId } from './fixtures';
 import { makeFriendRequestActionsScenario } from './makeFriendRequestScenarios';
 
-describe('FEATURE HOOK - Interactions - useFriendRequestActions', () => {
+describe('FEATURE HOOK - Friends - useFriendRequestActions', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		clearTestAuthClient();

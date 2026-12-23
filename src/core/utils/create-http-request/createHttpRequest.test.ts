@@ -24,11 +24,11 @@ function mockFetchJsonResponse({
 		},
 	});
 
-	globalThis.fetch = vi.fn(async () => response) as typeof fetch;
+	globalThis.fetch = vi.fn<typeof fetch>(async () => response);
 }
 
 function createQueuedFetch(responses: Response[]) {
-	return vi.fn(async () => responses.shift()!);
+	return vi.fn<typeof fetch>(async () => responses.shift()!);
 }
 
 describe('UTIL', () => {
@@ -113,7 +113,7 @@ describe('UTIL', () => {
 				}),
 			];
 			const fetch = createQueuedFetch(responses);
-			globalThis.fetch = fetch as typeof globalThis.fetch;
+			globalThis.fetch = fetch;
 
 			await createHTTPRequest({ path: '/auth/login', method: 'POST', body: {} });
 			await createHTTPRequest({ path: '/auth/csrf' });
@@ -148,7 +148,7 @@ describe('UTIL', () => {
 				}),
 			];
 			const fetch = createQueuedFetch(responses);
-			globalThis.fetch = fetch as typeof globalThis.fetch;
+			globalThis.fetch = fetch;
 
 			await createHTTPRequest({ path: '/auth/login', method: 'POST', body: {} });
 			await createHTTPRequest({ path: '/users/me', method: 'PATCH', body: {} });

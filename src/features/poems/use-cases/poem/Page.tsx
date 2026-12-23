@@ -1,30 +1,22 @@
-/* eslint-disable max-lines-per-function */
-import { AsyncState, ErrorStateCard, MarkdownRenderer, toaster } from '@BaseComponents';
+import { AsyncState, ErrorStateCard, MarkdownRenderer } from '@BaseComponents';
 import { Box, Button, Flex, Icon, Link } from '@chakra-ui/react';
-import {
-	getBannedPrivilegeMessage,
-	getSuspendedPrivilegeMessage,
-	isBannedAccessError,
-	useAuthClientStore,
-} from '@features/auth/public';
-import { usePoemComments, usePoemLike } from '@features/interactions/public';
+import { isBannedAccessError, useAuthClientStore } from '@features/auth/public';
 import { ModerationActionsMenu } from '@features/moderation/public';
 import { LoadingPoemSkeleton } from '@features/poems/public/components/LoadingPoemSkeleton';
 import { PoemAudioPlayer } from '@features/poems/public/components/PoemAudioPlayer';
 import { canUpdatePoem } from '@features/poems/public/utils/canUpdatePoem';
 import { scrollFocusedControlIntoView } from '@root/core/utils/scrollFocusedControlIntoView';
-import { findForbiddenWords } from '@Utils';
 import { ArrowLeftIcon } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
 
-import { useSavedPoems } from '../../public/hooks/useManageSavedPoems';
+import { PoemHeader } from '../../internal/components/PoemHeader';
+import { usePoem } from '../../internal/hooks/usePoem';
+import { getPoemErrorInfo } from '../../internal/utils/getPoemErrorInfo';
 import { CommentsSection } from './components/CommentsSection';
 import { PoemActions } from './components/PoemActions';
 import { PoemAuthorCard } from './components/PoemAuthorCard';
-import { PoemHeader } from './components/PoemHeader';
-import { usePoem } from './hooks/usePoem';
-import { getPoemErrorInfo } from './utils/getPoemErrorInfo';
+import { usePoemPageInteractions } from './hooks/usePoemPageInteractions';
 
 function parsePoemId(rawId: string | undefined) {
 	if (!rawId) return -1;
@@ -44,8 +36,6 @@ export function PoemPage() {
 	const isBanned = authClientStatus === 'banned';
 	const isPoemIdValid = poemId > 0;
 
-	const [commentInput, setCommentInput] = useState('');
-	const [commentInputError, setCommentInputError] = useState('');
 	const { poem, isError, isLoading, error: poemError } = usePoem(poemId);
 	const isRejectedPoem = poem?.moderationStatus === 'rejected';
 	const isPendingPoem = poem?.moderationStatus === 'pending';
@@ -66,29 +56,33 @@ export function PoemPage() {
 		createComment,
 		isCreatingComment,
 		commentsError,
-		createCommentError,
 		deleteComment,
 		isDeletingComment,
-		deleteCommentError,
-		likeCommentError,
 		likeComment,
 		unlikeComment,
 		updatingLikeCommentIds,
 		authScope,
 		fetchReplies,
 		prefetchReplies,
-	} = usePoemComments(poemId, {
-		enabled: isAuthenticated && !isSuspended && !isBanned && !!poem && !isInteractionBlocked,
+		isUpdatingLike,
+		updatingSavedPoemId,
+		isSaved,
+		likedPoem,
+		commentRestrictionMessage,
+		commentInput,
+		commentInputError,
+		handlePublishComment,
+		handleCommentInputChange,
+		handleTogglePoemLike,
+		handleToggleSavePoem,
+	} = usePoemPageInteractions({
+		poemId,
+		poem,
+		authClientId,
+		isBanned,
+		isSuspended,
+		isInteractionBlocked,
 	});
-	const { likePoem, unlikePoem, isUpdatingLike, likeError } = usePoemLike(poemId);
-	const { savedPoems, savePoem, unsavePoem, updatingSavedPoemId, saveError } = useSavedPoems(
-		authClientId > 0,
-	);
-
-	const isSaved = useMemo(
-		() => savedPoems.some((savedPoem: { id: number }) => savedPoem.id === poemId),
-		[savedPoems, poemId],
-	);
 	const poemHeaderPoem = useMemo(
 		() =>
 			poem
@@ -128,167 +122,6 @@ export function PoemPage() {
 		if (!poem) return '';
 		return `/admin?mode=update&poemId=${poem.id}`;
 	}, [poem]);
-
-	const loadingReplyParentsRef = useRef<Set<number>>(new Set());
-	const attemptedReplyParentsRef = useRef<Set<number>>(new Set());
-	const shownErrorsRef = useRef<Record<string, string>>({});
-
-	const likedPoem = poem?.stats?.likedByCurrentUser ?? false;
-	const commentRestrictionMessage = isBanned
-		? getBannedPrivilegeMessage('view or write comments')
-		: isSuspended
-			? getSuspendedPrivilegeMessage('view or write comments')
-			: '';
-
-	useEffect(() => {
-		for (const parent of comments) {
-			if (parent.aggregateChildrenCount <= 0) continue;
-			if (attemptedReplyParentsRef.current.has(parent.id)) continue;
-			if (loadingReplyParentsRef.current.has(parent.id)) continue;
-
-			loadingReplyParentsRef.current.add(parent.id);
-			attemptedReplyParentsRef.current.add(parent.id);
-			void fetchReplies(parent.id)
-				.catch(() => {
-					toaster.create({
-						type: 'error',
-						title: 'Error loading replies',
-						description: 'Could not fetch some replies.',
-						closable: true,
-					});
-				})
-				.finally(() => loadingReplyParentsRef.current.delete(parent.id));
-		}
-	}, [comments, fetchReplies]);
-
-	const showErrorToast = useCallback((key: string, message: string) => {
-		if (!message) return;
-		if (shownErrorsRef.current[key] === message) return;
-		shownErrorsRef.current[key] = message;
-		toaster.create({
-			type: 'error',
-			title: 'Operation failed',
-			description: message,
-			closable: true,
-		});
-	}, []);
-
-	useEffect(() => {
-		showErrorToast('likeError', likeError);
-	}, [likeError, showErrorToast]);
-
-	useEffect(() => {
-		showErrorToast('saveError', saveError);
-	}, [saveError, showErrorToast]);
-
-	useEffect(() => {
-		showErrorToast('createCommentError', createCommentError);
-	}, [createCommentError, showErrorToast]);
-
-	useEffect(() => {
-		showErrorToast('deleteCommentError', deleteCommentError);
-	}, [deleteCommentError, showErrorToast]);
-
-	useEffect(() => {
-		showErrorToast('likeCommentError', likeCommentError);
-	}, [likeCommentError, showErrorToast]);
-
-	const handlePublishComment = useCallback(async () => {
-		if (commentRestrictionMessage) return;
-		if (isInteractionBlocked) return;
-		const content = commentInput.trim();
-		if (!content) return;
-		const forbiddenWordsFound = findForbiddenWords(content);
-		if (forbiddenWordsFound.length > 0) {
-			setCommentInputError(`Remove forbidden words: ${forbiddenWordsFound.join(', ')}`);
-			return;
-		}
-
-		try {
-			await createComment({ content });
-			setCommentInput('');
-			setCommentInputError('');
-			toaster.create({
-				type: 'success',
-				title: 'Comment published',
-				closable: true,
-			});
-		} catch {
-			// Error handled by createCommentError + consolidated toast.
-		}
-	}, [commentInput, commentRestrictionMessage, createComment, isInteractionBlocked]);
-
-	const handleCommentInputChange = useCallback(
-		(value: string) => {
-			setCommentInput(value);
-			if (commentInputError) setCommentInputError('');
-		},
-		[commentInputError],
-	);
-
-	const handleTogglePoemLike = useCallback(async () => {
-		if (isBanned) {
-			showErrorToast('likeError', getBannedPrivilegeMessage('like poems'));
-			return;
-		}
-		if (isSuspended) {
-			showErrorToast('likeError', getSuspendedPrivilegeMessage('like poems'));
-			return;
-		}
-		if (isInteractionBlocked) return;
-		if (isUpdatingLike) return;
-
-		try {
-			if (likedPoem) {
-				await unlikePoem();
-				return;
-			}
-
-			await likePoem();
-		} catch {
-			// Error handled by likeError + consolidated toast.
-		}
-	}, [
-		isInteractionBlocked,
-		isBanned,
-		isSuspended,
-		isUpdatingLike,
-		likedPoem,
-		likePoem,
-		showErrorToast,
-		unlikePoem,
-	]);
-
-	const handleToggleSavePoem = useCallback(async () => {
-		if (poem?.author.id === authClientId) return;
-		if (isBanned) {
-			showErrorToast('saveError', getBannedPrivilegeMessage('save poems'));
-			return;
-		}
-		if (isInteractionBlocked) return;
-		if (updatingSavedPoemId === poemId) return;
-		try {
-			if (isSaved) {
-				await unsavePoem(poemId);
-				return;
-			}
-
-			await savePoem(poemId);
-		} catch {
-			// Error handled by saveError + consolidated toast.
-		}
-	}, [
-		authClientId,
-		poem?.author.id,
-		isBanned,
-		isInteractionBlocked,
-		isSaved,
-		poemId,
-		savePoem,
-		showErrorToast,
-		unsavePoem,
-		updatingSavedPoemId,
-	]);
 
 	const handleBack = useCallback(() => {
 		if (window.history.length > 1) {

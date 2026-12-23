@@ -3,4 +3,8 @@
  */
 
 export * from './friendRequests';
+export * from './hooks/useCancelFriendRequest';
+export * from './hooks/useFriendRequestActions';
 export * from './hooks/useMyFriendRequests';
+export * from './hooks/useSendFriendRequest';
+export * from './hooks/useUserBlocking';

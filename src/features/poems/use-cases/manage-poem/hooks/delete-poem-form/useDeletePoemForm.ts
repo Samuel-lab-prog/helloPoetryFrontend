@@ -9,7 +9,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { deletePoemSchema, type DeletePoemType } from '../../schemas/managePoemSchemas';
+import { deletePoemSchema, type DeletePoemType } from '../../../../internal/forms/poemFormSchemas';
 import { handleDeletePoemError } from './handleDeletePoemError';
 
 export function useDeletePoemForm() {

@@ -13,16 +13,13 @@ import {
 } from 'react';
 import { type Control, useWatch } from 'react-hook-form';
 
+import { PoemHeader } from '../../../internal/components/PoemHeader';
 import { PoemDraftRecoveryPanel } from '../../../internal/draft-recovery/PoemDraftRecoveryPanel';
 import {
 	createRecoveryId,
 	type PoemDraftRecoverySnapshot,
 } from '../../../internal/draft-recovery/poemDraftRecoveryStorage';
 import { usePoemDraftRecovery } from '../../../internal/draft-recovery/usePoemDraftRecovery';
-import type { CreatePoemType } from '../../manage-poem/schemas/managePoemSchemas';
-import { PoemHeader } from '../../poem/components/PoemHeader';
-import { useCreatePoemForm } from '../hooks/useCreatePoemForm';
-import { uploadPoemAudioFile } from '../utils/poemAudioUpload';
 import {
 	POEM_CONTENT_MAX_LENGTH,
 	POEM_CONTENT_MIN_LENGTH,
@@ -32,7 +29,10 @@ import {
 	POEM_TAGS_MAX_AMOUNT,
 	POEM_TITLE_MAX_LENGTH,
 	POEM_TITLE_MIN_LENGTH,
-} from './constants';
+} from '../../../internal/forms/poemFormConstants';
+import type { CreatePoemType } from '../../../internal/forms/poemFormSchemas';
+import { useCreatePoemForm } from '../hooks/useCreatePoemForm';
+import { uploadPoemAudioFile } from '../utils/poemAudioUpload';
 
 const LazyUserDedicationCombobox = lazy(async () => {
 	const module = await import('../../../../users/public/components/UserDedicationCombobox');

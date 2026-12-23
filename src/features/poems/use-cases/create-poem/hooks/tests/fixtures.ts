@@ -1,6 +1,6 @@
 import type { CreatePoemResult } from '@Api/poems/types';
 
-import type { CreatePoemType } from '../../../manage-poem/schemas/managePoemSchemas';
+import type { CreatePoemType } from '../../../../internal/forms/poemFormSchemas';
 
 export const createPoemData: CreatePoemType = {
 	title: 'Clean title',

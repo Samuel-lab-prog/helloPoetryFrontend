@@ -7,12 +7,15 @@ import { useSearchParams } from 'react-router-dom';
 import { PoemDraftRecoveryPanel } from '../../../internal/draft-recovery/PoemDraftRecoveryPanel';
 import type { PoemDraftRecoverySnapshot } from '../../../internal/draft-recovery/poemDraftRecoveryStorage';
 import { usePoemDraftRecovery } from '../../../internal/draft-recovery/usePoemDraftRecovery';
+import {
+	POEM_TAG_MAX_LENGTH,
+	POEM_TAGS_MAX_AMOUNT,
+} from '../../../internal/forms/poemFormConstants';
+import type { UpdatePoemType } from '../../../internal/forms/poemFormSchemas';
+import { usePoem } from '../../../internal/hooks/usePoem';
 import { PoemCombobox } from '../../../public/components/PoemCombobox';
 import { useMyPoems } from '../../../public/hooks/useGetMyPoems';
-import { POEM_TAG_MAX_LENGTH, POEM_TAGS_MAX_AMOUNT } from '../../create-poem/components/constants';
-import { usePoem } from '../../poem/hooks/usePoem';
 import { useUpdatePoemForm } from '../hooks/update-poem-form';
-import type { UpdatePoemType } from '../schemas/managePoemSchemas';
 
 function canEditPoemFromAdminPanel(
 	poem?: {

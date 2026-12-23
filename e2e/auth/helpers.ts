@@ -278,6 +278,15 @@ export async function mockBannedSession(page: Page): Promise<BannedSessionMock> 
 		const url = new URL(request.url());
 		const path = url.pathname;
 
+		if (request.method() === 'GET' && path === '/api/v1/auth/csrf') {
+			await route.fulfill({
+				status: 200,
+				headers: { 'set-cookie': 'csrf_token=e2e-csrf-token; Path=/; SameSite=Lax' },
+				json: { csrfToken: 'e2e-csrf-token' },
+			});
+			return;
+		}
+
 		if (request.method() === 'POST' && path === '/api/v1/auth/refresh') {
 			refreshRequests.push(recordRequest(request));
 			await route.fulfill({
@@ -310,6 +319,15 @@ export async function mockSignOutSession(page: Page): Promise<SignOutSessionMock
 		const request = route.request();
 		const url = new URL(request.url());
 		const path = url.pathname;
+
+		if (request.method() === 'GET' && path === '/api/v1/auth/csrf') {
+			await route.fulfill({
+				status: 200,
+				headers: { 'set-cookie': 'csrf_token=e2e-csrf-token; Path=/; SameSite=Lax' },
+				json: { csrfToken: 'e2e-csrf-token' },
+			});
+			return;
+		}
 
 		if (request.method() === 'POST' && path === '/api/v1/auth/login') {
 			loginRequests.push(await fulfillSignedInLogin(route, request));
@@ -352,6 +370,15 @@ export async function mockExpiredSession(page: Page): Promise<ExpiredSessionMock
 		const request = route.request();
 		const url = new URL(request.url());
 		const path = url.pathname;
+
+		if (request.method() === 'GET' && path === '/api/v1/auth/csrf') {
+			await route.fulfill({
+				status: 200,
+				headers: { 'set-cookie': 'csrf_token=e2e-csrf-token; Path=/; SameSite=Lax' },
+				json: { csrfToken: 'e2e-csrf-token' },
+			});
+			return;
+		}
 
 		if (request.method() === 'POST' && path === '/api/v1/auth/login') {
 			loginRequests.push(await fulfillSignedInLogin(route, request));

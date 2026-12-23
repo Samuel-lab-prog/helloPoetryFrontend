@@ -7,7 +7,7 @@ import {
 	useFriendRequestActions,
 	useSendFriendRequest,
 	useUserBlocking,
-} from '@features/interactions/public';
+} from '@features/friends/public';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 

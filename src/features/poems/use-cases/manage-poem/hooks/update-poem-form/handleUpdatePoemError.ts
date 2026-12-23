@@ -6,7 +6,7 @@ import {
 import type { AppErrorType } from '@Utils';
 import type { UseFormSetError } from 'react-hook-form';
 
-import type { UpdatePoemType } from '../../schemas/managePoemSchemas';
+import type { UpdatePoemType } from '../../../../internal/forms/poemFormSchemas';
 
 export function handleUpdatePoemError(
 	err: unknown,

@@ -25,3 +25,50 @@ export function classifyCoreFeatureViolations(violations, legacyDependencies) {
 
 	return { knownLegacy, blocking, staleLegacy };
 }
+
+// The admin page intentionally composes the poem forms into one workspace.
+const allowedFlowImports = new Set([
+	'src/features/poems/use-cases/admin/Page.tsx -> src/features/poems/use-cases/create-poem/components/CreatePoemForm.tsx',
+	'src/features/poems/use-cases/admin/Page.tsx -> src/features/poems/use-cases/manage-poem/components/DeletePoemForm.tsx',
+	'src/features/poems/use-cases/admin/Page.tsx -> src/features/poems/use-cases/manage-poem/components/UpdatePoemForm.tsx',
+]);
+
+export function checkFeatureOrganization(modules) {
+	const findings = [];
+	const normalize = (value) => (value ?? '').replaceAll('\\', '/');
+	const isTest = (value) => /\/(?:tests?|test-support|testing)\/|[.](?:test|spec)[.]/.test(value);
+	const flow = /^src\/features\/([^/]+)\/use-cases\/([^/]+)\//;
+	const publicModule = /^src\/features\/[^/]+\/public\//;
+
+	for (const module of modules) {
+		const from = normalize(module.source);
+		if (!from.startsWith('src/') || isTest(from)) continue;
+		for (const dependency of module.dependencies ?? []) {
+			const to = normalize(dependency.resolved);
+			if (
+				from.startsWith('src/features/') &&
+				from.endsWith('/Page.tsx') &&
+				dependency.module === '@tanstack/react-query'
+			) {
+				findings.push({ from, to, rule: 'page-imports-react-query' });
+				continue;
+			}
+			if (!to.startsWith('src/')) continue;
+			const sourceFlow = from.match(flow);
+			const targetFlow = to.match(flow);
+			let rule;
+			if (isTest(to)) rule = 'production-imports-test-helper';
+			else if (publicModule.test(from) && targetFlow) rule = 'public-imports-use-case';
+			else if (
+				sourceFlow &&
+				targetFlow &&
+				sourceFlow[1] === targetFlow[1] &&
+				sourceFlow[2] !== targetFlow[2] &&
+				!allowedFlowImports.has(`${from} -> ${to}`)
+			)
+				rule = 'cross-use-case-import';
+			if (rule) findings.push({ from, to, rule });
+		}
+	}
+	return findings;
+}
