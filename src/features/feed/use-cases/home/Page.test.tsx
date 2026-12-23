@@ -93,14 +93,14 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 		const filterButton = screen.getByRole('button', { name: 'Search filters' });
 
 		expect(filterButton.getAttribute('aria-expanded')).toBe('false');
-		expect(screen.queryByRole('textbox', { name: 'Tags (up to 5)' })).toBeNull();
-		expect(screen.queryByRole('combobox', { name: 'Sort results' })).toBeNull();
+		expect(screen.queryByRole('textbox', { name: 'Tags (0/5)' })).toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Sort by' })).toBeNull();
 
 		fireEvent.click(filterButton);
 
 		expect(filterButton.getAttribute('aria-expanded')).toBe('true');
-		expect(screen.getByLabelText('Tags (up to 5)')).toBeTruthy();
-		expect(screen.getByLabelText('Sort results')).toBeTruthy();
+		expect(screen.getByLabelText('Tags (0/5)')).toBeTruthy();
+		expect(screen.getByLabelText('Sort by')).toBeTruthy();
 	});
 
 	it('restores title, tags, and sort from the URL and sends the combined filters', async () => {
@@ -112,7 +112,7 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 		expect(await screen.findByText('River poem')).toBeTruthy();
 		expect(screen.getByLabelText('Search poems')).toHaveProperty('value', 'river');
 		expect(screen.getByLabelText('Search poems')).toHaveProperty('maxLength', 120);
-		expect(screen.getByLabelText('Sort results')).toHaveProperty('value', 'title:asc');
+		expect(screen.getByLabelText('Sort by')).toHaveProperty('value', 'title:asc');
 		await waitFor(() =>
 			expect(getSearchQueryOptions).toHaveBeenCalledWith(
 				expect.objectContaining({
@@ -136,7 +136,7 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 			),
 		);
 		expect(screen.getByTestId('location-search').textContent).toContain('q=river');
-		fireEvent.change(screen.getByLabelText('Sort results'), { target: { value: 'title:desc' } });
+		fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'title:desc' } });
 		await waitFor(() =>
 			expect(getSearchQueryOptions).toHaveBeenCalledWith(
 				expect.objectContaining({ orderBy: 'title', orderDirection: 'desc' }),
@@ -147,13 +147,13 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 	it('adds up to five tags, removes one filter, and clears the remaining filters', () => {
 		setup({ route: '/?source=profile' });
 		openSearchFilters();
-		const tagInput = screen.getByLabelText('Tags (up to 5)');
+		const tagInput = screen.getByLabelText('Tags (0/5)');
 		for (const tag of ['one', 'two', 'three', 'four', 'five']) {
 			fireEvent.change(tagInput, { target: { value: tag } });
 			fireEvent.click(screen.getByRole('button', { name: 'Add tag' }));
 		}
 
-		expect(screen.getByLabelText('Tags (up to 5)')).toHaveProperty('disabled', true);
+		expect(screen.getByLabelText('Tags (5/5)')).toHaveProperty('disabled', true);
 		expect(screen.getByTestId('location-search').textContent).toContain('tag=one');
 		expect(screen.getByTestId('location-search').textContent).toContain('tag=five');
 		fireEvent.click(screen.getByRole('button', { name: 'Remove tag two' }));
@@ -193,7 +193,7 @@ describe('FEATURE PAGE - Feed - poem discovery', () => {
 			setup({ route: '/?q=previous' });
 			fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
 			openSearchFilters();
-			const tagInput = screen.getByLabelText('Tags (up to 5)');
+			const tagInput = screen.getByLabelText('Tags (0/5)');
 			fireEvent.change(tagInput, { target: { value: 'nature' } });
 			fireEvent.click(screen.getByRole('button', { name: 'Add tag' }));
 			fireEvent.change(tagInput, { target: { value: 'music' } });

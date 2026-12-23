@@ -252,7 +252,7 @@ test('public discovery filters, pagination, URL state, feed, and visibility work
 			new URL(response.url()).searchParams.get('searchTitle') === batchPrefix &&
 			new URL(response.url()).searchParams.get('orderDirection') === 'asc',
 	);
-	await page.getByLabel('Sort results').selectOption('title:asc');
+	await page.getByLabel('Sort by').selectOption('title:asc');
 	const ascendingResponse = await ascendingResponsePromise;
 	const ascendingTitles = (
 		(await ascendingResponse.json()) as { poems: { title: string }[] }
@@ -268,7 +268,7 @@ test('public discovery filters, pagination, URL state, feed, and visibility work
 			new URL(response.url()).searchParams.get('searchTitle') === batchPrefix &&
 			new URL(response.url()).searchParams.get('orderDirection') === 'desc',
 	);
-	await page.getByLabel('Sort results').selectOption('title:desc');
+	await page.getByLabel('Sort by').selectOption('title:desc');
 	const descendingResponse = await descendingResponsePromise;
 	const descendingTitles = (
 		(await descendingResponse.json()) as { poems: { title: string }[] }

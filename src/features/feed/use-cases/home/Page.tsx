@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { HomeFeed } from './components/HomeFeed';
-import { HomeHeader } from './components/HomeHeader';
 import { HomeSearchControls } from './components/HomeSearchControls';
 import { useHomeFeed } from './hooks/useHomeFeed';
 import { useHomePoemSearch } from './hooks/useHomePoemSearch';
@@ -168,6 +167,8 @@ export function HomePage() {
 			<Flex
 				as='main'
 				layerStyle='mainPadded'
+				pt={0}
+				aria-label='Poem discovery'
 				direction='column'
 				align='center'
 				px={0}
@@ -178,9 +179,6 @@ export function HomePage() {
 				mx='auto'
 			>
 				<VStack as='section' w='full' align='stretch' gap={2}>
-					<Box px={4} pt={{ base: 3, md: 5 }} pb={2}>
-						<HomeHeader title='Discover poems' subtitle='Poems, shared by the community.' />
-					</Box>
 					<Box px={4} pb={2}>
 						<HomeSearchControls
 							searchTitle={searchTitle}

@@ -8,10 +8,11 @@ for (const width of [320, 390, 768, 1440]) {
 		await mockLoggedOutHome(page);
 		await page.goto('/');
 
-		await expect(page.getByRole('heading', { level: 1, name: 'Discover poems' })).toBeVisible();
+		await expect(page.getByRole('main', { name: 'Poem discovery' })).toBeVisible();
+		await expect(page.getByText('Discover poems')).toHaveCount(0);
 		await expect(page.getByRole('textbox', { name: 'Search poems' })).toBeVisible();
 		await page.getByRole('button', { name: 'Search filters' }).click();
-		await expect(page.getByRole('textbox', { name: 'Tags (up to 5)' })).toBeVisible();
+		await expect(page.getByRole('textbox', { name: 'Tags (0/5)' })).toBeVisible();
 
 		const main = page.getByRole('main');
 		expect(await main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -19,7 +20,7 @@ for (const width of [320, 390, 768, 1440]) {
 		if (width < 992) {
 			const navigation = page.getByRole('navigation', { name: 'Main navigation' });
 			await expect(navigation.getByRole('link', { name: 'Home' })).toBeVisible();
-			await expect(navigation.getByText('Poets')).toBeVisible();
+			await expect(navigation.getByRole('link', { name: 'Poets' })).toBeVisible();
 		}
 	});
 }

@@ -96,7 +96,7 @@ export function HomeSearchControls({
 				<Flex gap={3} align='start' direction={{ base: 'column', sm: 'row' }}>
 					<Field.Root flex='1' minW={0} w='full'>
 						<Field.Label textStyle='small' htmlFor='poem-tag-filter'>
-							Tags (up to 5)
+							Tags ({selectedTags.length}/5)
 						</Field.Label>
 						<HStack mt={1} gap={2}>
 							<Input
@@ -142,13 +142,10 @@ export function HomeSearchControls({
 								Add tag
 							</Button>
 						</HStack>
-						<Text textStyle='smaller' color='muted' mt={1}>
-							Match any selected tag.
-						</Text>
 					</Field.Root>
 					<Field.Root w={{ base: 'full', sm: '148px' }} flexShrink={0}>
 						<Field.Label textStyle='small' color='muted' htmlFor='poem-sort'>
-							Sort results
+							Sort by
 						</Field.Label>
 						<select
 							id='poem-sort'

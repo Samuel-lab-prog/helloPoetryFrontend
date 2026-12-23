@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, HStack, Icon, Link, Text } from '@chakra-ui/react';
+import { Badge, Box, Flex, HStack, Icon, Link } from '@chakra-ui/react';
 import { NavLink } from 'react-router-dom';
 
 import { getLinkIcon, type NavbarLink } from './utils';
@@ -63,13 +63,18 @@ export function NavbarBottomNav({
 								onFocus={() => onPrefetchRoute?.(link.to)}
 							>
 								<Flex
-									direction='column'
+									minH='28px'
 									align='center'
 									justifyContent='center'
 									gap={0}
 									position='relative'
 								>
-									<Icon as={getLinkIcon(link.to)} boxSize={5} strokeWidth={2.2} />
+									<Icon
+										as={getLinkIcon(link.to)}
+										boxSize={5}
+										strokeWidth={2.2}
+										aria-hidden='true'
+									/>
 									{link.to === '/notifications' && unreadCount > 0 && (
 										<Badge
 											position='absolute'
@@ -108,9 +113,6 @@ export function NavbarBottomNav({
 											{moderationCount > 9 ? '9+' : moderationCount}
 										</Badge>
 									)}
-									<Text fontSize='12px' lineHeight='1.3' mt={1} whiteSpace='nowrap'>
-										{link.label}
-									</Text>
 								</Flex>
 							</NavLink>
 						</Link>

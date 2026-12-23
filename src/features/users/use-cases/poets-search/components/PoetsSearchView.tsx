@@ -43,6 +43,7 @@ export function PoetsSearchView() {
 			<Flex
 				as='main'
 				layerStyle='mainPadded'
+				pt={{ base: 3, md: 6 }}
 				direction='column'
 				align='center'
 				px={0}
@@ -53,7 +54,7 @@ export function PoetsSearchView() {
 				mx='auto'
 			>
 				<VStack as='section' w='full' align='stretch' gap={{ base: 0 }}>
-					<Box px={4} pt={{ base: 3, md: 5 }}>
+					<Box px={4}>
 						<SearchInput
 							label='Search poets'
 							hideLabel
